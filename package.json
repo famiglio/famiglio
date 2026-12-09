@@ -1,18 +1,17 @@
 {
-  "name": "@scope/my-package",
+  "name": "famiglio",
   "version": "0.0.0",
-  "description": "A starter template for single-package Node.js TypeScript libraries.",
+  "private": true,
+  "description": "Purple, witchy command-line familiar for Famiglio.",
   "keywords": [
-    "library",
+    "cli",
+    "famiglio",
     "nodejs",
-    "starter",
-    "template",
-    "typescript",
-    "vitest"
+    "typescript"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/famiglio/starter-ts-pkg.git"
+    "url": "git+https://github.com/famiglio/famiglio.git"
   },
   "license": "MIT",
   "type": "module",
@@ -51,6 +50,10 @@
     "validate:dependency-updates": "renovate-config-validator --strict",
     "validate:githooks": "lefthook validate"
   },
+  "dependencies": {
+    "chalk": "^6.0.1",
+    "figlet": "^1.13.0"
+  },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
@@ -83,8 +86,5 @@
       "version": "12.28.0",
       "onFail": "download"
     }
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }
