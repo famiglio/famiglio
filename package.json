@@ -1,0 +1,90 @@
+{
+  "name": "@scope/my-package",
+  "version": "0.0.0",
+  "description": "A starter template for single-package Node.js TypeScript libraries.",
+  "keywords": [
+    "library",
+    "nodejs",
+    "starter",
+    "template",
+    "typescript",
+    "vitest"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/famiglio/starter-ts-pkg.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    ".cspell": "cspell --no-progress --no-summary --validate-directives --show-suggestions",
+    ".eslint": "eslint --no-warn-ignored",
+    ".prettier": "prettier --ignore-unknown",
+    "apply:repository-settings": "node scripts/apply-repository-settings.ts",
+    "audit:dependencies": "pnpm audit --audit-level=high",
+    "audit:supply-chain": "socket ci",
+    "build": "tsc --project tsconfig.build.json",
+    "commit": "czg",
+    "fmt:check": "pnpm run .prettier --check .",
+    "fmt:fix": "pnpm run .prettier --write .",
+    "lint:check": "pnpm run .eslint . && pnpm run lint:spelling && pnpm run lint:types && pnpm run validate:githooks",
+    "lint:fix": "pnpm run .eslint --fix .",
+    "lint:spelling": "pnpm run .cspell .",
+    "lint:types": "tsc --project tsconfig.json && tsc --project tests/tsconfig.json",
+    "lint+fmt:check": "pnpm run lint:check && pnpm run fmt:check",
+    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "prepack": "pnpm run build",
+    "prepare": "lefthook install",
+    "preview:dependency-updates": "renovate --platform=local",
+    "review": "coderabbit review",
+    "review:committed": "coderabbit review --committed",
+    "review:uncommitted": "coderabbit review --uncommitted",
+    "review:untracked": "coderabbit review --uncommitted --include-untracked",
+    "review:workspace": "node scripts/review-workspace.ts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "validate:dependency-updates": "renovate-config-validator --strict",
+    "validate:githooks": "lefthook validate"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@famiglio/commitlint-config": "^4.0.0",
+    "@famiglio/cspell-config": "^4.0.0",
+    "@famiglio/cz-config": "^4.0.0",
+    "@famiglio/editorconfig": "^4.0.0",
+    "@famiglio/eslint-plugin": "^4.0.0",
+    "@famiglio/prettier-config": "^4.0.0",
+    "@famiglio/typescript-config": "3.0.0",
+    "@famiglio/vscode-config": "^4.0.0",
+    "@types/node": "^26.6.11",
+    "@typescript/native": "npm:typescript@7.1.0-beta",
+    "@vitest/coverage-v8": "^5.1.2",
+    "cspell": "^10.7.0",
+    "czg": "^1.14.1",
+    "eslint": "^10.16.0",
+    "lefthook": "^2.3.2",
+    "prettier": "^3.10.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0",
+      "onFail": "download"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

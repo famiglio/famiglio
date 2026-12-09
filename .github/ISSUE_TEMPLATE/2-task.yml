@@ -1,0 +1,35 @@
+name: Task
+description: One change, or one step of a plan.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the title in the imperative, such as "Add the naming standard" (IW-4).
+  - type: input
+    id: plan
+    attributes:
+      label: Part of
+      description: The plan this task belongs to, if any.
+      placeholder: '#59'
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: The change, and the files it touches.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves, or the standard it applies.
+    validations:
+      required: true
+  - type: textarea
+    id: verify
+    attributes:
+      label: How to verify
+      description: The commands or checks that show it is done.
+      placeholder: '`pnpm lint+fmt:check` passes (and `pnpm test` when the project has tests).'
+    validations:
+      required: true

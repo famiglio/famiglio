@@ -1,0 +1,18 @@
+# The @famiglio 4.0.0 packages were released on 2026-12-08, inside pnpm's
+# one-day release delay. Remove these lines after 2026-12-10.
+minimumReleaseAgeExclude:
+  - '@famiglio/commitlint-config@4.0.0'
+  - '@famiglio/cspell-config@4.0.0'
+  - '@famiglio/cz-config@4.0.0'
+  - '@famiglio/editorconfig@4.0.0'
+  - '@famiglio/eslint-plugin@4.0.0'
+  - '@famiglio/prettier-config@4.0.0'
+  - '@famiglio/shared-spells@4.0.0'
+  - '@famiglio/vscode-config@4.0.0'
+
+publicHoistPattern:
+  - '*prettier-plugin-*'
+  - '@prettier/plugin-*'
+
+allowBuilds:
+  lefthook: true

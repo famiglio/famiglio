@@ -1,0 +1,10 @@
+/**
+ * @file Applies the strict source checks and Vitest types to the test suite.
+ */
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": [
+    "@famiglio/typescript-config/check/node-library.json",
+    "@famiglio/typescript-config/test/vitest.json"
+  ]
+}

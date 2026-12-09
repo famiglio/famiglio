@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "famiglio": {
+      "source": {
+        "source": "github",
+        "repo": "famiglio/rede"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "rede@famiglio": true
+  }
+}

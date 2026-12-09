@@ -1,0 +1,26 @@
+{
+  "recommendations": [
+    // Uncomment the extensions that your project needs.
+    // Python:
+    // "charliermarsh.ruff",
+    // "ms-python.python",
+    // Rust:
+    // "rust-lang.rust-analyzer",
+    // TOML files, such as Cargo.toml and pyproject.toml:
+    // "tamasfe.even-better-toml",
+    // Shell scripts:
+    // "timonwong.shellcheck",
+    // Turborepo:
+    // "vercel.turbo",
+
+    "dbaeumer.vscode-eslint",
+    "editorconfig.editorconfig",
+    "esbenp.prettier-vscode",
+    "github.vscode-github-actions",
+    "joshbolduc.commitlint",
+    "mrmlnc.vscode-json5",
+    "redhat.vscode-yaml",
+    "streetsidesoftware.code-spell-checker",
+    "streetsidesoftware.code-spell-checker-cspell-bundled-dictionaries"
+  ]
+}

@@ -1,0 +1,6 @@
+/** @file Checks the TypeScript source without emitting build output. */
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@famiglio/typescript-config/check/node-app.json",
+  "include": ["src/**/*.ts", "vitest.config.ts"]
+}

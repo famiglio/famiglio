@@ -1,0 +1,7 @@
+# Every issue starts from a form, so it has what the issue workflow asks for
+# (IW-4). The GitHub CLI can still open an issue with any body.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/famiglio/starter-node-cli/security/advisories/new
+    about: Report security problems privately, never in a public issue (SECURITY.md).

@@ -1,0 +1,8 @@
+/** @file Compiles the CLI source into dist/. */
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@famiglio/typescript-config/build/node-app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./.cache/tsconfig.build.tsbuildinfo"
+  }
+}

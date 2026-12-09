@@ -1,0 +1,9 @@
+Errorf
+gofmt
+goimports
+golangci
+gosec
+govulncheck
+nolint
+pyupgrade
+WCAG
