@@ -17,6 +17,9 @@
   "type": "module",
   "exports": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "famiglio": "./dist/bin.js"
+  },
   "files": [
     "dist"
   ],
@@ -45,6 +48,7 @@
     "review:uncommitted": "coderabbit review --uncommitted",
     "review:untracked": "coderabbit review --uncommitted --include-untracked",
     "review:workspace": "node scripts/review-workspace.ts",
+    "start": "node dist/bin.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "validate:dependency-updates": "renovate-config-validator --strict",
