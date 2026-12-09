@@ -1,23 +1,8 @@
-# starter-node-cli
+# famiglio
 
-The Famiglio starter for single-package Node.js TypeScript CLIs. It includes a
-strict TypeScript build, a Vitest test suite with V8 coverage, the shared
-quality tools, and the repository baseline from the
-[Famiglio standards](https://github.com/famiglio/rede).
-
-Use it to create a Node.js TypeScript CLI. For a library, a web app or a
-monorepo, start from the matching starter instead.
-
-## Create a repository from it
-
-```sh
-gh repo create <owner>/<name> --template famiglio/starter-node-cli --private --clone
-cd <name>
-```
-
-Then replace the package name, description and repository in `package.json`,
-and the license holder in `LICENSE`. Replace the vulnerability-reporting URL
-in `SECURITY.md` and `.github/ISSUE_TEMPLATE/config.yml`.
+A purple, emoji-rich, witchy command-line familiar for Famiglio, built in strict
+TypeScript with a large `figlet` terminal header and truecolor purple styling
+powered by `chalk`.
 
 ## Prerequisites
 
@@ -36,19 +21,47 @@ optional local CLIs (CodeRabbit, Renovate and Socket) and lists their scripts.
 ## Set up
 
 ```sh
-gh repo clone famiglio/starter-node-cli
-cd starter-node-cli
+gh repo clone famiglio/famiglio
+cd famiglio
 pnpm install
+pnpm build
 ```
 
-`pnpm install` also installs the Git hooks: they lint, format and
-spell-check the staged files, and check the commit message with Commitlint. Run `pnpm commit`
-to write a commit message with a prompt.
+`pnpm install` also installs the Git hooks: they lint, format and spell-check
+the staged files, and check the commit message with Commitlint. Run
+`pnpm commit` to write a commit message with a prompt.
+
+## Usage
+
+Run the compiled CLI directly or via `pnpm start`:
+
+```sh
+pnpm start
+node dist/bin.js
+node dist/bin.js -h
+node dist/bin.js --help
+```
+
+When linked on your `PATH` through the `famiglio` binary entry in
+[`package.json`](package.json), the same invocations apply:
+
+```sh
+famiglio
+famiglio -h
+famiglio --help
+```
+
+Invoking `famiglio` with no arguments, `-h`, or `--help` produces identical
+witchy purple help output. Unknown options or unexpected positional arguments
+write an error to `stderr` and exit with code `1`. Set `NO_COLOR=1` to disable
+ANSI color codes.
 
 ## Checks
 
 | Command                   | What it does                         |
 | ------------------------- | ------------------------------------ |
+| `pnpm start`              | Runs the built `famiglio` CLI        |
+| `pnpm build`              | Compiles TypeScript into `dist/`     |
 | `pnpm lint+fmt:check`     | Every check, without changing files  |
 | `pnpm lint+fmt:fix`       | Fixes what the tools can fix         |
 | `pnpm lint:check`         | ESLint, CSpell, TypeScript and hooks |
@@ -59,7 +72,6 @@ to write a commit message with a prompt.
 | `pnpm fmt:fix`            | Formats the files with Prettier      |
 | `pnpm test`               | Runs the Vitest suite                |
 | `pnpm test:coverage`      | Runs tests with V8 coverage          |
-| `pnpm build`              | Compiles TypeScript into `dist/`     |
 | `pnpm audit:dependencies` | Reports high-severity advisories     |
 
 CI runs the same checks on every pull request and push to `main`, with the
