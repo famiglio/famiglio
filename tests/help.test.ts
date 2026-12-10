@@ -5,7 +5,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { renderBanner } from '../src/banner.js';
-import { renderAdoptStandardsHelp, renderHelp } from '../src/help.js';
+import {
+  renderAdoptStandardsHelp,
+  renderConfigureHelp,
+  renderConfigureToolHelp,
+  renderHelp,
+} from '../src/help.js';
 import { createTheme } from '../src/theme.js';
 
 describe('renderHelp', () => {
@@ -20,6 +25,7 @@ describe('renderHelp', () => {
     expect(output).toContain('famiglio [command] [options]');
     expect(output).toContain('🧙 Commands');
     expect(output).toContain('adopt standards');
+    expect(output).toContain('configure');
     expect(output).toContain('🪄 Options');
     expect(output).toContain('-h, --help');
     expect(output).toContain('✨ Examples');
@@ -48,5 +54,25 @@ describe('renderAdoptStandardsHelp', () => {
     expect(output).toContain('--code');
     expect(output).toContain('--security-operations');
     expect(output).toContain('--project-types');
+  });
+});
+
+describe('renderConfigureHelp and renderConfigureToolHelp', () => {
+  it('lists all configure tools and common options in overview help', () => {
+    const output = renderConfigureHelp(createTheme(0));
+
+    expect(output).toContain('famiglio configure');
+    expect(output).toContain('git');
+    expect(output).toContain('editor');
+    expect(output).toContain('renovate');
+    expect(output).toContain('--force');
+  });
+
+  it('renders tool-specific help for editor including --vscode', () => {
+    const output = renderConfigureToolHelp('editor', createTheme(0));
+
+    expect(output).toContain('famiglio configure editor');
+    expect(output).toContain('--vscode');
+    expect(output).toContain('--no-vscode');
   });
 });
