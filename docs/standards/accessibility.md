@@ -35,8 +35,8 @@ in costs almost nothing. In many places it is also the law.
 - **AX-1** (must) Use native elements, such as `<button>`, `<a href>`,
   `<input>`, `<select>`, `<main>` and `<nav>`. Never make a `<div>` or
   `<span>` clickable.
-- **AX-2** (must) Add ARIA only when HTML cannot express the role or the
-  name.
+- **AX-2** (must) Add ARIA only when HTML cannot express the role, name, state,
+  or relationship, such as `aria-describedby`.
 - **AX-3** (must) Use one `<h1>` for each page, keep the heading levels in
   order, put the main content in `<main>`, and add a link that skips to it.
 

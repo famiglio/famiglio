@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is the Famiglio starter for single-package Node.js TypeScript CLIs.
+This repository is the `famiglio` Node.js TypeScript CLI.
 The standards are in [`docs/standards/`](docs/standards/README.md). Read
 [CONTRIBUTING.md](CONTRIBUTING.md) for the whole workflow.
 
@@ -21,6 +21,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Read
 | Check   | `pnpm lint+fmt:check` |
 | Test    | `pnpm test`           |
 | Build   | `pnpm build`          |
+| Start   | `pnpm start`          |
 | Commit  | `pnpm commit`         |
 
 - TypeScript source lives in `src/`; Vitest tests live in `tests/`.
@@ -48,7 +49,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 ### Accessibility
 
 - **AX-1** (must) Use native elements, such as `<button>`, `<a href>`, `<input>`, `<select>`, `<main>` and `<nav>`. Never make a `<div>` or `<span>` clickable.
-- **AX-2** (must) Add ARIA only when HTML cannot express the role or the name.
+- **AX-2** (must) Add ARIA only when HTML cannot express the role, name, state, or relationship, such as `aria-describedby`.
 - **AX-3** (must) Use one `<h1>` for each page, keep the heading levels in order, put the main content in `<main>`, and add a link that skips to it.
 - **AX-4** (must) Make every control work with the keyboard, with a visible focus of at least 3:1 contrast.
 - **AX-5** (must) In a dialog, keep the focus inside, close on `Escape`, and return the focus to the control that opened it.
@@ -95,7 +96,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 ### Containers
 
 - **CT-1** (must) Build in one stage, and copy only the runtime files to a final stage, so build tools, development dependencies and the source never ship.
-- **CT-2** (must) Pin the base image to a version, such as `node:26-slim`, or to a digest. Never use `latest`.
+- **CT-2** (must) Pin the base image to an immutable digest. Never use `latest` or an unqualified mutable tag.
 - **CT-4** (must) Install with the lock file frozen (DP-2), and with the package manager version of the project.
 - **CT-5** (must) Keep a strict `.dockerignore` with at least `.git`, `node_modules`, build output, tests, `.env`, `.env.*` and logs.
 - **CT-6** (must) Run the process as a normal user, such as `USER node` or a numeric UID, and give it the files it writes with `COPY --chown`.
@@ -144,6 +145,8 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 - **DOC-7** (must) An ADR has a status, a date, a link to its issue, and the sections Context, Decision, Consequences and Alternatives considered.
 - **DOC-8** (must not) Rewrite the decision of an accepted ADR. A new ADR supersedes it, and both link to each other.
 - **DOC-10** (must) Relative links between documents resolve.
+- **DOC-17** (must) Keep project documentation — root and workspace `README.md` files, community files (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`), `LICENSE` copyright metadata, and `docs/` outside `docs/standards/` and `docs/adr/` — accurate and in sync with the manifests, workflows and code.
+- **DOC-18** (must not) Edit copied standards in `docs/standards/` (AG-8), accepted ADRs in `docs/adr/` (DOC-8), or generated changelogs in `CHANGELOG.md` (RL-5) during a documentation audit.
 - **DOC-11** (must) A skill holds the steps of one task. A convention with no steps to run lives only in its standard, and has no skill.
 - **DOC-12** (must) A skill is named with an imperative verb and its object, in kebab-case, in at most 64 characters, and its folder has the same name.
 - **DOC-13** (must) A skill's `description` says what the skill does, then "Use when" and the requests, files, commands or errors that should load it, in at most 1024 characters.
@@ -168,7 +171,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 
 - **GC-1** (must) A commit holds one logical change. Unrelated refactors, formatting sweeps and features go in separate commits.
 - **GC-2** (must) Stage explicit paths or hunks, with `git add <path>` or `git add -p`. Run `git add -A` or `git add .` only after reading every path in `git status --short`.
-- **GC-3** (must not) Stage `.env*` files, credentials, generated output such as `dist/`, or temporary debug files.
+- **GC-3** (must not) Stage plaintext `.env*` files, credentials, private keys, generated output such as `dist/`, or temporary debug files. The secret-free `.env.example` file is allowed.
 - **GC-4** (must) Read the staged diff, with `git diff --cached`, before committing.
 - **GC-5** (must not) Skip the hooks with `--no-verify` or `LEFTHOOK=0` without a maintainer's approval.
 - **GC-6** (must not) Amend or force-push commits that are already on `main` or a `release/*` branch without a maintainer's approval. Fix them with a new commit or `git revert`.
@@ -176,7 +179,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 
 ### Go projects
 
-- **GO-1** (must) Set the `go` line of `go.mod` to the oldest Go version that the code supports, and pin the build with the `toolchain` line (RB-4).
+- **GO-1** (must) Set the `go` line of `go.mod` to the oldest Go version that the code supports. Pin the exact local and CI toolchain outside the `toolchain` directive (RB-4).
 - **GO-2** (must) Commit `go.mod` and `go.sum`, and keep them tidy: `go mod tidy` leaves no diff, and CI runs `go mod verify`.
 - **GO-5** (must) Format every file with gofmt, and group the imports with goimports: `gofmt -l .` prints nothing.
 - **GO-6** (must) Lint with `go vet` and golangci-lint, configured in `.golangci.yml` with the linters named, and silence a finding only with `//nolint:<linter> // <reason>` (QC-9).
@@ -266,7 +269,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 ### Node.js projects
 
 - **NP-1** (must) Pin Node.js in `.nvmrc` and `engines`, and pnpm in `packageManager` (RB-4).
-- **NP-2** (must) Set `"type": "module"`, and mark an app or a command-line tool `"private": true`.
+- **NP-2** (must) Set `"type": "module"`; mark an app `"private": true`; and mark a command-line tool `"private": true` unless it is intended for publication.
 - **NP-3** (must) Set up the shared configurations from the spellbook packages, instead of copying configuration files from another project (QC-3).
 - **NP-4** (must) Extend a `@famiglio/typescript-config` preset: a `check/` preset in `tsconfig.json`, a `build/` preset in `tsconfig.build.json` for a project that compiles, and a `check/` preset followed by one `test/` preset in `tests/tsconfig.json` (TS-1).
 - **NP-5** (must) Have the scripts of the quality checks (QC-1), `lint:types`, and `build` when the project builds, named as the naming standard says.
@@ -325,7 +328,7 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 - **RL-8** (must) Add a changeset only when a published package changes for its users, not for tests, CI or internal documentation.
 - **RL-9** (must) Tag the release commit on `main` after the merge, with a `v` prefix, as in `v1.4.0`. Never move or delete a published tag.
 - **RL-10** (must) Read the contents of the package before publishing it: no secrets, coverage reports, build leftovers or internal documents.
-- **RL-11** (must) Publish from CI with trusted publishing and provenance. Never keep a registry token in a repository secret or on a computer.
+- **RL-11** (must) Publish from CI with trusted publishing and provenance, except for a registry's first release where trusted publishing cannot be configured before the package exists. Never keep a registry token in a repository secret or on a computer.
 - **RL-12** (must) Publish a prerelease, such as `1.5.0-alpha.1`, under its own tag, never `latest`.
 - **RL-13** (must) Publish a pnpm workspace with `pnpm publish`, which replaces the `workspace:` and `catalog:` versions.
 - **RL-15** (must not) Let an agent tag, publish or push a release without a person's approval.

@@ -104,6 +104,8 @@ pre-commit:
     - name: 'fmt:fix'
       run: 'pnpm exec prettier --ignore-unknown --write {staged_files}'
       stage_fixed: true
+    - name: 'spelling'
+      run: 'git diff --cached --name-only --diff-filter=d | pnpm exec cspell --no-progress --no-must-find-files --file-list stdin'
 commit-msg:
   jobs:
     - name: 'lint:commit'
