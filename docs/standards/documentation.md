@@ -128,5 +128,5 @@ its own words, as long as it links to the standard.
 
 ## Related
 
-- [ADR 0006](https://github.com/famiglio/rede/blob/v0.9.0/docs/adr/0006-standards-first-model.md): why standards are
+- [ADR 0006](https://github.com/famiglio/rede/blob/v0.10.0/docs/adr/0006-standards-first-model.md): why standards are
   the source and skills are derived from them.
