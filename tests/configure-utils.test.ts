@@ -68,6 +68,7 @@ function createTestContext(
     promptAdapter: {
       selectTools: vi.fn(),
       confirm: vi.fn(),
+      select: vi.fn(),
     },
     installer: {
       installDevDependencies: vi.fn(),
@@ -274,7 +275,11 @@ describe('writeManagedFile', () => {
     const declineConfirm = vi.fn().mockResolvedValue(false);
     const declineCtx = createTestContext(repoRoot, {
       canPrompt: true,
-      promptAdapter: { selectTools: vi.fn(), confirm: declineConfirm },
+      promptAdapter: {
+        selectTools: vi.fn(),
+        confirm: declineConfirm,
+        select: vi.fn(),
+      },
     });
     expect(
       await writeManagedFile(declineCtx, '.gitattributes', 'updated\n'),
@@ -289,6 +294,7 @@ describe('writeManagedFile', () => {
       promptAdapter: {
         selectTools: vi.fn(),
         confirm: vi.fn().mockResolvedValue(undefined),
+        select: vi.fn(),
       },
     });
     expect(
@@ -300,6 +306,7 @@ describe('writeManagedFile', () => {
       promptAdapter: {
         selectTools: vi.fn(),
         confirm: vi.fn().mockResolvedValue(true),
+        select: vi.fn(),
       },
     });
     expect(
@@ -353,6 +360,15 @@ describe('package-manager utilities', () => {
     expect(isValidPackageSpecifier('@famiglio/editorconfig')).toBe(true);
     expect(isValidPackageSpecifier('@famiglio/editorconfig@^4.0.0')).toBe(true);
     expect(isValidPackageSpecifier('prettier@3.10.2')).toBe(true);
+    expect(
+      isValidPackageSpecifier('@typescript/native@npm:typescript@7.1.0-beta'),
+    ).toBe(true);
+    expect(
+      isValidPackageSpecifier('typescript@npm:@typescript/typescript6@^6.0.2'),
+    ).toBe(true);
+    expect(isValidPackageSpecifier('foo@npm:')).toBe(false);
+    expect(isValidPackageSpecifier('foo@npm:npm:bar@1.0.0')).toBe(false);
+    expect(isValidPackageSpecifier('foo@npm:bar;rm')).toBe(false);
     expect(isValidPackageSpecifier('--evil-flag')).toBe(false);
     expect(isValidPackageSpecifier('pkg; rm -rf /')).toBe(false);
     expect(isValidPackageSpecifier('pkg@')).toBe(false);

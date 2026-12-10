@@ -12,7 +12,9 @@ import {
   isCancel,
   multiselect,
   note as clackNote,
+  type Option,
   outro,
+  select as clackSelect,
   spinner,
 } from '@clack/prompts';
 
@@ -34,6 +36,7 @@ import {
   type ConfigureToolChoice,
   type ConfigureToolId,
   type PackageInstaller,
+  type SelectPromptChoice,
   type ToolConfigureOptions,
   type ToolConfigureResult,
 } from './types.js';
@@ -159,6 +162,7 @@ export function parseConfigureArgs(
     readonly help?: boolean;
     readonly force?: boolean;
     readonly vscode?: boolean;
+    readonly preset?: string;
   };
   let positionals: string[];
 
@@ -169,6 +173,7 @@ export function parseConfigureArgs(
         help: { type: 'boolean', short: 'h' },
         force: { type: 'boolean' },
         vscode: { type: 'boolean' },
+        preset: { type: 'string' },
       },
       strict: true,
       allowPositionals: true,
@@ -218,8 +223,44 @@ export function parseConfigureArgs(
     return { ok: false, message };
   }
 
-  const toolOptions: ToolConfigureOptions =
-    values.vscode === undefined ? {} : { vscode: values.vscode };
+  let validatedPreset: string | undefined;
+  if (values.preset !== undefined) {
+    const trimmedPreset = values.preset.trim();
+    if (trimmedPreset === '') {
+      return {
+        ok: false,
+        message: 'Option --preset requires a non-empty preset name.',
+      };
+    }
+    if (resolvedTool === undefined) {
+      return {
+        ok: false,
+        message:
+          'Option --preset requires a specific tool name (for example, "famiglio configure <tool> --preset=<name>").',
+      };
+    }
+
+    const toolDef = getConfigureTool(resolvedTool);
+    const allowedPresets = toolDef.presets;
+    if (allowedPresets === undefined || allowedPresets.length === 0) {
+      return {
+        ok: false,
+        message: `Option --preset is not supported for "famiglio configure ${resolvedTool}".`,
+      };
+    }
+    if (!allowedPresets.includes(trimmedPreset)) {
+      return {
+        ok: false,
+        message: `Unknown preset "${trimmedPreset}" for "famiglio configure ${resolvedTool}". Available presets: ${allowedPresets.join(', ')}.`,
+      };
+    }
+    validatedPreset = trimmedPreset;
+  }
+
+  const toolOptions: ToolConfigureOptions = {
+    ...(values.vscode !== undefined && { vscode: values.vscode }),
+    ...(validatedPreset !== undefined && { preset: validatedPreset }),
+  };
 
   const options: ConfigureArgs =
     resolvedTool === undefined
@@ -270,6 +311,34 @@ function createClackConfigurePromptAdapter(): ConfigurePromptAdapter {
       }
 
       return confirmed;
+    },
+    select: async <T extends string>(
+      message: string,
+      choices: readonly SelectPromptChoice<T>[],
+      initialValue?: T,
+    ): Promise<T | undefined> => {
+      const options: Option<string>[] = choices.map((choice) => {
+        const option: Option<string> = {
+          value: choice.value,
+          label: choice.label,
+        };
+        if (choice.hint !== undefined) {
+          option.hint = choice.hint;
+        }
+        return option;
+      });
+      const selected = await clackSelect<string>({
+        message,
+        options,
+        ...(initialValue !== undefined && { initialValue }),
+      });
+
+      if (isCancel(selected)) {
+        cancel('Configuration cancelled.');
+        return undefined;
+      }
+
+      return choices.find((choice) => choice.value === selected)?.value;
     },
   };
 }
