@@ -19,7 +19,10 @@ describe('renderHelp', () => {
     const output = renderHelp(theme);
 
     expect(output).toContain(renderBanner(theme));
-    expect(output).toContain('🔮');
+    expect(output).toContain('🐾');
+    expect(output).toContain(
+      'Your terminal familiar for effortless DX. Summon configs, automate workflows, and cast away boilerplate in one command.',
+    );
     expect(output).toContain('✨');
     expect(output).toContain('📜 Usage');
     expect(output).toContain('famiglio [command] [options]');

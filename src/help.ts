@@ -18,7 +18,7 @@ export function renderHelp(theme: Theme = createTheme()): string {
   const sections: readonly string[] = [
     banner,
     '',
-    `🔮 ${theme.tagline('Your purple command-line familiar')} ✨`,
+    `🐾 ${theme.tagline('Your terminal familiar for effortless DX. Summon configs, automate workflows, and cast away boilerplate in one command.')}`,
     '',
     `📜 ${theme.heading('Usage')}`,
     `  ${theme.command('famiglio')} ${theme.option('[command] [options]')}`,
