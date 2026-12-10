@@ -2,7 +2,7 @@
   "name": "famiglio",
   "version": "0.0.0",
   "private": true,
-  "description": "Purple, witchy command-line familiar for Famiglio.",
+  "description": "🐾 Your terminal familiar for effortless DX. Summon configs, automate workflows, and cast away boilerplate in one command.",
   "keywords": [
     "cli",
     "famiglio",

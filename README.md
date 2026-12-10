@@ -1,8 +1,7 @@
 # famiglio
 
-A purple, emoji-rich, witchy command-line familiar for Famiglio, built in strict
-TypeScript with a large `figlet` terminal header and truecolor purple styling
-powered by `chalk`.
+🐾 Your terminal familiar for effortless DX. Summon configs, automate workflows,
+and cast away boilerplate in one command.
 
 ## Prerequisites
 
