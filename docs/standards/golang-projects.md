@@ -36,7 +36,8 @@ convention.
 ### Module
 
 - **GO-1** (must) Set the `go` line of `go.mod` to the oldest Go version that
-  the code supports, and pin the build with the `toolchain` line (RB-4).
+  the code supports. Pin the exact local and CI toolchain outside the
+  `toolchain` directive (RB-4).
 - **GO-2** (must) Commit `go.mod` and `go.sum`, and keep them tidy:
   `go mod tidy` leaves no diff, and CI runs `go mod verify`.
 - **GO-3** (should not) Commit a `vendor/` folder, unless the build must run
@@ -93,6 +94,7 @@ module github.com/famiglio/example
 
 go 1.25.0
 
+// Minimum toolchain for Go's toolchain switcher; pin the exact local and CI version outside go.mod.
 toolchain go1.27.4
 ```
 

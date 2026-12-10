@@ -41,8 +41,9 @@ editor, at the call site, where people need it.
 - **JS-3** (must) Import Node.js built-ins with the `node:` prefix, and
   packages by the name in `package.json`, never from a URL, `npm:` or
   `jsr:`.
-- **JS-4** (should) Keep imports free of side effects. An entry point that
-  can also be imported runs its work under `if (import.meta.main)`.
+- **JS-4** (should) Keep imports free of side effects. For entry points that
+  can also be imported, use a guard supported by the project's declared Node.js
+  range, or require Node.js 24.2 or later for `import.meta.main`.
 
 ### Documentation
 

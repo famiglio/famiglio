@@ -66,6 +66,12 @@ history and leak, and removing them later means rewriting it.
 - **RB-12** (must not) Create, move or delete files outside the task. Report
   missing baseline files instead.
 
+### GitHub
+
+- **RB-13** (should) List the GitHub apps that the repository relies on in
+  its documentation, with what each app does and the requirement it serves,
+  so a new maintainer knows what to install.
+
 ## Adopt it
 
 - Set up EditorConfig, VS Code, ESLint, Prettier, CSpell, Commitlint, czg and
@@ -73,6 +79,10 @@ history and leak, and removing them later means rewriting it.
 - Set up Git once on each computer: an identity, `init.defaultBranch = main`,
   `pull.rebase = true` and `fetch.prune = true`. That is a personal setup,
   not part of the repository.
+- Install the GitHub apps that the adopted standards ask for, on the
+  repository or the organization: CodeRabbit (PR-13), Renovate (DP-9),
+  Socket Security (DP-15) and, with Changesets, changeset-bot (RL-16). A
+  person installs them: an agent checks them and asks (AG-10).
 - Agents follow the same steps as people, with the `audit-repository` and
   `bootstrap-repository` skills.
 

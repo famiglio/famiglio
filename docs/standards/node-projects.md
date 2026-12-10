@@ -33,8 +33,9 @@ of the source and test files out of the build.
 
 - **NP-1** (must) Pin Node.js in `.nvmrc` and `engines`, and pnpm in
   `packageManager` (RB-4).
-- **NP-2** (must) Set `"type": "module"`, and mark an app or a command-line
-  tool `"private": true`.
+- **NP-2** (must) Set `"type": "module"`; mark an app `"private": true`; and
+  mark a command-line tool `"private": true` unless it is intended for
+  publication.
 - **NP-3** (must) Set up the shared configurations from the spellbook
   packages, instead of copying configuration files from another project
   (QC-3).

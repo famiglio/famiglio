@@ -15,4 +15,5 @@ publicHoistPattern:
   - '@prettier/plugin-*'
 
 allowBuilds:
+  esbuild: false
   lefthook: true
