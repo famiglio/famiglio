@@ -96,6 +96,38 @@ while `--all`, `--category`, and shorthand flags are mutually exclusive.
 Set `GITHUB_TOKEN` to authenticate the GitHub tags API lookup and avoid
 anonymous rate limits.
 
+### Configure repository tooling
+
+Configure Famiglio repository files and devDependencies interactively or one
+tool at a time:
+
+```sh
+# Interactive multi-select wizard
+pnpm famiglio configure
+
+# Configure individual tools
+pnpm famiglio configure git
+pnpm famiglio configure editor
+pnpm famiglio configure editor --vscode
+pnpm famiglio configure editor --no-vscode --force
+pnpm famiglio configure renovate
+
+# Overview and per-tool help
+pnpm famiglio configure --help
+pnpm famiglio configure editor --help
+```
+
+| Tool       | What it configures                                                                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `git`      | Writes `.gitattributes` for LF line endings, language-aware diffs, binary rules, and generated lock files (RB-8).                                                                                           |
+| `editor`   | Installs `@famiglio/editorconfig` and copies `.editorconfig`; with `--vscode` (or interactive prompt), installs `@famiglio/vscode-config` and copies `.vscode/extensions.json` and `.vscode/settings.json`. |
+| `renovate` | Writes `.github/renovate.json5` (DP-9) and prints links to enable the Renovate GitHub App and Mend web dashboard.                                                                                           |
+
+Existing files prompt for overwrite confirmation in interactive terminals, are
+skipped in non-interactive runs, and can be overwritten directly with `--force`.
+The package manager (`pnpm`, `npm`, `yarn`, or `bun`) is detected from
+`package.json` or lock files (defaulting to `pnpm`).
+
 ## Checks
 
 | Command                   | What it does                         |

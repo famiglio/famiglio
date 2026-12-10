@@ -54,7 +54,7 @@ describe('parseCliArgs', () => {
     });
   });
 
-  it('resolves adopt standards and subcommand help routes', () => {
+  it('resolves adopt standards and configure routes including help screens', () => {
     expect(parseCliArgs(['adopt', '--help'])).toEqual({
       ok: true,
       command: { kind: 'adopt-standards-help' },
@@ -68,6 +68,25 @@ describe('parseCliArgs', () => {
       command: {
         kind: 'adopt-standards',
         options: { selection: { kind: 'all' } },
+      },
+    });
+    expect(parseCliArgs(['configure', '--help'])).toEqual({
+      ok: true,
+      command: { kind: 'configure-help' },
+    });
+    expect(parseCliArgs(['configure', 'editor', '-h'])).toEqual({
+      ok: true,
+      command: { kind: 'configure-tool-help', tool: 'editor' },
+    });
+    expect(parseCliArgs(['configure', 'editor', '--vscode'])).toEqual({
+      ok: true,
+      command: {
+        kind: 'configure',
+        options: {
+          tool: 'editor',
+          force: false,
+          toolOptions: { vscode: true },
+        },
       },
     });
   });
@@ -134,6 +153,30 @@ describe('runCli', () => {
     expect(captured.stderr()).toBe('');
     expect(captured.stdout()).toContain('famiglio adopt standards');
     expect(captured.stdout()).toContain('--category');
+  });
+
+  it('prints overview and per-tool help for configure', async () => {
+    const overview = createCapturedIo();
+    expect(
+      await runCli(['configure', '--help'], {
+        io: overview.io,
+        colorLevel: 0,
+      }),
+    ).toBe(0);
+    expect(overview.stderr()).toBe('');
+    expect(overview.stdout()).toContain('famiglio configure');
+    expect(overview.stdout()).toContain('renovate');
+
+    const editorHelp = createCapturedIo();
+    expect(
+      await runCli(['configure', 'editor', '--help'], {
+        io: editorHelp.io,
+        colorLevel: 0,
+      }),
+    ).toBe(0);
+    expect(editorHelp.stderr()).toBe('');
+    expect(editorHelp.stdout()).toContain('famiglio configure editor');
+    expect(editorHelp.stdout()).toContain('--vscode');
   });
 
   it('writes an error to stderr and returns exit code 1 for unknown flags', async () => {

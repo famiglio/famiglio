@@ -36,7 +36,78 @@ export {
   type RunCliOptions,
   runMain,
 } from './cli.js';
-export { renderAdoptStandardsHelp, renderHelp } from './help.js';
+export {
+  type ConfigureArgs,
+  parseConfigureArgs,
+  type ParseConfigureResult,
+  runConfigureCommand,
+  type RunConfigureDeps,
+} from './configure/command.js';
+export {
+  isValidPackageName,
+  readInstalledPackageFile,
+  resolveRepoFile,
+  writeManagedFile,
+  type WriteManagedFileStatus,
+} from './configure/fs-utils.js';
+export {
+  assertNodeModulesLayoutSupported,
+  assertPackageJsonExists,
+  buildDevInstallArgs,
+  type BuildDevInstallArgsOptions,
+  createPackageInstaller,
+  detectPackageManager,
+  isPnpmWorkspaceRoot,
+  isValidPackageSpecifier,
+  isYarnPnpRepository,
+  type PackageManagerInvocation,
+  type ResolveInvocationEnv,
+  resolvePackageManagerInvocation,
+} from './configure/package-manager.js';
+export {
+  CONFIGURE_TOOLS,
+  getConfigureTool,
+  isConfigureToolId,
+} from './configure/registry.js';
+export {
+  GITATTRIBUTES_TEMPLATE,
+  renderRenovateConfig,
+  RENOVATE_APP_URL,
+  RENOVATE_CONFIG_TEMPLATE,
+  RENOVATE_DASHBOARD_URL,
+} from './configure/templates.js';
+export {
+  EDITORCONFIG_PACKAGE,
+  editorTool,
+  VSCODE_CONFIG_PACKAGE,
+} from './configure/tools/editor.js';
+export { gitTool } from './configure/tools/git.js';
+export {
+  computeRenovateMinimumReleaseAgeDays,
+  findCompetingRenovateConfigs,
+  renovateTool,
+} from './configure/tools/renovate.js';
+export {
+  CONFIGURE_TOOL_IDS,
+  type ConfigureContext,
+  type ConfigurePromptAdapter,
+  type ConfigureToolChoice,
+  type ConfigureToolExample,
+  type ConfigureToolId,
+  type ConfigureToolOptionHelp,
+  PACKAGE_MANAGERS,
+  type PackageInstaller,
+  type PackageManager,
+  type ToolConfigureOptions,
+  type ToolConfigureResult,
+  type ToolDefinition,
+} from './configure/types.js';
+export {
+  renderAdoptStandardsHelp,
+  renderConfigureHelp,
+  renderConfigureToolHelp,
+  renderHelp,
+} from './help.js';
 export {
   CATEGORY_LABELS,
   DEFAULT_REDE_REPOSITORY,

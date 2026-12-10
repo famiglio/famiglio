@@ -13,7 +13,22 @@ import {
   parseAdoptStandardsArgs,
   runAdoptStandardsCommand,
 } from './adopt-command.js';
-import { renderAdoptStandardsHelp, renderHelp } from './help.js';
+import {
+  type ConfigureArgs,
+  parseConfigureArgs,
+  runConfigureCommand,
+} from './configure/command.js';
+import type {
+  ConfigurePromptAdapter,
+  ConfigureToolId,
+  PackageInstaller,
+} from './configure/types.js';
+import {
+  renderAdoptStandardsHelp,
+  renderConfigureHelp,
+  renderConfigureToolHelp,
+  renderHelp,
+} from './help.js';
 import type { RedeFetchOptions } from './rede-client.js';
 import { createTheme } from './theme.js';
 
@@ -52,6 +67,32 @@ export type ParsedCommand =
       Validated command options.
       */
       readonly options: AdoptStandardsArgs;
+    }
+  | {
+      /**
+      Displays the overview help screen for `famiglio configure`.
+      */
+      readonly kind: 'configure-help';
+    }
+  | {
+      /**
+      Displays the tool-specific help screen for `famiglio configure <tool>`.
+      */
+      readonly kind: 'configure-tool-help';
+      /**
+      Target tool identifier.
+      */
+      readonly tool: ConfigureToolId;
+    }
+  | {
+      /**
+      Runs the `famiglio configure` workflow.
+      */
+      readonly kind: 'configure';
+      /**
+      Validated configure command options.
+      */
+      readonly options: ConfigureArgs;
     };
 
 /**
@@ -117,6 +158,14 @@ export interface RunCliOptions {
   Optional interactive prompt adapter override for `adopt standards`.
   */
   promptAdapter?: AdoptPromptAdapter;
+  /**
+  Optional interactive prompt adapter override for `configure`.
+  */
+  configurePromptAdapter?: ConfigurePromptAdapter;
+  /**
+  Optional package installer override for `configure`.
+  */
+  packageInstaller?: PackageInstaller;
   /**
   Optional interactive TTY flag override for testing.
   */
@@ -192,6 +241,36 @@ function parseAdoptSubcommand(args: readonly string[]): ParseCliResult {
 }
 
 /**
+ * Parses arguments starting with the `configure` subcommand.
+ * @param args Arguments following `configure`.
+ * @returns A {@link ParseCliResult}.
+ */
+function parseConfigureSubcommand(args: readonly string[]): ParseCliResult {
+  const parsed = parseConfigureArgs(args);
+  if (!parsed.ok) {
+    return parsed;
+  }
+
+  if (parsed.help) {
+    return {
+      ok: true,
+      command:
+        parsed.tool === undefined
+          ? { kind: 'configure-help' }
+          : { kind: 'configure-tool-help', tool: parsed.tool },
+    };
+  }
+
+  return {
+    ok: true,
+    command: {
+      kind: 'configure',
+      options: parsed.options,
+    },
+  };
+}
+
+/**
  * Parses and strictly validates raw CLI arguments using Node.js `parseArgs`.
  * @param args Raw arguments excluding the Node executable and script path.
  * @returns A {@link ParseCliResult} describing either the resolved command or a validation error.
@@ -215,6 +294,10 @@ export function parseCliArgs(args: readonly string[]): ParseCliResult {
 
   if (args[0] === 'adopt') {
     return parseAdoptSubcommand(args.slice(1));
+  }
+
+  if (args[0] === 'configure') {
+    return parseConfigureSubcommand(args.slice(1));
   }
 
   try {
@@ -275,6 +358,34 @@ export async function runCli(
   if (parsed.command.kind === 'adopt-standards-help') {
     io.stdout(`${renderAdoptStandardsHelp(theme)}\n`);
     return 0;
+  }
+
+  if (parsed.command.kind === 'configure-help') {
+    io.stdout(`${renderConfigureHelp(theme)}\n`);
+    return 0;
+  }
+
+  if (parsed.command.kind === 'configure-tool-help') {
+    io.stdout(`${renderConfigureToolHelp(parsed.command.tool, theme)}\n`);
+    return 0;
+  }
+
+  if (parsed.command.kind === 'configure') {
+    return runConfigureCommand(parsed.command.options, {
+      stdout: io.stdout,
+      stderr: io.stderr,
+      theme,
+      ...(options?.cwd !== undefined && { cwd: options.cwd }),
+      ...(options?.configurePromptAdapter !== undefined && {
+        promptAdapter: options.configurePromptAdapter,
+      }),
+      ...(options?.packageInstaller !== undefined && {
+        installer: options.packageInstaller,
+      }),
+      ...(options?.isInteractiveTty !== undefined && {
+        isInteractiveTty: options.isInteractiveTty,
+      }),
+    });
   }
 
   return runAdoptStandardsCommand(parsed.command.options, {
