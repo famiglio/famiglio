@@ -47,7 +47,7 @@
   "eslint.workingDirectories": [{ "mode": "auto" }],
 
   // JavaScript & TypeScript (js/ts.*)
-  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.path": "node_modules/@typescript/native",
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,
   "js/ts.preferences.includePackageJsonAutoImports": "auto",
   "js/ts.suggest.autoImports": true,
