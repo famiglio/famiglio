@@ -51,11 +51,18 @@ export {
   type WriteManagedFileStatus,
 } from './configure/fs-utils.js';
 export {
+  assertNodeModulesLayoutSupported,
   assertPackageJsonExists,
   buildDevInstallArgs,
+  type BuildDevInstallArgsOptions,
   createPackageInstaller,
   detectPackageManager,
+  isPnpmWorkspaceRoot,
   isValidPackageSpecifier,
+  isYarnPnpRepository,
+  type PackageManagerInvocation,
+  type ResolveInvocationEnv,
+  resolvePackageManagerInvocation,
 } from './configure/package-manager.js';
 export {
   CONFIGURE_TOOLS,
@@ -64,6 +71,7 @@ export {
 } from './configure/registry.js';
 export {
   GITATTRIBUTES_TEMPLATE,
+  renderRenovateConfig,
   RENOVATE_APP_URL,
   RENOVATE_CONFIG_TEMPLATE,
   RENOVATE_DASHBOARD_URL,
@@ -74,7 +82,11 @@ export {
   VSCODE_CONFIG_PACKAGE,
 } from './configure/tools/editor.js';
 export { gitTool } from './configure/tools/git.js';
-export { renovateTool } from './configure/tools/renovate.js';
+export {
+  computeRenovateMinimumReleaseAgeDays,
+  findCompetingRenovateConfigs,
+  renovateTool,
+} from './configure/tools/renovate.js';
 export {
   CONFIGURE_TOOL_IDS,
   type ConfigureContext,

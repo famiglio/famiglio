@@ -7,4 +7,5 @@ gosec
 govulncheck
 nolint
 pyupgrade
+renovaterc
 WCAG

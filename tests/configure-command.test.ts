@@ -388,6 +388,106 @@ describe('runConfigureCommand', () => {
     expect(stdout).toContain(RENOVATE_DASHBOARD_URL);
   });
 
+  it('sets Renovate minimumReleaseAge strictly longer than pnpm-workspace.yaml delay (DP-7)', async () => {
+    const repoRoot = createTempRepo();
+    fs.writeFileSync(
+      path.join(repoRoot, 'pnpm-workspace.yaml'),
+      'minimumReleaseAge: 10080\n',
+    );
+
+    const exitCode = await runConfigureCommand(
+      { tool: 'renovate', force: false, toolOptions: {} },
+      {
+        cwd: repoRoot,
+        stdout: vi.fn(),
+        stderr: vi.fn(),
+        theme: createTheme(0),
+        isInteractiveTty: false,
+      },
+    );
+
+    expect(exitCode).toBe(0);
+    expect(
+      fs.readFileSync(path.join(repoRoot, '.github/renovate.json5'), 'utf8'),
+    ).toContain("minimumReleaseAge: '9 days'");
+  });
+
+  it('refuses to write a duplicate Renovate config when competing configs exist (DP-9)', async () => {
+    const repoRoot = createTempRepo();
+    fs.writeFileSync(path.join(repoRoot, 'renovate.json'), '{}');
+    let stderr = '';
+
+    const exitCode = await runConfigureCommand(
+      { tool: 'renovate', force: true, toolOptions: {} },
+      {
+        cwd: repoRoot,
+        stdout: vi.fn(),
+        stderr: (text) => {
+          stderr += text;
+        },
+        theme: createTheme(0),
+        isInteractiveTty: false,
+      },
+    );
+
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain('renovate.json');
+    expect(fs.existsSync(path.join(repoRoot, '.github/renovate.json5'))).toBe(
+      false,
+    );
+
+    const pkgRepo = createTempRepo();
+    fs.writeFileSync(
+      path.join(pkgRepo, 'package.json'),
+      JSON.stringify({ name: 'demo', renovate: { extends: [] } }),
+    );
+    let pkgStderr = '';
+    const pkgExit = await runConfigureCommand(
+      { tool: 'renovate', force: false, toolOptions: {} },
+      {
+        cwd: pkgRepo,
+        stdout: vi.fn(),
+        stderr: (text) => {
+          pkgStderr += text;
+        },
+        theme: createTheme(0),
+        isInteractiveTty: false,
+      },
+    );
+
+    expect(pkgExit).toBe(1);
+    expect(pkgStderr).toContain('package.json ("renovate")');
+  });
+
+  it('fails fast before installing when editor targets a Yarn PnP repository', async () => {
+    const repoRoot = createTempRepo();
+    fs.writeFileSync(
+      path.join(repoRoot, 'package.json'),
+      JSON.stringify({ name: 'pnp-demo', packageManager: 'yarn@4.5.0' }),
+    );
+    fs.writeFileSync(path.join(repoRoot, '.pnp.cjs'), '// pnp');
+    const { installer, calls } = createMockInstaller();
+    let stderr = '';
+
+    const exitCode = await runConfigureCommand(
+      { tool: 'editor', force: false, toolOptions: { vscode: false } },
+      {
+        cwd: repoRoot,
+        stdout: vi.fn(),
+        stderr: (text) => {
+          stderr += text;
+        },
+        theme: createTheme(0),
+        installer,
+        isInteractiveTty: false,
+      },
+    );
+
+    expect(exitCode).toBe(1);
+    expect(calls).toHaveLength(0);
+    expect(stderr).toContain("Plug'n'Play");
+  });
+
   it('runs multiple tools selected from the interactive wizard', async () => {
     const repoRoot = createTempRepo();
     fs.writeFileSync(path.join(repoRoot, 'package.json'), '{}');

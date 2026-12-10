@@ -116,25 +116,27 @@ function assertSafeRelativePath(relativePath: string, label: string): void {
 }
 
 /**
- * Finds the nearest existing ancestor directory for a candidate path.
- * @param candidatePath Absolute candidate path.
- * @returns The nearest existing path on disk.
+ * Returns `fs.lstatSync` metadata when a path entry exists (including dangling symlinks),
+ * or `undefined` when the entry does not exist (`ENOENT`).
+ * @param filePath Absolute path to inspect without following symlinks.
+ * @returns `fs.Stats` for the entry or `undefined` when absent.
  */
-function findNearestExistingPath(candidatePath: string): string {
-  let current = candidatePath;
-  while (!fs.existsSync(current)) {
-    const parent = path.dirname(current);
-    if (parent === current) {
-      break;
+function lstatIfExists(filePath: string): fs.Stats | undefined {
+  try {
+    return fs.lstatSync(filePath);
+  } catch (error: unknown) {
+    // Missing intermediate directories or leaf files are expected before creation.
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return undefined;
     }
-    current = parent;
+    throw error;
   }
-  return current;
 }
 
 /**
  * Resolves a repository-relative path and enforces strict containment within `repoRoot` (IV-6).
- * Rejects absolute paths, parent traversal (`..`), and symlinks escaping `repoRoot`.
+ * Rejects absolute paths, parent traversal (`..`), and any symbolic links (including dangling
+ * leaf symlinks) along or at the target path beneath `repoRoot`.
  * @param repoRoot Trusted repository root directory.
  * @param relativePath Relative target path inside the repository.
  * @returns Absolute resolved path guaranteed to stay within `repoRoot`.
@@ -159,14 +161,26 @@ export function resolveRepoFile(
 
   if (fs.existsSync(resolvedRoot)) {
     const realRoot = fs.realpathSync(resolvedRoot);
-    const nearestExisting = findNearestExistingPath(resolvedTarget);
-    if (fs.existsSync(nearestExisting)) {
-      const realExisting = fs.realpathSync(nearestExisting);
-      if (!isPathInside(realRoot, realExisting)) {
+    const segments = relativePath.split(/[\\/]/u);
+    let current = realRoot;
+
+    for (const segment of segments) {
+      current = path.join(current, segment);
+      const stats = lstatIfExists(current);
+      if (stats === undefined) {
+        break;
+      }
+      if (stats.isSymbolicLink()) {
         throw new Error(
-          `Target path "${relativePath}" resolves through a symlink outside the repository root.`,
+          `Target path "${relativePath}" resolves through a symlink, which is not allowed.`,
         );
       }
+    }
+
+    if (!isPathInside(realRoot, current)) {
+      throw new Error(
+        `Target path "${relativePath}" resolves outside the repository root.`,
+      );
     }
   }
 

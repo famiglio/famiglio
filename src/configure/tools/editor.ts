@@ -4,7 +4,10 @@
  */
 
 import { readInstalledPackageFile, writeManagedFile } from '../fs-utils.js';
-import { assertPackageJsonExists } from '../package-manager.js';
+import {
+  assertNodeModulesLayoutSupported,
+  assertPackageJsonExists,
+} from '../package-manager.js';
 import type {
   ConfigureContext,
   ToolConfigureOptions,
@@ -96,6 +99,7 @@ async function runEditorConfigure(
   }
 
   assertPackageJsonExists(ctx.repoRoot);
+  assertNodeModulesLayoutSupported(ctx.repoRoot, ctx.packageManager);
 
   const packagesToInstall = shouldIncludeVscode
     ? [EDITORCONFIG_PACKAGE, VSCODE_CONFIG_PACKAGE]

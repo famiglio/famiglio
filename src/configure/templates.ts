@@ -70,34 +70,48 @@ export const GITATTRIBUTES_TEMPLATE = `# Line endings and binary files, as the r
 *.tgz binary
 *.7z binary
 
-# Lock files: generated, so hide their diffs and keep them out of language stats.
+# Lock files: mark generated for GitHub UI/language stats while keeping text diffs readable (DP-11).
 # JavaScript / TypeScript
-pnpm-lock.yaml -diff linguist-generated=true
-package-lock.json -diff linguist-generated=true
-npm-shrinkwrap.json -diff linguist-generated=true
-yarn.lock -diff linguist-generated=true
-bun.lock -diff linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+package-lock.json linguist-generated=true
+npm-shrinkwrap.json linguist-generated=true
+yarn.lock linguist-generated=true
+bun.lock linguist-generated=true
 bun.lockb binary linguist-generated=true
-deno.lock -diff linguist-generated=true
+deno.lock linguist-generated=true
 
 # Python
-uv.lock -diff linguist-generated=true
-poetry.lock -diff linguist-generated=true
-Pipfile.lock -diff linguist-generated=true
-pdm.lock -diff linguist-generated=true
+uv.lock linguist-generated=true
+poetry.lock linguist-generated=true
+Pipfile.lock linguist-generated=true
+pdm.lock linguist-generated=true
 
 # Other ecosystems
-Cargo.lock -diff linguist-generated=true
-go.sum -diff linguist-generated=true
-composer.lock -diff linguist-generated=true
-Gemfile.lock -diff linguist-generated=true
-flake.lock -diff linguist-generated=true
+Cargo.lock linguist-generated=true
+go.sum linguist-generated=true
+composer.lock linguist-generated=true
+Gemfile.lock linguist-generated=true
+flake.lock linguist-generated=true
 `;
 
 /**
- * Embedded `.github/renovate.json5` template following the Famiglio dependencies standard (DP-9).
+ * Renders the `.github/renovate.json5` configuration template with the given
+ * `minimumReleaseAge` delay in days (DP-7, DP-9).
+ * @param minimumReleaseAgeDays Positive integer number of days for Renovate's release delay (default `3`).
+ * @returns Formatted JSON5 configuration string.
  */
-export const RENOVATE_CONFIG_TEMPLATE = `// Renovate configuration, from the configure-renovate skill of rede.
+export function renderRenovateConfig(minimumReleaseAgeDays = 3): string {
+  if (
+    !Number.isSafeInteger(minimumReleaseAgeDays) ||
+    minimumReleaseAgeDays < 1
+  ) {
+    throw new Error(
+      `Renovate minimumReleaseAgeDays must be a positive integer, received ${String(minimumReleaseAgeDays)}.`,
+    );
+  }
+
+  const unit = minimumReleaseAgeDays === 1 ? 'day' : 'days';
+  return `// Renovate configuration, from the configure-renovate skill of rede.
 // Docs: https://docs.renovatebot.com/configuration-options/
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
@@ -124,7 +138,7 @@ export const RENOVATE_CONFIG_TEMPLATE = `// Renovate configuration, from the con
   // pnpm refuses to install versions younger than its minimumReleaseAge
   // (1 day by default), so Renovate waits longer than that before it
   // proposes a release.
-  minimumReleaseAge: '3 days',
+  minimumReleaseAge: '${String(minimumReleaseAgeDays)} ${unit}',
   internalChecksFilter: 'strict',
   // An existing branch still gets the pending versions, so open the pull
   // request only once they are old enough for pnpm to install them.
@@ -183,3 +197,9 @@ export const RENOVATE_CONFIG_TEMPLATE = `// Renovate configuration, from the con
   ],
 }
 `;
+}
+
+/**
+ * Default embedded `.github/renovate.json5` template (3-day release delay, DP-9).
+ */
+export const RENOVATE_CONFIG_TEMPLATE: string = renderRenovateConfig(3);

@@ -16,13 +16,18 @@ import {
   writeManagedFile,
 } from '../src/configure/fs-utils.js';
 import {
+  assertNodeModulesLayoutSupported,
   assertPackageJsonExists,
   buildDevInstallArgs,
   detectPackageManager,
+  isPnpmWorkspaceRoot,
   isValidPackageSpecifier,
+  isYarnPnpRepository,
+  resolvePackageManagerInvocation,
 } from '../src/configure/package-manager.js';
 import {
   GITATTRIBUTES_TEMPLATE,
+  renderRenovateConfig,
   RENOVATE_APP_URL,
   RENOVATE_CONFIG_TEMPLATE,
   RENOVATE_DASHBOARD_URL,
@@ -128,14 +133,27 @@ describe('resolveRepoFile', () => {
     );
   });
 
-  it('rejects symlinked directories that escape repoRoot', () => {
+  it('rejects symlinked directories and dangling leaf symlinks beneath repoRoot', async () => {
     const repoRoot = createTempDir();
     const outsideDir = createTempDir();
     fs.symlinkSync(outsideDir, path.join(repoRoot, 'escape'), 'dir');
 
     expect(() => resolveRepoFile(repoRoot, 'escape/config.json')).toThrow(
-      /symlink outside/u,
+      /symlink/u,
     );
+
+    const outsideTarget = path.join(outsideDir, 'created-outside.txt');
+    fs.symlinkSync(outsideTarget, path.join(repoRoot, '.gitattributes'));
+
+    expect(() => resolveRepoFile(repoRoot, '.gitattributes')).toThrow(
+      /symlink/u,
+    );
+
+    const ctx = createTestContext(repoRoot, { force: true });
+    await expect(
+      writeManagedFile(ctx, '.gitattributes', 'content\n'),
+    ).rejects.toThrow(/symlink/u);
+    expect(fs.existsSync(outsideTarget)).toBe(false);
   });
 });
 
@@ -344,6 +362,11 @@ describe('package-manager utilities', () => {
       '-D',
       '@famiglio/editorconfig',
     ]);
+    expect(
+      buildDevInstallArgs('pnpm', ['@famiglio/editorconfig'], {
+        isWorkspaceRoot: true,
+      }),
+    ).toEqual(['add', '-D', '-w', '@famiglio/editorconfig']);
     expect(buildDevInstallArgs('npm', ['@famiglio/editorconfig'])).toEqual([
       'install',
       '--save-dev',
@@ -364,10 +387,123 @@ describe('package-manager utilities', () => {
       /Invalid package specifier/u,
     );
   });
+
+  it('detects pnpm workspace roots with packages lists vs standalone pnpm-workspace.yaml', () => {
+    const standalone = createTempDir();
+    fs.writeFileSync(
+      path.join(standalone, 'pnpm-workspace.yaml'),
+      'allowBuilds:\n  lefthook: true\n',
+    );
+    expect(isPnpmWorkspaceRoot(standalone)).toBe(false);
+
+    const monorepoBlock = createTempDir();
+    fs.writeFileSync(
+      path.join(monorepoBlock, 'pnpm-workspace.yaml'),
+      "packages:\n  - 'apps/*'\n  - 'packages/*'\n",
+    );
+    expect(isPnpmWorkspaceRoot(monorepoBlock)).toBe(true);
+
+    const monorepoInline = createTempDir();
+    fs.writeFileSync(
+      path.join(monorepoInline, 'pnpm-workspace.yaml'),
+      "packages: ['packages/*']\n",
+    );
+    expect(isPnpmWorkspaceRoot(monorepoInline)).toBe(true);
+
+    const emptyInline = createTempDir();
+    fs.writeFileSync(
+      path.join(emptyInline, 'pnpm-workspace.yaml'),
+      'packages: []\n',
+    );
+    expect(isPnpmWorkspaceRoot(emptyInline)).toBe(false);
+  });
+
+  it('detects Yarn PnP repositories and fails fast before install', () => {
+    const pnpRepo = createTempDir();
+    fs.writeFileSync(path.join(pnpRepo, '.pnp.cjs'), '// pnp');
+    expect(isYarnPnpRepository(pnpRepo)).toBe(true);
+    expect(() => assertNodeModulesLayoutSupported(pnpRepo, 'yarn')).toThrow(
+      /Plug'n'Play/u,
+    );
+
+    const yarnrcPnp = createTempDir();
+    fs.writeFileSync(
+      path.join(yarnrcPnp, '.yarnrc.yml'),
+      'nodeLinker: pnp # default\n',
+    );
+    expect(isYarnPnpRepository(yarnrcPnp)).toBe(true);
+
+    const nodeModulesYarn = createTempDir();
+    fs.writeFileSync(
+      path.join(nodeModulesYarn, '.yarnrc.yml'),
+      'nodeLinker: node-modules\n',
+    );
+    expect(isYarnPnpRepository(nodeModulesYarn)).toBe(false);
+    expect(() => {
+      assertNodeModulesLayoutSupported(nodeModulesYarn, 'yarn');
+    }).not.toThrow();
+  });
+
+  it('resolves POSIX commands directly and Windows .exe / .cmd / npm_execpath without shell', () => {
+    expect(
+      resolvePackageManagerInvocation('pnpm', ['add', '-D', 'pkg'], {
+        platform: 'linux',
+      }),
+    ).toEqual({ command: 'pnpm', args: ['add', '-D', 'pkg'] });
+
+    const binDir = createTempDir();
+    const fakeNode = path.join(binDir, 'node.exe');
+    const pnpmJs = path.join(binDir, 'node_modules', 'pnpm', 'bin', 'pnpm.cjs');
+    fs.mkdirSync(path.dirname(pnpmJs), { recursive: true });
+    fs.writeFileSync(pnpmJs, '// pnpm entry');
+
+    expect(
+      resolvePackageManagerInvocation('pnpm', ['add', '-D', 'pkg'], {
+        platform: 'win32',
+        execPath: fakeNode,
+        npmExecPath: pnpmJs,
+        pathEnv: '',
+      }),
+    ).toEqual({ command: fakeNode, args: [pnpmJs, 'add', '-D', 'pkg'] });
+
+    const cmdShim = path.join(binDir, 'pnpm.cmd');
+    fs.writeFileSync(
+      cmdShim,
+      '@ECHO off\r\n"%dp0%\\node.exe" "%dp0%\\node_modules\\pnpm\\bin\\pnpm.cjs" %*\r\n',
+    );
+    expect(
+      resolvePackageManagerInvocation('pnpm', ['add', '-D', 'pkg'], {
+        platform: 'win32',
+        execPath: fakeNode,
+        npmExecPath: '',
+        pathEnv: binDir,
+      }),
+    ).toEqual({ command: fakeNode, args: [pnpmJs, 'add', '-D', 'pkg'] });
+
+    const bunExe = path.join(binDir, 'bun.exe');
+    fs.writeFileSync(bunExe, '');
+    expect(
+      resolvePackageManagerInvocation('bun', ['add', '-d', 'pkg'], {
+        platform: 'win32',
+        execPath: fakeNode,
+        npmExecPath: '',
+        pathEnv: binDir,
+      }),
+    ).toEqual({ command: bunExe, args: ['add', '-d', 'pkg'] });
+
+    expect(() =>
+      resolvePackageManagerInvocation('yarn', ['add', '--dev', 'pkg'], {
+        platform: 'win32',
+        execPath: fakeNode,
+        npmExecPath: '',
+        pathEnv: createTempDir(),
+      }),
+    ).toThrow(/without invoking a shell/u);
+  });
 });
 
 describe('embedded templates', () => {
-  it('keeps embedded templates in sync with the repository canonical configs', () => {
+  it('keeps embedded templates in sync with the repository canonical configs and DP-11/DP-7', () => {
     const repoRoot = path.resolve(import.meta.dirname, '..');
     const repoGitattributes = fs.readFileSync(
       path.join(repoRoot, '.gitattributes'),
@@ -379,7 +515,15 @@ describe('embedded templates', () => {
     );
 
     expect(GITATTRIBUTES_TEMPLATE.trimEnd()).toBe(repoGitattributes.trimEnd());
+    expect(GITATTRIBUTES_TEMPLATE).toContain(
+      'pnpm-lock.yaml linguist-generated=true',
+    );
+    expect(GITATTRIBUTES_TEMPLATE).not.toContain('pnpm-lock.yaml -diff');
+    expect(GITATTRIBUTES_TEMPLATE).toContain(
+      'bun.lockb binary linguist-generated=true',
+    );
     expect(RENOVATE_CONFIG_TEMPLATE.trimEnd()).toBe(repoRenovate.trimEnd());
+    expect(renderRenovateConfig(9)).toContain("minimumReleaseAge: '9 days'");
     expect(RENOVATE_APP_URL).toBe('https://github.com/apps/renovate');
     expect(RENOVATE_DASHBOARD_URL).toBe('https://developer.mend.io/');
   });
