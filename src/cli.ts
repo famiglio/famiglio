@@ -184,6 +184,8 @@ export function runCli(
 
 /**
  * Runs the CLI entry point, catching unexpected runtime errors and returning a process exit code.
+ * Assumes the configured `stderr` writer does not throw; errors thrown while writing to `stderr`
+ * propagate to the caller.
  * @param args Raw CLI arguments (defaults to `process.argv.slice(2)`).
  * @param options Optional IO writers and color level overrides.
  * @returns `0` on success, or `1` on validation or unexpected runtime errors.

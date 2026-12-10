@@ -1,6 +1,6 @@
 /**
  * @file Defines the purple, witchy color palette and Chalk theme helpers for
- * the famiglio CLI.
+ * the famiglio CLI. Reads NO_COLOR.
  */
 
 // eslint-disable-next-line unicorn/import-style -- Chalk is a named constructor export required to create isolated color-level instances.
@@ -77,12 +77,17 @@ export interface Theme {
 }
 
 /**
- * Creates a purple witchy terminal theme at the requested or detected color level.
+ * Creates a purple witchy terminal theme at the requested or detected color level,
+ * honoring `NO_COLOR` when no explicit level override is supplied.
  * @param level Optional Chalk color support level override (`0`–`3`).
  * @returns A configured {@link Theme} instance.
  */
 export function createTheme(level?: ColorSupportLevel): Theme {
-  const palette = level === undefined ? chalk : new Chalk({ level });
+  const noColor = process.env['NO_COLOR'];
+  const resolvedLevel =
+    level ?? (noColor === undefined || noColor === '' ? undefined : 0);
+  const palette =
+    resolvedLevel === undefined ? chalk : new Chalk({ level: resolvedLevel });
 
   return {
     bannerLine: (

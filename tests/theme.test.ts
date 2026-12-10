@@ -2,7 +2,9 @@
  * @file Tests the purple witchy theme palette and Chalk color-level behavior.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+import chalk from 'chalk';
 
 import { createTheme, PURPLE_PALETTE } from '../src/theme.js';
 
@@ -47,5 +49,39 @@ describe('createTheme', () => {
     expect(theme.bannerLine('only', 0, 1)).toContain('only');
     expect(theme.bannerLine('negative', -5, 4)).toContain('negative');
     expect(theme.bannerLine('overflow', 99, 4)).toContain('overflow');
+  });
+
+  it('disables ANSI color codes when NO_COLOR is set to a non-empty value', () => {
+    const previousLevel = chalk.level;
+    chalk.level = 3;
+    vi.stubEnv('NO_COLOR', '1');
+
+    try {
+      const theme = createTheme();
+      expect(theme.heading('Usage')).toBe('Usage');
+      expect(theme.bannerLine('famiglio', 0, 6)).toBe('famiglio');
+    } finally {
+      chalk.level = previousLevel;
+    }
+  });
+
+  it('keeps ANSI colors when NO_COLOR is empty', () => {
+    const previousLevel = chalk.level;
+    chalk.level = 3;
+    vi.stubEnv('NO_COLOR', '');
+
+    try {
+      const theme = createTheme();
+      expect(theme.heading('Usage')).toContain('\u{1B}[38;2;175;95;255m');
+    } finally {
+      chalk.level = previousLevel;
+    }
+  });
+
+  it('allows an explicit color level to override NO_COLOR', () => {
+    vi.stubEnv('NO_COLOR', '1');
+
+    const theme = createTheme(3);
+    expect(theme.heading('Usage')).toContain('\u{1B}[38;2;175;95;255m');
   });
 });
