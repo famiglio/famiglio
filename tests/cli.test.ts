@@ -1,5 +1,5 @@
 /**
- * @file Tests CLI argument parsing, validation limits, help parity, and error handling.
+ * @file Tests CLI argument parsing, validation limits, help parity, subcommands, and error handling.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -54,14 +54,30 @@ describe('parseCliArgs', () => {
     });
   });
 
-  it('rejects unknown flags and unexpected positional arguments', () => {
-    const unknownLong = parseCliArgs(['--unknown']);
-    const unknownShort = parseCliArgs(['-x']);
-    const positional = parseCliArgs(['cast']);
+  it('resolves adopt standards and subcommand help routes', () => {
+    expect(parseCliArgs(['adopt', '--help'])).toEqual({
+      ok: true,
+      command: { kind: 'adopt-standards-help' },
+    });
+    expect(parseCliArgs(['adopt', 'standards', '-h'])).toEqual({
+      ok: true,
+      command: { kind: 'adopt-standards-help' },
+    });
+    expect(parseCliArgs(['adopt', 'standards', '--all'])).toEqual({
+      ok: true,
+      command: {
+        kind: 'adopt-standards',
+        options: { selection: { kind: 'all' } },
+      },
+    });
+  });
 
-    expect(unknownLong.ok).toBe(false);
-    expect(unknownShort.ok).toBe(false);
-    expect(positional.ok).toBe(false);
+  it('rejects incomplete or unknown adopt targets, unknown flags, and positional commands', () => {
+    expect(parseCliArgs(['adopt']).ok).toBe(false);
+    expect(parseCliArgs(['adopt', 'spells']).ok).toBe(false);
+    expect(parseCliArgs(['--unknown']).ok).toBe(false);
+    expect(parseCliArgs(['-x']).ok).toBe(false);
+    expect(parseCliArgs(['cast']).ok).toBe(false);
   });
 
   it('rejects argument arrays exceeding MAX_ARG_COUNT', () => {
@@ -88,14 +104,14 @@ describe('parseCliArgs', () => {
 describe('runCli', () => {
   it.each<0 | 3>([0, 3])(
     'produces identical stdout for no args, -h, and --help at color level %i',
-    (colorLevel) => {
+    async (colorLevel) => {
       const bare = createCapturedIo();
       const shortFlag = createCapturedIo();
       const longFlag = createCapturedIo();
 
-      expect(runCli([], { io: bare.io, colorLevel })).toBe(0);
-      expect(runCli(['-h'], { io: shortFlag.io, colorLevel })).toBe(0);
-      expect(runCli(['--help'], { io: longFlag.io, colorLevel })).toBe(0);
+      expect(await runCli([], { io: bare.io, colorLevel })).toBe(0);
+      expect(await runCli(['-h'], { io: shortFlag.io, colorLevel })).toBe(0);
+      expect(await runCli(['--help'], { io: longFlag.io, colorLevel })).toBe(0);
 
       expect(bare.stderr()).toBe('');
       expect(shortFlag.stderr()).toBe('');
@@ -107,9 +123,25 @@ describe('runCli', () => {
     },
   );
 
-  it('writes an error to stderr and returns exit code 1 for unknown flags', () => {
+  it('prints subcommand help for adopt standards --help', async () => {
     const captured = createCapturedIo();
-    const exitCode = runCli(['--potion'], { io: captured.io, colorLevel: 0 });
+    const exitCode = await runCli(['adopt', 'standards', '--help'], {
+      io: captured.io,
+      colorLevel: 0,
+    });
+
+    expect(exitCode).toBe(0);
+    expect(captured.stderr()).toBe('');
+    expect(captured.stdout()).toContain('famiglio adopt standards');
+    expect(captured.stdout()).toContain('--category');
+  });
+
+  it('writes an error to stderr and returns exit code 1 for unknown flags', async () => {
+    const captured = createCapturedIo();
+    const exitCode = await runCli(['--potion'], {
+      io: captured.io,
+      colorLevel: 0,
+    });
 
     expect(exitCode).toBe(1);
     expect(captured.stdout()).toBe('');
@@ -118,9 +150,12 @@ describe('runCli', () => {
     expect(captured.stderr()).toContain('famiglio --help');
   });
 
-  it('writes an error to stderr and returns exit code 1 for unknown commands', () => {
+  it('writes an error to stderr and returns exit code 1 for unknown commands', async () => {
     const captured = createCapturedIo();
-    const exitCode = runCli(['summon'], { io: captured.io, colorLevel: 0 });
+    const exitCode = await runCli(['summon'], {
+      io: captured.io,
+      colorLevel: 0,
+    });
 
     expect(exitCode).toBe(1);
     expect(captured.stdout()).toBe('');
@@ -130,16 +165,19 @@ describe('runCli', () => {
 });
 
 describe('runMain', () => {
-  it('returns 0 on valid help invocation', () => {
+  it('returns 0 on valid help invocation', async () => {
     const captured = createCapturedIo();
-    const exitCode = runMain(['--help'], { io: captured.io, colorLevel: 0 });
+    const exitCode = await runMain(['--help'], {
+      io: captured.io,
+      colorLevel: 0,
+    });
 
     expect(exitCode).toBe(0);
     expect(captured.stdout()).toContain('famiglio --help');
     expect(captured.stderr()).toBe('');
   });
 
-  it('catches unexpected errors, writes to stderr, and returns 1', () => {
+  it('catches unexpected errors, writes to stderr, and returns 1', async () => {
     const stderrChunks: string[] = [];
     const throwingIo: CliIo = {
       stdout: (): void => {
@@ -150,7 +188,7 @@ describe('runMain', () => {
       },
     };
 
-    const exitCode = runMain([], { io: throwingIo, colorLevel: 0 });
+    const exitCode = await runMain([], { io: throwingIo, colorLevel: 0 });
 
     expect(exitCode).toBe(1);
     expect(stderrChunks.join('')).toContain('🔮 Unexpected error: broken pipe');

@@ -6,4 +6,4 @@
 
 import { runMain } from './cli.js';
 
-process.exitCode = runMain(process.argv.slice(2));
+process.exitCode = await runMain(process.argv.slice(2));
