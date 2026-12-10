@@ -15,14 +15,13 @@ import path from 'node:path';
 
 import { DEFAULT_REDE_REPOSITORY } from './rede-client.js';
 
-const LINK = /\[([^\]]*)\]\(([^)\s]+)\)/g;
-const LINK_OR_CODE = /\[([^\]]*)\]\(([^)\s]+)\)|(`+)[\s\S]*?\3/g;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 const ALWAYS_START = '<!-- famiglio:always:start -->';
 const ALWAYS_END = '<!-- famiglio:always:end -->';
 const LIST_START = '<!-- famiglio:standards:start -->';
 const LIST_END = '<!-- famiglio:standards:end -->';
 const MUST_REQUIREMENT = /^- \*\*[A-Z][A-Z0-9]*-\d+\*\* \(must(?: not)?\)/;
+const VERSION_TOKEN = /^[0-9][0-9A-Za-z.+-]*$/;
 
 /**
  * Extracted metadata and `must`/`must not` requirements for an adopted standard.
@@ -229,6 +228,214 @@ function rewriteSingleLink(
   return `[${label}](${releaseBaseUrl}/${resolved}${hash})`;
 }
 
+const ASCII_WHITESPACE = new Set([' ', '\t', '\n', '\r']);
+
+/**
+ * Checks whether a single character is ASCII whitespace.
+ * @param char Single character string.
+ * @returns True if the character is space, tab, carriage return, or newline.
+ */
+function isAsciiWhitespace(char: string): boolean {
+  return ASCII_WHITESPACE.has(char);
+}
+
+/**
+ * Finds the end index of a closing backtick run of exact length `tickLen` starting at or after `fromIndex`.
+ * @param text Prose block text.
+ * @param fromIndex Index immediately after the opening backtick run.
+ * @param tickLen Length of the opening backtick run.
+ * @returns End index immediately after the closing backtick run, or `-1` if unclosed.
+ */
+function findClosingBackticks(
+  text: string,
+  fromIndex: number,
+  tickLen: number,
+): number {
+  let cursor = fromIndex;
+  while (cursor < text.length) {
+    const pos = text.indexOf('`', cursor);
+    if (pos === -1) {
+      return -1;
+    }
+    let end = pos + 1;
+    while (end < text.length && text[end] === '`') {
+      end += 1;
+    }
+    if (end - pos === tickLen) {
+      return end;
+    }
+    cursor = end;
+  }
+  return -1;
+}
+
+/**
+ * Attempts to parse a Markdown link `[label](target)` starting at `startIndex` in linear time.
+ * @param text Input text.
+ * @param startIndex Index of the opening `[`.
+ * @returns Parsed link slice metadata, or `undefined` plus a safe next scan index when not a link.
+ */
+function scanMarkdownLinkAt(
+  text: string,
+  startIndex: number,
+):
+  | {
+      readonly matched: true;
+      readonly label: string;
+      readonly target: string;
+      readonly endIndex: number;
+    }
+  | {
+      readonly matched: false;
+      readonly nextIndex: number;
+    } {
+  let closeBracket = startIndex + 1;
+  while (
+    closeBracket < text.length &&
+    text[closeBracket] !== ']' &&
+    text[closeBracket] !== '[' &&
+    text[closeBracket] !== '\n'
+  ) {
+    closeBracket += 1;
+  }
+
+  if (
+    closeBracket >= text.length ||
+    text[closeBracket] !== ']' ||
+    text[closeBracket + 1] !== '('
+  ) {
+    return {
+      matched: false,
+      nextIndex: Math.max(closeBracket, startIndex + 1),
+    };
+  }
+
+  let closeParen = closeBracket + 2;
+  while (
+    closeParen < text.length &&
+    text[closeParen] !== ')' &&
+    text[closeParen] !== '(' &&
+    text[closeParen] !== '[' &&
+    !isAsciiWhitespace(text[closeParen] ?? '')
+  ) {
+    closeParen += 1;
+  }
+
+  if (
+    closeParen < text.length &&
+    text[closeParen] === ')' &&
+    closeParen > closeBracket + 2
+  ) {
+    return {
+      matched: true,
+      label: text.slice(startIndex + 1, closeBracket),
+      target: text.slice(closeBracket + 2, closeParen),
+      endIndex: closeParen + 1,
+    };
+  }
+
+  return { matched: false, nextIndex: closeParen };
+}
+
+/**
+ * Rewrites Markdown links in a prose block while preserving inline code spans in linear time.
+ * @param text Prose text outside fenced code blocks.
+ * @param adoptedIds Set of all adopted standard IDs.
+ * @param releaseBaseUrl Base GitHub blob URL for the rede release tag.
+ * @returns Prose text with rewritten links.
+ */
+function rewriteProseLinks(
+  text: string,
+  adoptedIds: ReadonlySet<string>,
+  releaseBaseUrl: string,
+): string {
+  const output: string[] = [];
+  const unclosedTickLengths = new Set<number>();
+  let index = 0;
+
+  while (index < text.length) {
+    const ch = text[index];
+
+    if (ch === '`') {
+      let runEnd = index + 1;
+      while (runEnd < text.length && text[runEnd] === '`') {
+        runEnd += 1;
+      }
+      const tickLen = runEnd - index;
+      if (unclosedTickLengths.has(tickLen)) {
+        output.push(text.slice(index, runEnd));
+        index = runEnd;
+        continue;
+      }
+      const closeEnd = findClosingBackticks(text, runEnd, tickLen);
+      if (closeEnd === -1) {
+        unclosedTickLengths.add(tickLen);
+        output.push(text.slice(index, runEnd));
+        index = runEnd;
+      } else {
+        output.push(text.slice(index, closeEnd));
+        index = closeEnd;
+      }
+      continue;
+    }
+
+    if (ch === '[') {
+      const scan = scanMarkdownLinkAt(text, index);
+      if (scan.matched) {
+        const rawLink = text.slice(index, scan.endIndex);
+        output.push(
+          rewriteSingleLink(
+            rawLink,
+            scan.label,
+            scan.target,
+            adoptedIds,
+            releaseBaseUrl,
+          ),
+        );
+        index = scan.endIndex;
+      } else {
+        output.push(text.slice(index, scan.nextIndex));
+        index = scan.nextIndex;
+      }
+      continue;
+    }
+
+    output.push(ch ?? '');
+    index += 1;
+  }
+
+  return output.join('');
+}
+
+/**
+ * Replaces Markdown links `[label](target)` with `label` in linear time.
+ * @param text Requirement text.
+ * @returns Text with Markdown links unwrapped to their labels.
+ */
+function stripMarkdownLinks(text: string): string {
+  const output: string[] = [];
+  let index = 0;
+
+  while (index < text.length) {
+    if (text[index] === '[') {
+      const scan = scanMarkdownLinkAt(text, index);
+      if (scan.matched) {
+        output.push(scan.label);
+        index = scan.endIndex;
+        continue;
+      }
+      output.push(text.slice(index, scan.nextIndex));
+      index = scan.nextIndex;
+      continue;
+    }
+
+    output.push(text[index] ?? '');
+    index += 1;
+  }
+
+  return output.join('');
+}
+
 /**
  * Rewrites relative Markdown links outside fenced and inline code blocks (AG-7).
  * @param markdown Raw standard Markdown contents.
@@ -249,23 +456,7 @@ export function rewriteStandardLinks(
     if (prose.length === 0) {
       return;
     }
-    parts.push(
-      prose
-        .join('\n')
-        .replaceAll(
-          LINK_OR_CODE,
-          (match: string, label?: string, target?: string) =>
-            label === undefined || target === undefined
-              ? match
-              : rewriteSingleLink(
-                  match,
-                  label,
-                  target,
-                  adoptedIds,
-                  releaseBaseUrl,
-                ),
-        ),
-    );
+    parts.push(rewriteProseLinks(prose.join('\n'), adoptedIds, releaseBaseUrl));
     prose = [];
   };
 
@@ -341,7 +532,7 @@ export function extractAdoptedMetadata(
     id,
     title: readFrontmatterField('title'),
     summary: readFrontmatterField('summary'),
-    always: always.map((item) => item.replaceAll(LINK, '$1')),
+    always: always.map((item) => stripMarkdownLinks(item)),
   };
 }
 
@@ -382,23 +573,52 @@ function parseExistingVersions(
   existingIds: readonly string[],
 ): Map<string, string> {
   const versions = new Map<string, string>();
-  const legacyVersion = /Adopted from \[rede ([0-9][0-9A-Za-z.+-]*)\]/.exec(
-    readmeText,
-  )?.[1];
-  if (legacyVersion !== undefined) {
-    for (const id of existingIds) {
-      versions.set(id, legacyVersion);
+  const legacyMarker = 'Adopted from [rede ';
+  const legacyStart = readmeText.indexOf(legacyMarker);
+  if (legacyStart !== -1) {
+    const versionStart = legacyStart + legacyMarker.length;
+    const legacyEnd = readmeText.indexOf(']', versionStart);
+    const legacyVersion =
+      legacyEnd === -1 ? '' : readmeText.slice(versionStart, legacyEnd);
+    if (VERSION_TOKEN.test(legacyVersion)) {
+      for (const id of existingIds) {
+        versions.set(id, legacyVersion);
+      }
     }
   }
-  for (const match of readmeText.matchAll(
-    /\]\(([^)]+)\.md\).*rede v([0-9][0-9A-Za-z.+-]*)/g,
-  )) {
-    const id = match[1];
-    const version = match[2];
-    if (id !== undefined && version !== undefined) {
+
+  for (const line of readmeText.split(/\r?\n/)) {
+    const linkStart = line.indexOf('](');
+    if (linkStart === -1) {
+      continue;
+    }
+    const mdEnd = line.indexOf('.md)', linkStart + 2);
+    if (mdEnd === -1) {
+      continue;
+    }
+    const id = line.slice(linkStart + 2, mdEnd);
+    if (id === '' || id.includes(')')) {
+      continue;
+    }
+    const redePos = line.indexOf('rede v', mdEnd + 4);
+    if (redePos === -1) {
+      continue;
+    }
+    const versionStart = redePos + 'rede v'.length;
+    let versionEnd = versionStart;
+    while (
+      versionEnd < line.length &&
+      line[versionEnd] !== ')' &&
+      !isAsciiWhitespace(line[versionEnd] ?? '')
+    ) {
+      versionEnd += 1;
+    }
+    const version = line.slice(versionStart, versionEnd);
+    if (VERSION_TOKEN.test(version)) {
       versions.set(id, version);
     }
   }
+
   return versions;
 }
 

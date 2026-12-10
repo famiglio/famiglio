@@ -175,6 +175,22 @@ describe('parseStandardsIndex', () => {
       'Could not parse any standards',
     );
   });
+
+  it('handles pathological table rows with many spaces in linear time', () => {
+    const markdown = [
+      '## Index',
+      '### Workflow',
+      `${String.raw`|[\](./-.md)|0|a`}${' '.repeat(20_000)}|`,
+      '| [Naming](./naming.md) | NM | Predictable names. |',
+    ].join('\n');
+
+    const start = performance.now();
+    const catalog = parseStandardsIndex(markdown);
+    const elapsedMs = performance.now() - start;
+
+    expect(elapsedMs).toBeLessThan(250);
+    expect(catalog.map((entry) => entry.id)).toContain('naming');
+  });
 });
 
 describe('fetchLatestRedeTag', () => {

@@ -129,9 +129,8 @@ export interface RedeFetchOptions {
 
 const SEMVER_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 const STANDARD_ID = /^[a-z0-9-]+$/;
+const PREFIX_CODE = /^[A-Z0-9]+$/;
 const REPOSITORY_SLUG = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-const TABLE_ROW =
-  /^\|\s*\[([^\]]+)\]\(\.\/([a-z0-9-]+)\.md\)\s*\|\s*([A-Z0-9]+)\s*\|\s*(.+?)\s*\|$/;
 
 const HEADING_TO_CATEGORY: Readonly<Record<string, StandardCategory>> = {
   workflow: 'workflow',
@@ -393,6 +392,58 @@ export async function fetchLatestRedeTag(
 }
 
 /**
+ * Parses a single Markdown index table row (`| [Title](./id.md) | PREFIX | Summary |`) in linear time.
+ * @param line Trimmed table line.
+ * @returns Parsed row fields, or `undefined` if the line is not a standard row.
+ */
+function parseIndexTableRow(line: string):
+  | {
+      readonly id: string;
+      readonly title: string;
+      readonly prefix: string;
+      readonly summary: string;
+    }
+  | undefined {
+  if (!line.startsWith('|') || !line.endsWith('|')) {
+    return undefined;
+  }
+
+  const cells = line
+    .slice(1, -1)
+    .split('|')
+    .map((cell) => cell.trim());
+  if (cells.length !== 3) {
+    return undefined;
+  }
+
+  const [standardCell, prefixCell, summaryCell] = cells;
+  if (
+    standardCell === undefined ||
+    prefixCell === undefined ||
+    summaryCell === undefined ||
+    summaryCell === '' ||
+    !PREFIX_CODE.test(prefixCell)
+  ) {
+    return undefined;
+  }
+
+  if (!standardCell.startsWith('[') || !standardCell.endsWith('.md)')) {
+    return undefined;
+  }
+
+  const linkSplit = standardCell.indexOf('](./');
+  if (linkSplit <= 1) {
+    return undefined;
+  }
+
+  const title = standardCell.slice(1, linkSplit).trim();
+  const id = standardCell.slice(linkSplit + 4, -4);
+  return title === '' || !STANDARD_ID.test(id)
+    ? undefined
+    : { id, title, prefix: prefixCell, summary: summaryCell };
+}
+
+/**
  * Parses `famiglio/rede`'s `standards/README.md` index into typed catalog entries.
  * @param markdown Markdown contents of `standards/README.md`.
  * @returns Ordered list of {@link StandardCatalogEntry} records.
@@ -426,26 +477,17 @@ export function parseStandardsIndex(markdown: string): StandardCatalogEntry[] {
       continue;
     }
 
-    const match = TABLE_ROW.exec(line);
-    if (match === null) {
+    const row = parseIndexTableRow(line);
+    if (row === undefined || seenIds.has(row.id)) {
       continue;
     }
 
-    const id = match[2]?.trim() ?? '';
-    if (id === '' || seenIds.has(id) || !STANDARD_ID.test(id)) {
-      continue;
-    }
-
-    const title = match[1]?.trim() ?? '';
-    const prefix = match[3]?.trim() ?? '';
-    const summary = match[4]?.trim() ?? '';
-
-    seenIds.add(id);
+    seenIds.add(row.id);
     entries.push({
-      id,
-      title,
-      prefix,
-      summary,
+      id: row.id,
+      title: row.title,
+      prefix: row.prefix,
+      summary: row.summary,
       category: currentCategory,
       categoryLabel: CATEGORY_LABELS[currentCategory],
     });

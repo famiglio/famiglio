@@ -98,6 +98,29 @@ describe('rewriteStandardLinks', () => {
     expect(output).toContain('See [Fenced](./secrets.md).');
     expect(output).toContain('[Site](https://example.com)');
   });
+
+  it('handles pathological ReDoS-like inputs and multi-backtick spans in linear time', () => {
+    const pathological = [
+      '[\\'.repeat(10_000),
+      '[](!'.repeat(10_000),
+      `inline ${'`'.repeat(10_000)}`,
+      '``code with [Link](./secrets.md)`` and [Real](./secrets.md)',
+    ].join('\n');
+
+    const start = performance.now();
+    const output = rewriteStandardLinks(
+      pathological,
+      new Set(),
+      'https://github.com/famiglio/rede/blob/v0.10.0',
+    );
+    const elapsedMs = performance.now() - start;
+
+    expect(elapsedMs).toBeLessThan(250);
+    expect(output).toContain('``code with [Link](./secrets.md)``');
+    expect(output).toContain(
+      '[Real](https://github.com/famiglio/rede/blob/v0.10.0/standards/secrets.md)',
+    );
+  });
 });
 
 describe('extractAdoptedMetadata and replaceBetweenMarkers', () => {
