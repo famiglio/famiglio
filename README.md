@@ -65,6 +65,37 @@ witchy purple help output. Unknown options or unexpected positional arguments
 write an error to `stderr` and exit with code `1`. Set `NO_COLOR=1` to disable
 ANSI color codes.
 
+### Adopt standards
+
+Fetch the latest SemVer release tag from
+[`famiglio/rede`](https://github.com/famiglio/rede/tags), adopt the selected
+standards into `{repoRoot}/docs/standards` (or a custom `--dir` inside the
+repository), rewrite non-adopted relative links toward the release tag, and
+update `<dir>/README.md` and `AGENTS.md` (preserving `*.local.md` departures):
+
+```sh
+# Interactive grouped checkboxes (pre-selects already-adopted standards)
+pnpm famiglio adopt standards
+pnpm famiglio adopt standards --dir=./docs/standards
+
+# Non-interactive modes (mutually exclusive)
+pnpm famiglio adopt standards --all
+pnpm famiglio adopt standards --category=workflow,code
+pnpm famiglio adopt standards --workflow --code
+
+# Subcommand help
+pnpm famiglio adopt standards --help
+```
+
+Supported category slugs for `--category` and shorthand boolean flags:
+`workflow` (`--workflow`), `repository` (`--repository`), `code` (`--code`),
+`security-operations` (`--security-operations`), and `project-types`
+(`--project-types`). Category shorthand flags can be combined with each other,
+while `--all`, `--category`, and shorthand flags are mutually exclusive.
+
+Set `GITHUB_TOKEN` to authenticate the GitHub tags API lookup and avoid
+anonymous rate limits.
+
 ## Checks
 
 | Command                   | What it does                         |
