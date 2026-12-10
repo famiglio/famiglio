@@ -217,8 +217,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0(prettier@3.10.2)
       '@famiglio/typescript-config':
-        specifier: 3.0.0
-        version: 3.0.0
+        specifier: ^4.0.0
+        version: 4.0.0
       '@famiglio/vscode-config':
         specifier: ^4.0.0
         version: 4.0.0
@@ -982,8 +982,8 @@ packages:
   '@famiglio/shared-spells@4.0.0':
     resolution: {integrity: sha512-4yR+Jz/zgUgkDma72awKzwEqAJhp1tQHj00pJ854LNBn9TQlRtBg5HMjmY8ySqfxakYDccDurEjPk/+kvzfpeQ==}
 
-  '@famiglio/typescript-config@3.0.0':
-    resolution: {integrity: sha512-OSX9E8DE/qpRjvhFLjb7TW5d1ojjDeLSZF1MaTUectoMmA6xiX6B0Xl8SKx2NHFKVnjiUuNrDTEtSOauXgwMlw==}
+  '@famiglio/typescript-config@4.0.0':
+    resolution: {integrity: sha512-Kri/VNbwtqAgJkG3AgCgWmxjh5cFV7+gyhH3WC5ZEd6kDHbn1pn4c8DbAyjwQoZGfbk4EVbvAkGJwsxPiZRGhQ==}
 
   '@famiglio/vscode-config@4.0.0':
     resolution: {integrity: sha512-hEGgqDqUyWGOJZKoJT4s7wV4haZD6QHvePq0tkuEQiU3CZ2FGF0UU87yLlPnDVH1tMGvqJFyeiCbQaS866vT7g==}
@@ -3934,7 +3934,7 @@ snapshots:
 
   '@famiglio/shared-spells@4.0.0': {}
 
-  '@famiglio/typescript-config@3.0.0': {}
+  '@famiglio/typescript-config@4.0.0': {}
 
   '@famiglio/vscode-config@4.0.0': {}
 
