@@ -32,6 +32,8 @@
     "audit:supply-chain": "socket ci",
     "build": "tsc --project tsconfig.build.json",
     "commit": "czg",
+    "dev": "tsx src/bin.ts",
+    "famiglio": "tsx src/bin.ts",
     "fmt:check": "pnpm run .prettier --check .",
     "fmt:fix": "pnpm run .prettier --write .",
     "lint:check": "pnpm run .eslint . && pnpm run lint:spelling && pnpm run lint:types && pnpm run validate:githooks",
@@ -77,6 +79,7 @@
     "eslint": "^10.16.0",
     "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   },

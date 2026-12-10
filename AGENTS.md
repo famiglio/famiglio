@@ -21,6 +21,8 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Read
 | Check   | `pnpm lint+fmt:check` |
 | Test    | `pnpm test`           |
 | Build   | `pnpm build`          |
+| Dev     | `pnpm dev`            |
+| CLI     | `pnpm famiglio`       |
 | Start   | `pnpm start`          |
 | Commit  | `pnpm commit`         |
 
@@ -265,6 +267,8 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 - **NM-16** (must) Name a workflow file after what it does, starting with a verb, in kebab-case with `.yml`: `lint-standards.yml`, `publish-npm.yml`.
 - **NM-17** (must not) Use a generic workflow name, such as `ci.yml`, `main.yml`, `workflow.yml`, `pipeline.yml` or `actions.yml`.
 - **NM-19** (must) Keep the job names when renaming a workflow: the branch ruleset requires the checks by job name (BP-4).
+
+Departures of this project: [naming.local.md](docs/standards/naming.local.md).
 
 ### Node.js projects
 

@@ -33,7 +33,16 @@ the staged files, and check the commit message with Commitlint. Run
 
 ## Usage
 
-Run the compiled CLI directly or via `pnpm start`:
+Run the CLI directly from TypeScript source via `tsx` (no build required):
+
+```sh
+pnpm famiglio
+pnpm famiglio -h
+pnpm famiglio --help
+pnpm dev
+```
+
+Or run the compiled CLI via `pnpm start` or `node`:
 
 ```sh
 pnpm start
@@ -60,6 +69,8 @@ ANSI color codes.
 
 | Command                   | What it does                         |
 | ------------------------- | ------------------------------------ |
+| `pnpm dev`                | Runs the CLI from source with `tsx`  |
+| `pnpm famiglio`           | Runs the CLI from source with `tsx`  |
 | `pnpm start`              | Runs the built `famiglio` CLI        |
 | `pnpm build`              | Compiles TypeScript into `dist/`     |
 | `pnpm lint+fmt:check`     | Every check, without changing files  |
