@@ -335,9 +335,37 @@ function isValidVersionRange(range: string): boolean {
 }
 
 /**
- * Validates an npm package specifier (name with optional `@version`) before passing it to `execFile`.
- * Rejects leading dashes, whitespace, and shell metacharacters.
- * @param specifier Candidate package specifier, such as `` `@famiglio/editorconfig` `` or `prettier@3.10.2`.
+ * Validates a plain package target (`name` or `name@versionRange`, without `npm:` prefix).
+ * @param target Candidate package target string.
+ * @returns True when the package name and optional version range are valid.
+ */
+function isValidPlainPackageTarget(target: string): boolean {
+  if (
+    target.length === 0 ||
+    target.length > MAX_SPECIFIER_LENGTH ||
+    target.startsWith('-')
+  ) {
+    return false;
+  }
+
+  const versionSeparator = target.startsWith('@')
+    ? target.indexOf('@', 1)
+    : target.indexOf('@');
+
+  if (versionSeparator === -1) {
+    return isValidPackageName(target);
+  }
+
+  const name = target.slice(0, versionSeparator);
+  const version = target.slice(versionSeparator + 1);
+  return isValidPackageName(name) && isValidVersionRange(version);
+}
+
+/**
+ * Validates an npm package specifier (name with optional `@version` or `@npm:<target>` alias)
+ * before passing it to `execFile`. Rejects leading dashes, whitespace, and shell metacharacters.
+ * @param specifier Candidate package specifier, such as `` `@famiglio/editorconfig` ``,
+ * `prettier@3.10.2`, or `` `@typescript/native@npm:typescript@7.1.0-beta` ``.
  * @returns True when the specifier is safe.
  */
 export function isValidPackageSpecifier(specifier: string): boolean {
@@ -358,8 +386,19 @@ export function isValidPackageSpecifier(specifier: string): boolean {
   }
 
   const name = specifier.slice(0, versionSeparator);
+  if (!isValidPackageName(name)) {
+    return false;
+  }
+
   const version = specifier.slice(versionSeparator + 1);
-  return isValidPackageName(name) && isValidVersionRange(version);
+  if (version.startsWith('npm:')) {
+    const aliasTarget = version.slice('npm:'.length);
+    return (
+      !aliasTarget.startsWith('npm:') && isValidPlainPackageTarget(aliasTarget)
+    );
+  }
+
+  return isValidVersionRange(version);
 }
 
 /**
