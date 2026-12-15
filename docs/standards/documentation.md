@@ -101,8 +101,9 @@ made it have moved on, so nobody undoes it by accident.
   `docs/standards/` and `docs/adr/` against the repository.
 - Write and change standards with the `write-standards` skill, and skills
   with the `write-skills` skill. Each one holds its template.
-- Check them with the `check-standards` and `check-skills` skills, which ship
-  the `lint-standards.ts` and `lint-skills.ts` scripts.
+- Check them with the `check-standards` skill, which ships the
+  `lint-standards.ts` script, and the `check-skills` skill, which runs
+  `rites skills` from [`@famiglio/rites`](https://github.com/famiglio/rites).
 - Skills follow the [Agent Skills specification](https://agentskills.io/specification).
 - `pnpm lint:standards` checks DOC-2 to DOC-4 and DOC-10 for standards.
   `pnpm lint:skills` checks DOC-5, DOC-10, DOC-12, DOC-13, and part of DOC-14
@@ -128,5 +129,5 @@ its own words, as long as it links to the standard.
 
 ## Related
 
-- [ADR 0006](https://github.com/famiglio/rede/blob/v0.10.0/docs/adr/0006-standards-first-model.md): why standards are
+- [ADR 0006](https://github.com/famiglio/rede/blob/v0.13.1/docs/adr/0006-standards-first-model.md): why standards are
   the source and skills are derived from them.

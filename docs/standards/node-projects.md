@@ -12,7 +12,7 @@ status: draft
 
 ## Decision
 
-Every Famiglio Node.js project pins its Node.js version in `.nvmrc` and its
+Every Famiglio Node.js project pins its exact Node.js version in `.nvmrc` and its
 pnpm version in `packageManager`, is an ES module, and is written in strict
 TypeScript from the `@famiglio/typescript-config` presets. The spellbook
 configurations give it ESLint, Prettier, CSpell, EditorConfig, Commitlint,
@@ -31,8 +31,9 @@ of the source and test files out of the build.
 
 ## Requirements
 
-- **NP-1** (must) Pin Node.js in `.nvmrc` and `engines`, and pnpm in
-  `packageManager` (RB-4).
+- **NP-1** (must) Pin the exact Node.js version in `.nvmrc`, such as
+  `26.14.0`, its lower bound in `engines`, and pnpm in `packageManager`
+  (RB-4).
 - **NP-2** (must) Set `"type": "module"`; mark an app `"private": true`; and
   mark a command-line tool `"private": true` unless it is intended for
   publication.
@@ -54,21 +55,25 @@ of the source and test files out of the build.
 
 - Set up the tools with the `spellbook-*` skills, and the Git hooks with
   Lefthook, as the [quality checks](./quality-checks.md) standard says.
+- Pin pnpm with `packageManager` alone, and leave `devEngines` out of
+  `package.json` (NP-1): when `devEngines.packageManager` names pnpm, npm
+  refuses every command in the project, `npx` included.
 - A project with several packages also follows the
   [monorepos](./monorepos.md) standard.
 - Agents follow the same steps as people, with the `bootstrap-node-project`
   skill.
 
-| Script           | Runs                               |
-| ---------------- | ---------------------------------- |
-| `lint:check`     | ESLint, CSpell and `lint:types`    |
-| `lint:fix`       | ESLint fixes                       |
-| `lint:types`     | `tsc`                              |
-| `fmt:check`      | Prettier `--check`                 |
-| `fmt:fix`        | Prettier `--write`                 |
-| `lint+fmt:check` | `lint:check`, then `fmt:check`     |
-| `test`           | `vitest run`                       |
-| `build`          | The build, for a library or an app |
+| Script           | Runs                                 |
+| ---------------- | ------------------------------------ |
+| `lint:code`      | ESLint                               |
+| `lint:check`     | `lint:code`, CSpell and `lint:types` |
+| `lint:fix`       | ESLint fixes                         |
+| `lint:types`     | `tsc`                                |
+| `fmt:check`      | Prettier `--check`                   |
+| `fmt:fix`        | Prettier `--write`                   |
+| `lint+fmt:check` | `lint:check`, then `fmt:check`       |
+| `test`           | `vitest run`                         |
+| `build`          | The build, for a library or an app   |
 
 ## Examples
 

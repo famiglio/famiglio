@@ -38,9 +38,9 @@ history and leak, and removing them later means rewriting it.
   repository.
 - **RB-3** (should) Give public or shared repositories `CONTRIBUTING.md` and
   `SECURITY.md`, and `.github/CODEOWNERS` when teams own parts of the code.
-- **RB-4** (must) Pin the runtime and the package manager: `.nvmrc`,
-  `engines` and `packageManager` for Node.js, or `.python-version` for
-  Python.
+- **RB-4** (must) Pin the runtime and the package manager: the exact
+  version in `.nvmrc`, the lower bound in `engines` and `packageManager` for
+  Node.js, or `.python-version` for Python.
 
 ### Git
 
@@ -57,7 +57,7 @@ history and leak, and removing them later means rewriting it.
 ### Configuration
 
 - **RB-9** (must) Commit an `.editorconfig` with `root = true`, from
-  `@famiglio/editorconfig` when the project uses the spellbook tools.
+  `@famiglio/ide-config` when the project uses the spellbook tools.
 - **RB-10** (should) Put tool configuration in `.config/` when the tool reads
   it from there by itself, and leave at the root what a tool requires there.
   Never move a file only to load it again with a `--config` flag.
@@ -76,6 +76,8 @@ history and leak, and removing them later means rewriting it.
 
 - Set up EditorConfig, VS Code, ESLint, Prettier, CSpell, Commitlint, czg and
   the tsconfig files with the `spellbook-*` skills.
+- In a Node.js project, `packageManager` is the only pin of pnpm (RB-4), as
+  the [Node.js projects](./node-projects.md) standard says.
 - Set up Git once on each computer: an identity, `init.defaultBranch = main`,
   `pull.rebase = true` and `fetch.prune = true`. That is a personal setup,
   not part of the repository.

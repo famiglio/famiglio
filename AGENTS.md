@@ -258,12 +258,12 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 - **NM-6** (must) Rename with `git mv`, only the files in the task, and update every import and link. Change the case of a name in two steps.
 - **NM-7** (must) Name `package.json` scripts `action[:target][:modifier]`, in lowercase, with `:` between parts and `-` inside a part: `lint:fix`, `build:registry:check`.
 - **NM-8** (must) End with the modifier: `check` only reads and fails on errors, `fix` changes files, `watch` keeps running.
-- **NM-9** (must) Group the static checks under `lint:`, with full words, such as `lint:spelling` and `lint:types`, and keep `lint:check` running all of them. Formatting is separate, under `fmt:check` and `fmt:fix`.
+- **NM-9** (must) Group the static checks under `lint:`, with full words, such as `lint:code`, `lint:spelling` and `lint:types`, and keep `lint:check` running all of them. Formatting is separate, under `fmt:check` and `fmt:fix`.
 - **NM-10** (must) Join two actions that run together with `+`, in the order they run: `lint+fmt:check` runs `lint:check`, then `fmt:check`.
 - **NM-11** (must) Keep the usual names `build`, `dev`, `start` and `test`, and lifecycle scripts such as `prepare`. Never name a script like a command of the package manager, such as `install`, `publish` or `version`.
-- **NM-14** (must) Name the files in `scripts/` in lowercase kebab-case, such as `scripts/apply-repository-settings.ts`.
+- **NM-14** (must) Name the files in `scripts/` in lowercase kebab-case, such as `scripts/sync-plugin-version.ts`.
 - **NM-15** (must not) Change what a script does only to rename it. Update the workflows, hooks and documentation that call it.
-- **NM-20** (must) Name a target after what the script checks or builds, never after the tool: `lint:spelling`, not `lint:cspell`. When one tool checks many kinds of files, run it from a helper script or a CI step instead of naming a script after it.
+- **NM-20** (must) Name a target after what the script checks or builds, never after the tool: `lint:spelling`, not `lint:cspell`. Name the ESLint run `lint:code`, even though ESLint also checks JSON, Markdown and shell scripts.
 - **NM-16** (must) Name a workflow file after what it does, starting with a verb, in kebab-case with `.yml`: `lint-standards.yml`, `publish-npm.yml`.
 - **NM-17** (must not) Use a generic workflow name, such as `ci.yml`, `main.yml`, `workflow.yml`, `pipeline.yml` or `actions.yml`.
 - **NM-19** (must) Keep the job names when renaming a workflow: the branch ruleset requires the checks by job name (BP-4).
@@ -272,7 +272,7 @@ Departures of this project: [naming.local.md](docs/standards/naming.local.md).
 
 ### Node.js projects
 
-- **NP-1** (must) Pin Node.js in `.nvmrc` and `engines`, and pnpm in `packageManager` (RB-4).
+- **NP-1** (must) Pin the exact Node.js version in `.nvmrc`, such as `26.14.0`, its lower bound in `engines`, and pnpm in `packageManager` (RB-4).
 - **NP-2** (must) Set `"type": "module"`; mark an app `"private": true`; and mark a command-line tool `"private": true` unless it is intended for publication.
 - **NP-3** (must) Set up the shared configurations from the spellbook packages, instead of copying configuration files from another project (QC-3).
 - **NP-4** (must) Extend a `@famiglio/typescript-config` preset: a `check/` preset in `tsconfig.json`, a `build/` preset in `tsconfig.build.json` for a project that compiles, and a `check/` preset followed by one `test/` preset in `tests/tsconfig.json` (TS-1).
@@ -341,12 +341,12 @@ Departures of this project: [naming.local.md](docs/standards/naming.local.md).
 
 - **RB-1** (must) Keep `README.md` at the root, with the purpose, the prerequisites, the setup from a fresh clone, and the checks. Take its commands from the manifests and workflows.
 - **RB-2** (must) Keep `LICENSE` at the root, or a notice for a private repository.
-- **RB-4** (must) Pin the runtime and the package manager: `.nvmrc`, `engines` and `packageManager` for Node.js, or `.python-version` for Python.
+- **RB-4** (must) Pin the runtime and the package manager: the exact version in `.nvmrc`, the lower bound in `engines` and `packageManager` for Node.js, or `.python-version` for Python.
 - **RB-5** (must) Ignore dependencies, build output, caches, logs and local secrets in `.gitignore`, and track an `.env.example` when the project reads environment variables.
 - **RB-6** (must not) Ignore lock files, such as `pnpm-lock.yaml` or `uv.lock`.
 - **RB-7** (must not) Track generated files, such as `node_modules/`, `dist/`, `coverage/`, `*.tsbuildinfo`, `*.log` or `.DS_Store`.
 - **RB-8** (must) Commit a `.gitattributes` that stores text files with LF line endings and marks binary files as `binary`.
-- **RB-9** (must) Commit an `.editorconfig` with `root = true`, from `@famiglio/editorconfig` when the project uses the spellbook tools.
+- **RB-9** (must) Commit an `.editorconfig` with `root = true`, from `@famiglio/ide-config` when the project uses the spellbook tools.
 - **RB-12** (must not) Create, move or delete files outside the task. Report missing baseline files instead.
 
 ### Runtime configuration

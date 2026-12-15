@@ -56,24 +56,24 @@ when it is red.
 - **NM-8** (must) End with the modifier: `check` only reads and fails on
   errors, `fix` changes files, `watch` keeps running.
 - **NM-9** (must) Group the static checks under `lint:`, with full words,
-  such as `lint:spelling` and `lint:types`, and keep `lint:check` running all
-  of them. Formatting is separate, under `fmt:check` and `fmt:fix`.
+  such as `lint:code`, `lint:spelling` and `lint:types`, and keep
+  `lint:check` running all of them. Formatting is separate, under `fmt:check` and `fmt:fix`.
 - **NM-10** (must) Join two actions that run together with `+`, in the order
   they run: `lint+fmt:check` runs `lint:check`, then `fmt:check`.
 - **NM-11** (must) Keep the usual names `build`, `dev`, `start` and `test`,
   and lifecycle scripts such as `prepare`. Never name a script like a command
   of the package manager, such as `install`, `publish` or `version`.
 - **NM-12** (should) Start a helper script that people do not run with a dot,
-  such as `.eslint`, so it sorts first and reads as internal.
+  such as `.cmd:eslint`, so it sorts first and reads as internal.
 - **NM-13** (should) Keep the `scripts` object sorted alphabetically.
 - **NM-14** (must) Name the files in `scripts/` in lowercase kebab-case, such
-  as `scripts/apply-repository-settings.ts`.
+  as `scripts/sync-plugin-version.ts`.
 - **NM-15** (must not) Change what a script does only to rename it. Update the
   workflows, hooks and documentation that call it.
 - **NM-20** (must) Name a target after what the script checks or builds,
-  never after the tool: `lint:spelling`, not `lint:cspell`. When one tool
-  checks many kinds of files, run it from a helper script or a CI step
-  instead of naming a script after it.
+  never after the tool: `lint:spelling`, not `lint:cspell`. Name the ESLint
+  run `lint:code`, even though ESLint also checks JSON, Markdown and shell
+  scripts.
 
 ### Workflows
 
@@ -100,6 +100,7 @@ when it is red.
 | `build`          | Builds the project                            |
 | `fmt:check`      | Checks the formatting, without changing files |
 | `fmt:fix`        | Formats the files                             |
+| `lint:code`      | Runs ESLint on every file it checks           |
 | `lint:check`     | Runs every static check, without changes      |
 | `lint:fix`       | Fixes what the static checks can fix          |
 | `lint:spelling`  | Checks the spelling                           |

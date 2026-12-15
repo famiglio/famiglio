@@ -80,15 +80,16 @@ to pass that did not run is worse than none.
   standard says.
 - Agents run the checks with the `run-quality-checks` skill.
 
-| Script           | Runs                                           | Changes files |
-| ---------------- | ---------------------------------------------- | ------------- |
-| `lint:fix`       | ESLint `--fix`                                 | Yes           |
-| `lint:check`     | ESLint, CSpell, `tsc`, and the project's lints | No            |
-| `fmt:fix`        | Prettier `--write`                             | Yes           |
-| `fmt:check`      | Prettier `--check`                             | No            |
-| `lint+fmt:fix`   | `lint:fix`, then `fmt:fix`                     | Yes           |
-| `lint+fmt:check` | `lint:check`, then `fmt:check`                 | No            |
-| `test`           | The tests, once, without watching              | No            |
+| Script           | Runs                                                | Changes files |
+| ---------------- | --------------------------------------------------- | ------------- |
+| `lint:fix`       | ESLint `--fix`                                      | Yes           |
+| `lint:code`      | ESLint                                              | No            |
+| `lint:check`     | `lint:code`, CSpell, `tsc`, and the project's lints | No            |
+| `fmt:fix`        | Prettier `--write`                                  | Yes           |
+| `fmt:check`      | Prettier `--check`                                  | No            |
+| `lint+fmt:fix`   | `lint:fix`, then `fmt:fix`                          | Yes           |
+| `lint+fmt:check` | `lint:check`, then `fmt:check`                      | No            |
+| `test`           | The tests, once, without watching                   | No            |
 
 ## Examples
 
