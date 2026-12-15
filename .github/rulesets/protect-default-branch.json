@@ -48,12 +48,7 @@
       "type": "required_status_checks",
       "parameters": {
         "do_not_enforce_on_create": false,
-        "strict_required_status_checks_policy": false,
         "required_status_checks": [
-          {
-            "context": "Code quality and tests",
-            "integration_id": 15368
-          },
           {
             "context": "PR title",
             "integration_id": 15368
@@ -61,8 +56,21 @@
           {
             "context": "Workflows",
             "integration_id": 15368
+          },
+          {
+            "context": "Code quality",
+            "integration_id": 15368
+          },
+          {
+            "context": "Code tests and coverage",
+            "integration_id": 15368
+          },
+          {
+            "context": "Validate Configs",
+            "integration_id": 15368
           }
-        ]
+        ],
+        "strict_required_status_checks_policy": false
       }
     }
   ]
