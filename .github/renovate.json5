@@ -1,4 +1,4 @@
-// Renovate configuration for the famiglio CLI.
+// Renovate configuration, from the configure-renovate skill of rede.
 // Docs: https://docs.renovatebot.com/configuration-options/
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',

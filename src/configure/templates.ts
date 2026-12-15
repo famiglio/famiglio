@@ -111,7 +111,7 @@ export function renderRenovateConfig(minimumReleaseAgeDays = 3): string {
   }
 
   const unit = minimumReleaseAgeDays === 1 ? 'day' : 'days';
-  return `// Renovate configuration, from the configure-renovate skill of rede.
+  return String.raw`// Renovate configuration, from the configure-renovate skill of rede.
 // Docs: https://docs.renovatebot.com/configuration-options/
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
@@ -140,6 +140,7 @@ export function renderRenovateConfig(minimumReleaseAgeDays = 3): string {
   // proposes a release.
   minimumReleaseAge: '${String(minimumReleaseAgeDays)} ${unit}',
   internalChecksFilter: 'strict',
+  internalChecksAsSuccess: true,
   // An existing branch still gets the pending versions, so open the pull
   // request only once they are old enough for pnpm to install them.
   prCreation: 'not-pending',
@@ -166,9 +167,10 @@ export function renderRenovateConfig(minimumReleaseAgeDays = 3): string {
       rangeStrategy: 'replace',
     },
     {
-      description: 'Keep pnpm in step: update packageManager and devEngines together.',
-      matchDepNames: ['pnpm'],
-      groupName: 'pnpm',
+      description: 'Skip the nightly builds of TypeScript 7: only take betas, RCs and stable releases. Remove once TypeScript 7 is stable and replaces @typescript/native.',
+      // The dependency is an alias of the typescript package, so match the alias.
+      matchDepNames: ['@typescript/native'],
+      allowedVersions: '!/-dev\\./',
     },
     {
       description: 'Workflow updates use the "ci" commit type.',
