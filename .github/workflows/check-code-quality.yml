@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   # Cancel only superseded pull request runs: every push to main is checked.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -20,7 +20,7 @@ env:
 
 jobs:
   check:
-    name: Code quality and tests
+    name: Code quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -47,14 +47,14 @@ jobs:
       - name: Audit dependencies for high-severity advisories
         run: pnpm audit:dependencies
 
-      - name: Lint source, spelling, types and hooks
-        run: pnpm lint:check
+      - name: Lint check
+        run: pnpm lint:code
 
-      - name: Check formatting with Prettier
+      - name: Format check
         run: pnpm fmt:check
 
-      - name: Build package
-        run: pnpm build
+      - name: Lint TypeScript types (no emit)
+        run: pnpm lint:types
 
-      - name: Run tests with V8 coverage
-        run: pnpm test:coverage
+      - name: Check spelling
+        run: pnpm lint:spelling

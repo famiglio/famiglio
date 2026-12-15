@@ -1,28 +1,42 @@
 name: Task
-description: One change, or one step of a plan.
+description: One atomic change, or one step of a plan.
 body:
   - type: markdown
     attributes:
       value: |
-        Write the title in the imperative, such as "Add the naming standard" (IW-4).
+        Write the title in the imperative, such as "Add the configure prettier tool" or "Fix the adopt standards help" (IW-4).
   - type: input
     id: plan
     attributes:
       label: Part of
       description: The plan this task belongs to, if any.
       placeholder: '#59'
+  - type: dropdown
+    id: areas
+    attributes:
+      label: Areas
+      description: Which areas does this task change?
+      multiple: true
+      options:
+        - famiglio adopt
+        - famiglio configure
+        - CLI core (help, banner, arguments)
+        - Documentation (docs/)
+        - Repository tooling and CI
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
       label: What
-      description: The change, and the files it touches.
+      description: The change, and the files it touches. Note if a README update is needed.
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
       label: Why
-      description: The problem it solves, or the standard it applies.
+      description: The problem it solves, or the standard requirement it applies.
     validations:
       required: true
   - type: textarea
@@ -30,6 +44,6 @@ body:
     attributes:
       label: How to verify
       description: The commands or checks that show it is done.
-      placeholder: '`pnpm lint+fmt:check` passes (and `pnpm test` when the project has tests).'
+      placeholder: '`pnpm build`, `pnpm lint+fmt:check`, and `pnpm test` pass.'
     validations:
       required: true

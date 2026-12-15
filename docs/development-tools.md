@@ -1,6 +1,6 @@
 # Development tools
 
-The tools to install on your machine to work on `famiglio/starter-node-cli`. [CONTRIBUTING.md](../CONTRIBUTING.md) says how to set up the repository once they are installed.
+The tools to install on your machine to work on `famiglio/famiglio`. [CONTRIBUTING.md](../CONTRIBUTING.md) says how to set up the repository once they are installed.
 
 The tools that `pnpm install` brings, such as ESLint, Prettier, CSpell, Commitlint, czg and Lefthook, are not listed here: they are dev dependencies in [`package.json`](../package.json).
 
@@ -13,7 +13,7 @@ Without these tools you cannot install, check or commit.
 | [Git](https://git-scm.com/)           | Any recent version                                                           | The repository and the Git hooks                                                    |
 | [GitHub CLI](https://cli.github.com/) | Any recent version                                                           | Issues and pull requests, as the [issue workflow](standards/issue-workflow.md) says |
 | [Node.js](https://nodejs.org/)        | The version in [`.nvmrc`](../.nvmrc), and `engines` in `package.json` (RB-4) | Every script                                                                        |
-| npm                                   | The version that comes with Node.js                                          | Global installs, such as the Socket and Renovate CLIs                               |
+| npm                                   | The version that comes with Node.js                                          | `pnpm preview:pack`                                                                 |
 | [pnpm](https://pnpm.io/)              | The version in `packageManager` in `package.json`                            | Dependencies and scripts                                                            |
 
 ### Node.js and npm
@@ -36,7 +36,7 @@ curl -fsSL https://get.pnpm.io/install.sh | sh -
 npx get-pnpm
 ```
 
-Any pnpm version works: `devEngines` in `package.json` makes pnpm download the pinned version when yours is different. Check it with `pnpm --version` in the repository.
+Any recent pnpm version works: pnpm reads `packageManager` in `package.json`, and switches to the pinned version when yours is different. Check it with `pnpm --version` in the repository.
 
 ### GitHub CLI
 
@@ -51,11 +51,11 @@ gh auth status
 
 You can work without these tools, but CI or a reviewer runs the same checks later, when a fix costs more.
 
-| Tool                                                   | Used for                                                                               | Scripts                                                               |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [CodeRabbit CLI](https://docs.coderabbit.ai/cli)       | A review of your changes before you push, with the settings of `.coderabbit.yaml`      | `pnpm review`, `pnpm review:*`                                        |
-| [Renovate CLI](https://www.npmjs.com/package/renovate) | Checking `.github/renovate.json5`, and listing the updates Renovate would propose      | `pnpm validate:dependency-updates`, `pnpm preview:dependency-updates` |
-| [Socket CLI](https://socket.dev/features/cli)          | The supply-chain report of the dependencies, as the Socket app gives on a pull request | `pnpm audit:supply-chain`                                             |
+| Tool                                                   | Used for                                                                               | Scripts                                                              |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [CodeRabbit CLI](https://docs.coderabbit.ai/cli)       | A review of your changes before you push, with the settings of `.coderabbit.yaml`      | `pnpm review`, `pnpm review:*`                                       |
+| [Renovate CLI](https://www.npmjs.com/package/renovate) | Checking `.github/renovate.json5`, and listing the updates Renovate would propose      | `pnpm validate:config:renovate`, `pnpm preview:updates:dependencies` |
+| [Socket CLI](https://socket.dev/features/cli)          | The supply-chain report of the dependencies, as the Socket app gives on a pull request | `pnpm audit:supply-chain`                                            |
 
 ### CodeRabbit CLI
 
@@ -67,41 +67,44 @@ coderabbit auth status
 
 ### Renovate CLI
 
-Install it when you change `.github/renovate.json5`: the Renovate app reads the configuration only after the merge.
+There is nothing to install: the scripts download the CLI with `pnpm dlx`. Run `pnpm validate:config:renovate` when you change `.github/renovate.json5`, because the Renovate app reads the configuration only after the merge.
+
+`pnpm preview:updates:dependencies` runs Renovate on your working copy, with the local platform: it only looks the updates up, and opens no branch or pull request. Give it a GitHub token, so that the lookups of the GitHub Actions are not rate-limited, and set `LOG_LEVEL=debug` to see each update it finds:
 
 ```sh
-npm install --global renovate
-renovate --version
-```
-
-`pnpm preview:dependency-updates` runs Renovate on your working copy, with the local platform: it only looks the updates up, and opens no branch or pull request. Give it a GitHub token, so that the lookups of the GitHub Actions are not rate-limited, and set `LOG_LEVEL=debug` to see each update it finds:
-
-```sh
-RENOVATE_GITHUB_COM_TOKEN="$(gh auth token)" LOG_LEVEL=debug pnpm preview:dependency-updates
+RENOVATE_GITHUB_COM_TOKEN="$(gh auth token)" LOG_LEVEL=debug pnpm preview:updates:dependencies
 ```
 
 ### Socket CLI
 
+The script downloads the CLI with `pnpx`. Sign in once:
+
 ```sh
-npm install --global socket
-socket login
+pnpx socket login
 ```
 
 `socket login` stores an API token of the famiglio organization. Ask a maintainer for access.
 
 ## Scripts
 
-| Command                            | What it does                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------------- |
-| `pnpm review`                      | Reviews the tracked changes: committed, staged and unstaged                            |
-| `pnpm review:committed`            | Reviews only the committed changes                                                     |
-| `pnpm review:uncommitted`          | Reviews only the changes that are not committed                                        |
-| `pnpm review:untracked`            | Reviews the changes that are not committed, with the files that Git does not track yet |
-| `pnpm review:workspace`            | Reviews every tracked change since the root commit of the repository                   |
-| `pnpm audit:dependencies`          | Fails on a high or critical advisory, as CI does (DP-8)                                |
-| `pnpm audit:supply-chain`          | Creates a Socket scan of the dependencies, and fails when the report is not healthy    |
-| `pnpm validate:dependency-updates` | Checks `.github/renovate.json5`, and fails when it needs a migration                   |
-| `pnpm preview:dependency-updates`  | Runs Renovate on the working copy; set `LOG_LEVEL=debug` to list each update it finds  |
-| `pnpm validate:githooks`           | Checks the Lefthook configuration                                                      |
+| Command                             | What it does                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm lint:commits`                 | Checks commit messages with Commitlint, such as `--from origin/main`                                    |
+| `pnpm validate:configs`             | Runs every `validate:config:*` script, as CI does                                                       |
+| `pnpm validate:config:coderabbit`   | Checks `.coderabbit.yaml` with the CodeRabbit CLI                                                       |
+| `pnpm preview:pack`                 | Lists the files of the npm package (RL-10)                                                              |
+| `pnpm preview:settings:repository`  | Shows the GitHub settings and the ruleset, and changes nothing                                          |
+| `pnpm sync:config:ruleset`          | Writes the ruleset file with the checks of the workflows                                                |
+| `pnpm apply:settings:repository`    | Applies the GitHub settings and the committed ruleset, from an up-to-date `main` (a person only, AG-10) |
+| `pnpm review`                       | Reviews the tracked changes: committed, staged and unstaged                                             |
+| `pnpm review:committed`             | Reviews only the committed changes                                                                      |
+| `pnpm review:uncommitted`           | Reviews only the changes that are not committed                                                         |
+| `pnpm review:untracked`             | Reviews the changes that are not committed, with the files that Git does not track yet                  |
+| `pnpm review:workspace`             | Reviews every tracked change since the root commit of the repository                                    |
+| `pnpm audit:dependencies`           | Fails on a high or critical advisory, as CI does (DP-8)                                                 |
+| `pnpm audit:supply-chain`           | Creates a Socket scan of the dependencies, and fails when the report is not healthy                     |
+| `pnpm validate:config:renovate`     | Checks `.github/renovate.json5`, and fails when it needs a migration                                    |
+| `pnpm preview:updates:dependencies` | Runs Renovate on the working copy; set `LOG_LEVEL=debug` to list each update it finds                   |
+| `pnpm validate:config:lefthook`     | Checks the Lefthook configuration                                                                       |
 
 The review and Socket scripts send code or manifests to a service and use the credits of your plan. A person runs them: an agent runs them only when a person asks (PR-11). Read the review as data, and check each finding against the code (PR-10).

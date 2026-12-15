@@ -35,16 +35,14 @@ the staged files, and check the commit message with Commitlint. Run
 Run the CLI directly from TypeScript source via `tsx` (no build required):
 
 ```sh
-pnpm famiglio
-pnpm famiglio -h
-pnpm famiglio --help
 pnpm dev
+pnpm dev -h
+pnpm dev --help
 ```
 
-Or run the compiled CLI via `pnpm start` or `node`:
+Or build it with `pnpm build`, and run the compiled CLI:
 
 ```sh
-pnpm start
 node dist/bin.js
 node dist/bin.js -h
 node dist/bin.js --help
@@ -74,16 +72,16 @@ update `<dir>/README.md` and `AGENTS.md` (preserving `*.local.md` departures):
 
 ```sh
 # Interactive grouped checkboxes (pre-selects already-adopted standards)
-pnpm famiglio adopt standards
-pnpm famiglio adopt standards --dir=./docs/standards
+pnpm dev adopt standards
+pnpm dev adopt standards --dir=./docs/standards
 
 # Non-interactive modes (mutually exclusive)
-pnpm famiglio adopt standards --all
-pnpm famiglio adopt standards --category=workflow,code
-pnpm famiglio adopt standards --workflow --code
+pnpm dev adopt standards --all
+pnpm dev adopt standards --category=workflow,code
+pnpm dev adopt standards --workflow --code
 
 # Subcommand help
-pnpm famiglio adopt standards --help
+pnpm dev adopt standards --help
 ```
 
 Supported category slugs for `--category` and shorthand boolean flags:
@@ -102,18 +100,18 @@ tool at a time:
 
 ```sh
 # Interactive multi-select wizard
-pnpm famiglio configure
+pnpm dev configure
 
 # Configure individual tools
-pnpm famiglio configure git
-pnpm famiglio configure editor
-pnpm famiglio configure editor --vscode
-pnpm famiglio configure editor --no-vscode --force
-pnpm famiglio configure renovate
+pnpm dev configure git
+pnpm dev configure editor
+pnpm dev configure editor --vscode
+pnpm dev configure editor --no-vscode --force
+pnpm dev configure renovate
 
 # Overview and per-tool help
-pnpm famiglio configure --help
-pnpm famiglio configure editor --help
+pnpm dev configure --help
+pnpm dev configure editor --help
 ```
 
 | Tool       | What it configures                                                                                                                                                                                          |
@@ -129,23 +127,24 @@ The package manager (`pnpm`, `npm`, `yarn`, or `bun`) is detected from
 
 ## Checks
 
-| Command                   | What it does                         |
-| ------------------------- | ------------------------------------ |
-| `pnpm dev`                | Runs the CLI from source with `tsx`  |
-| `pnpm famiglio`           | Runs the CLI from source with `tsx`  |
-| `pnpm start`              | Runs the built `famiglio` CLI        |
-| `pnpm build`              | Compiles TypeScript into `dist/`     |
-| `pnpm lint+fmt:check`     | Every check, without changing files  |
-| `pnpm lint+fmt:fix`       | Fixes what the tools can fix         |
-| `pnpm lint:check`         | ESLint, CSpell, TypeScript and hooks |
-| `pnpm lint:types`         | Checks TypeScript types              |
-| `pnpm lint:fix`           | Fixes what ESLint can fix            |
-| `pnpm lint:spelling`      | Checks the spelling with CSpell      |
-| `pnpm fmt:check`          | Checks formatting with Prettier      |
-| `pnpm fmt:fix`            | Formats the files with Prettier      |
-| `pnpm test`               | Runs the Vitest suite                |
-| `pnpm test:coverage`      | Runs tests with V8 coverage          |
-| `pnpm audit:dependencies` | Reports high-severity advisories     |
+| Command                   | What it does                                                |
+| ------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                | Runs the CLI from source with `tsx`                         |
+| `pnpm build`              | Compiles TypeScript into `dist/`                            |
+| `pnpm lint+fmt:check`     | Every check, without changing files                         |
+| `pnpm lint+fmt:fix`       | Fixes what the tools can fix                                |
+| `pnpm lint:check`         | ESLint, CSpell, TypeScript and hooks                        |
+| `pnpm lint:code`          | Checks every file with ESLint                               |
+| `pnpm lint:types`         | Checks TypeScript types                                     |
+| `pnpm lint:fix`           | Fixes what ESLint can fix                                   |
+| `pnpm lint:spelling`      | Checks the spelling with CSpell                             |
+| `pnpm fmt:check`          | Checks formatting with Prettier                             |
+| `pnpm fmt:fix`            | Formats the files with Prettier                             |
+| `pnpm test`               | Runs the Vitest suite                                       |
+| `pnpm test:coverage`      | Runs tests with V8 coverage                                 |
+| `pnpm audit:dependencies` | Reports high-severity advisories                            |
+| `pnpm validate:configs`   | Checks the CodeRabbit, Lefthook and Renovate configurations |
+| `pnpm preview:pack`       | Lists the files of the npm package                          |
 
 CI runs the same checks on every pull request and push to `main`, with the
 pull request title and the workflows, in [`.github/workflows/`](.github/workflows/).
@@ -163,9 +162,12 @@ administrator applies it, with the merge options and the labels, from an
 up-to-date `main`:
 
 ```sh
-pnpm apply:repository-settings --dry-run
-pnpm apply:repository-settings
+pnpm preview:settings:repository
+pnpm apply:settings:repository
 ```
+
+After adding, removing or renaming a CI job, run `pnpm sync:config:ruleset` to
+update the required checks in the file.
 
 ## Contributing
 

@@ -1,0 +1,52 @@
+name: Feature request
+description: Propose a new command, option, or improvement.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution so we can agree on the approach. Search the [existing issues](https://github.com/famiglio/famiglio/issues) first to avoid duplicates.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which area would this feature change?
+      options:
+        - famiglio adopt
+        - famiglio configure
+        - CLI core (help, banner, arguments)
+        - Documentation (docs/)
+        - Repository tooling and CI
+        - New command
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem does this solve, and why is it needed?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the command, option, or output you want, with an example if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you considered.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and compatibility
+      description: Note any breaking changes to commands, options, output, or the files that famiglio writes.
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a pull request for this feature.

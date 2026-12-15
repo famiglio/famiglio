@@ -6,6 +6,20 @@ body:
     attributes:
       value: |
         A plan lists the steps of one request, one issue per step or topic (IW-3). Open the step issues first, or add them as you go, and tick each one when its change is pushed (IW-7). A single-step request needs no plan: open a task instead.
+  - type: dropdown
+    id: areas
+    attributes:
+      label: Areas
+      description: Which areas does this plan touch?
+      multiple: true
+      options:
+        - famiglio adopt
+        - famiglio configure
+        - CLI core (help, banner, arguments)
+        - Documentation (docs/)
+        - Repository tooling and CI
+    validations:
+      required: true
   - type: textarea
     id: goal
     attributes:
@@ -27,7 +41,7 @@ body:
     id: decisions
     attributes:
       label: Decisions
-      description: What was decided before the work started, such as names or the scope left out.
+      description: What was decided before the work started, such as command names, breaking changes, or scope left out.
   - type: input
     id: parent
     attributes:

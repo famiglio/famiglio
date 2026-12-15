@@ -1,6 +1,6 @@
 # Documentation
 
-How `famiglio/starter-node-cli` is set up, and why it works that way. The [README](../README.md) covers creating a repository from the template and running its checks.
+How `famiglio/famiglio` is set up, and why it works that way. The [README](../README.md) covers using the CLI and running the checks.
 
 > [!WARNING]
 > The files in [`standards/`](standards/README.md) are pulled unchanged from [`famiglio/rede`](https://github.com/famiglio/rede) (AG-7). Never edit those copies directly: record any local departure in `docs/standards/<id>.local.md` or in an ADR (AG-8), and update the copies by re-running the `adopt-famiglio` skill.
@@ -12,7 +12,7 @@ How `famiglio/starter-node-cli` is set up, and why it works that way. The [READM
 
 ## Standards
 
-- [Standards](standards/README.md): the adopted Famiglio standards that every project built from this template follows.
+- [Standards](standards/README.md): the adopted Famiglio standards that this project follows.
 
 ## Decision records
 

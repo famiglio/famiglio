@@ -1,19 +1,16 @@
 /**
  * @file ESLint flat configuration for this project.
+ * @see {@link https://eslint.org/docs/latest/use/configure/ | ESLint config documentation}
  */
 
-import { defineConfig } from 'eslint/config';
-import famiglio from '@famiglio/eslint-plugin';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import spellbook from '@famiglio/eslint-plugin';
 
 export default defineConfig([
-  famiglio.configs.recommended,
-  {
-    // The adopted standards repeat their frontmatter title as the "#"
-    // heading, and their copies must not be edited (AG-8), so the title must
-    // not count as a second H1.
-    files: ['docs/standards/**/*.md'],
-    rules: {
-      'markdown/no-multiple-h1': ['error', { frontmatterTitle: '' }],
-    },
-  },
+  globalIgnores([
+    // Famiglio's Rede Standards except *.local.md files
+    'docs/standards/**/!(*.local).md',
+  ]),
+
+  spellbook.configs.recommended,
 ]);

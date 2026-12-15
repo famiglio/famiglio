@@ -1,10 +1,13 @@
 buildx
+ehthumbs
 Errorf
+fseventsd
 gofmt
 goimports
 golangci
 gosec
 govulncheck
+netrwhist
 nolint
 pyupgrade
 renovaterc
