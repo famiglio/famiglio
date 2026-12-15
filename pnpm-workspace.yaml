@@ -6,8 +6,16 @@ allowedDeprecatedVersions:
   # required by `@famiglio/eslint-plugin`
   mvdan-sh: 0.10.1
 
-# The spellbook packages are released by the famiglio maintainers, so famiglio takes
-# them without the release delay (DP-13).
+# pnpm waits before it installs a new release, so that a compromised version can
+# be found first (DP-7). The @famiglio packages skip that wait, for every version:
+# the maintainers of this repository also publish them, and a fix made in
+# spellbook or rites is often needed here at once.
+#
+# The scope is a wildcard on purpose, so a new version or package needs no new
+# entry. Every update still goes through a pull request, where a person checks it.
+#
+# Remove this entry when someone else can publish under the @famiglio scope, or if
+# one of its packages or its npm account is compromised (DP-13).
 minimumReleaseAgeExclude:
   - '@famiglio/*'
 

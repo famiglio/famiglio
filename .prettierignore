@@ -139,5 +139,8 @@
 !**/.editorconfig
 !**/*.hbs
 
-# Rede's local Standards
-docs/standards/**/!(*.local).md
+# Standards copied from famiglio/rede (AG-8): only the index and the local
+# departures are ours to format. Prettier does not support !(...) patterns.
+docs/standards/*.md
+!docs/standards/README.md
+!docs/standards/*.local.md
