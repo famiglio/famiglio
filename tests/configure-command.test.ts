@@ -155,6 +155,19 @@ describe('parseConfigureArgs', () => {
     expect(parseConfigureArgs(['renovate', '--no-vscode']).ok).toBe(false);
     expect(parseConfigureArgs(['--vscode']).ok).toBe(false);
     expect(parseConfigureArgs(['--bogus']).ok).toBe(false);
+    expect(parseConfigureArgs(['--preset=recommended'])).toEqual({
+      ok: false,
+      message:
+        'Option --preset requires a specific tool name (for example, "famiglio configure <tool> --preset=<name>").',
+    });
+    expect(parseConfigureArgs(['git', '--preset='])).toEqual({
+      ok: false,
+      message: 'Option --preset requires a non-empty preset name.',
+    });
+    expect(parseConfigureArgs(['git', '--preset=recommended'])).toEqual({
+      ok: false,
+      message: 'Option --preset is not supported for "famiglio configure git".',
+    });
   });
 });
 
@@ -318,6 +331,7 @@ describe('runConfigureCommand', () => {
     const promptAdapter: ConfigurePromptAdapter = {
       selectTools: vi.fn(),
       confirm: vi.fn().mockResolvedValue(undefined),
+      select: vi.fn(),
     };
 
     const exitCode = await runConfigureCommand(
@@ -497,6 +511,7 @@ describe('runConfigureCommand', () => {
     const promptAdapter: ConfigurePromptAdapter = {
       selectTools: vi.fn().mockResolvedValue(['git', 'editor', 'renovate']),
       confirm: vi.fn().mockResolvedValue(true),
+      select: vi.fn(),
     };
 
     const exitCode = await runConfigureCommand(
@@ -541,6 +556,7 @@ describe('runConfigureCommand', () => {
         promptAdapter: {
           selectTools: vi.fn().mockResolvedValue(undefined),
           confirm: vi.fn(),
+          select: vi.fn(),
         },
         isInteractiveTty: false,
       },

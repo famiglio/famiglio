@@ -71,6 +71,24 @@ export interface ConfigureToolChoice {
 }
 
 /**
+ * Single choice rendered in an interactive single-select prompt.
+ */
+export interface SelectPromptChoice<T extends string = string> {
+  /**
+   * Value returned when the choice is selected.
+   */
+  readonly value: T;
+  /**
+   * Human-readable display label.
+   */
+  readonly label: string;
+  /**
+   * Optional secondary hint displayed next to the label.
+   */
+  readonly hint?: string;
+}
+
+/**
  * Interactive prompt adapter for `famiglio configure` (injectable for tests).
  */
 export interface ConfigurePromptAdapter {
@@ -87,6 +105,14 @@ export interface ConfigurePromptAdapter {
     message: string,
     shouldDefaultYes?: boolean,
   ) => Promise<boolean | undefined>;
+  /**
+   * Prompts the user to pick a single choice; returns `undefined` on cancellation.
+   */
+  select: <T extends string>(
+    message: string,
+    choices: readonly SelectPromptChoice<T>[],
+    initialValue?: T,
+  ) => Promise<T | undefined>;
 }
 
 /**
@@ -104,13 +130,17 @@ export interface PackageInstaller {
 }
 
 /**
- * Per-tool CLI flags forwarded to a configurator.
+ * Per-tool CLI flags forwarded to a tool runner.
  */
 export interface ToolConfigureOptions {
   /**
    * Explicit VS Code toggle for `editor` (`--vscode` / `--no-vscode`).
    */
   readonly vscode?: boolean;
+  /**
+   * Validated preset name passed via `--preset <name>` for tools that declare presets.
+   */
+  readonly preset?: string;
 }
 
 /**
@@ -221,6 +251,10 @@ export interface ToolDefinition extends ConfigureToolChoice {
    * Example invocations shown in help output.
    */
   readonly examples: readonly ConfigureToolExample[];
+  /**
+   * Optional list of preset names accepted via `--preset <name>`.
+   */
+  readonly presets?: readonly string[];
   /**
    * Executes the tool configuration workflow.
    */

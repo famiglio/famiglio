@@ -51,6 +51,14 @@ export {
   type WriteManagedFileStatus,
 } from './configure/fs-utils.js';
 export {
+  ensurePackageScripts,
+  ensurePnpmWorkspaceAllowBuilds,
+  ensurePnpmWorkspaceHoistPatterns,
+  hasDeclaredDependency,
+  readDeclaredDependencies,
+  readInstalledPackagePeerDependency,
+} from './configure/manifest-utils.js';
+export {
   assertNodeModulesLayoutSupported,
   assertPackageJsonExists,
   buildDevInstallArgs,
@@ -98,6 +106,7 @@ export {
   PACKAGE_MANAGERS,
   type PackageInstaller,
   type PackageManager,
+  type SelectPromptChoice,
   type ToolConfigureOptions,
   type ToolConfigureResult,
   type ToolDefinition,
