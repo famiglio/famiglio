@@ -8,8 +8,8 @@ allowedDeprecatedVersions:
 
 # pnpm waits before it installs a new release, so that a compromised version can
 # be found first (DP-7). The @famiglio packages skip that wait, for every version:
-# the maintainers of this repository also publish them, from CI and after an
-# approval, and a fix made in spellbook or rites is often needed here at once.
+# the maintainers of this repository also publish them, and a fix made in
+# spellbook or rites is often needed here at once.
 #
 # The scope is a wildcard on purpose, so a new version or package needs no new
 # entry. Every update still goes through a pull request, where a person checks it.
