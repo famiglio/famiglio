@@ -10,8 +10,8 @@ Report security problems privately, as [SECURITY.md](SECURITY.md) says.
 ## Set up
 
 You need Git, the [GitHub CLI](https://cli.github.com/), the Node.js version
-in [`.nvmrc`](.nvmrc), and pnpm. You should also install the CodeRabbit,
-Renovate and Socket CLIs. [Development tools](docs/development-tools.md) says
+in [`.nvmrc`](.nvmrc), and pnpm. You should also install the CodeRabbit
+CLI. [Development tools](docs/development-tools.md) says
 how to install each tool, and lists the scripts that run them.
 [GitHub apps](docs/github-apps.md) lists the apps that run on every pull
 request. Then run `pnpm install`: it also installs
@@ -21,14 +21,16 @@ commit message.
 ## Check
 
 Run `pnpm lint+fmt:check` before you push, and `pnpm lint+fmt:fix` to fix
-what the tools can fix. Say which checks you ran in the pull request, and
-never write that a check passed when it did not run.
+what the tools can fix. Run `pnpm build` and `pnpm test` too. Say which checks
+you ran in the pull request, and never write that a check passed when it did
+not run.
 
 ## Start from an issue
 
 Every change starts from a GitHub issue:
 
-- Open an issue with one of the forms: a task, a bug report, or a plan.
+- Open an issue with one of the forms: a task, a bug report,
+  a feature request, or a plan.
 - A request of more than one step becomes a **plan**: one issue for each
   step, listed in a plan issue.
 - Work on one branch per plan, from an up-to-date `main`, named

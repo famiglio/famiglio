@@ -8,24 +8,29 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Read
 
 1. Read the state: `git status --short`, `gh issue list --state open` and
    `gh pr list --state open`.
-2. Continue the open plan before a new request (IW-2).
+2. Ignore issues labeled `blocked` and tool-managed issues such as Renovate's
+   Dependency Dashboard. Continue the open plan before a new request (IW-2).
 3. Plan a new request as issues before editing files (IW-3), and work on the
    branch of the plan, never on `main` (IW-5).
 
 ## Project
 
-| Task    | Command               |
-| ------- | --------------------- |
-| Install | `pnpm install`        |
-| Fix     | `pnpm lint+fmt:fix`   |
-| Check   | `pnpm lint+fmt:check` |
-| Test    | `pnpm test`           |
-| Build   | `pnpm build`          |
-| Dev     | `pnpm dev`            |
-| CLI     | `pnpm famiglio`       |
-| Start   | `pnpm start`          |
-| Commit  | `pnpm commit`         |
+| Task                  | Command                          |
+| --------------------- | -------------------------------- |
+| Install               | `pnpm install`                   |
+| Fix                   | `pnpm lint+fmt:fix`              |
+| Check                 | `pnpm lint+fmt:check`            |
+| Test                  | `pnpm test`                      |
+| Build                 | `pnpm build`                     |
+| Dev                   | `pnpm dev`                       |
+| Commit                | `pnpm commit`                    |
+| Configs               | `pnpm validate:configs`          |
+| Audit                 | `pnpm audit:dependencies`        |
+| Apply GitHub settings | `pnpm apply:settings:repository` |
 
+- Pass arguments to the CLI after `pnpm dev`, such as
+  `pnpm dev configure --help`.
+- A person runs `pnpm apply:settings:repository`, never an agent (AG-10).
 - TypeScript source lives in `src/`; Vitest tests live in `tests/`.
 - Run `pnpm test:coverage` to measure coverage with Vitest's V8 provider.
 - ESLint lints Markdown, JSON, JSONC, JSON5, CSS, shell scripts, JavaScript

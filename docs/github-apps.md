@@ -1,6 +1,6 @@
 # GitHub apps
 
-The GitHub apps that `famiglio/starter-node-cli` relies on. [Development tools](development-tools.md) lists the tools to install on your machine. The apps described here run on GitHub, for every pull request.
+The GitHub apps that `famiglio/famiglio` relies on. [Development tools](development-tools.md) lists the tools to install on your machine. The apps described here run on GitHub, for every pull request.
 
 Each app is required, or recommended, by the standard that covers its topic. That standard holds the rule. This page lists the apps in one place, so a new maintainer knows what to install.
 
@@ -12,7 +12,7 @@ Each app is required, or recommended, by the standard that covers its topic. Tha
 | [Renovate](https://github.com/apps/renovate)               | Opens the weekly pull requests that update the dependencies and the pinned actions | DP-9        | [`.github/renovate.json5`](../.github/renovate.json5) |
 | [Socket Security](https://github.com/apps/socket-security) | Comments on the dependency changes of a pull request, and flags malware and risks  | DP-15       | None                                                  |
 
-`famiglio/starter-node-cli` has these three apps installed on the famiglio organization, for all its repositories. Projects created from this template that publish packages with Changesets can also install [changeset-bot](https://github.com/apps/changeset-bot) using the `prepare-release` skill.
+`famiglio/famiglio` has these three apps installed on the famiglio organization, for all its repositories.
 
 ## Install an app
 
