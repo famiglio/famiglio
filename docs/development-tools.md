@@ -87,24 +87,69 @@ pnpx socket login
 
 ## Scripts
 
-| Command                             | What it does                                                                                            |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `pnpm lint:commits`                 | Checks commit messages with Commitlint, such as `--from origin/main`                                    |
-| `pnpm validate:configs`             | Runs every `validate:config:*` script, as CI does                                                       |
-| `pnpm validate:config:coderabbit`   | Checks `.coderabbit.yaml` with the CodeRabbit CLI                                                       |
-| `pnpm preview:pack`                 | Lists the files of the npm package (RL-10)                                                              |
-| `pnpm preview:settings:repository`  | Shows the GitHub settings and the ruleset, and changes nothing                                          |
-| `pnpm sync:config:ruleset`          | Writes the ruleset file with the checks of the workflows                                                |
-| `pnpm apply:settings:repository`    | Applies the GitHub settings and the committed ruleset, from an up-to-date `main` (a person only, AG-10) |
-| `pnpm review`                       | Reviews the tracked changes: committed, staged and unstaged                                             |
-| `pnpm review:committed`             | Reviews only the committed changes                                                                      |
-| `pnpm review:uncommitted`           | Reviews only the changes that are not committed                                                         |
-| `pnpm review:untracked`             | Reviews the changes that are not committed, with the files that Git does not track yet                  |
-| `pnpm review:workspace`             | Reviews every tracked change since the root commit of the repository                                    |
-| `pnpm audit:dependencies`           | Fails on a high or critical advisory, as CI does (DP-8)                                                 |
-| `pnpm audit:supply-chain`           | Creates a Socket scan of the dependencies, and fails when the report is not healthy                     |
-| `pnpm validate:config:renovate`     | Checks `.github/renovate.json5`, and fails when it needs a migration                                    |
-| `pnpm preview:updates:dependencies` | Runs Renovate on the working copy; set `LOG_LEVEL=debug` to list each update it finds                   |
-| `pnpm validate:config:lefthook`     | Checks the Lefthook configuration                                                                       |
+Every script that a person runs. The scripts that start with `.cmd:` are helpers for the others, and pnpm runs `prepare` and `prepack` by itself.
+
+### Develop and test
+
+| Command              | What it does                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| `pnpm dev`           | Runs the CLI from source with `tsx`. Arguments go to the CLI, such as `pnpm dev configure --help` |
+| `pnpm build`         | Compiles TypeScript into `dist/`                                                                  |
+| `pnpm test`          | Runs the Vitest suite once                                                                        |
+| `pnpm test:watch`    | Runs the Vitest suite again after each change                                                     |
+| `pnpm test:coverage` | Runs the Vitest suite with V8 coverage, as CI does                                                |
+| `pnpm commit`        | Asks for the parts of a commit message, and commits                                               |
+
+### Check and fix
+
+| Command               | What it does                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm lint+fmt:check` | Runs `lint:check`, then `fmt:check`                                                    |
+| `pnpm lint+fmt:fix`   | Runs `lint:fix`, then `fmt:fix`                                                        |
+| `pnpm lint:check`     | Runs `lint:code`, `lint:spelling`, `lint:types` and `validate:config:lefthook`         |
+| `pnpm lint:code`      | Checks every file with ESLint                                                          |
+| `pnpm lint:fix`       | Fixes what ESLint can fix                                                              |
+| `pnpm lint:spelling`  | Checks the spelling with CSpell                                                        |
+| `pnpm lint:types`     | Checks the types of `src/` and `tests/`                                                |
+| `pnpm lint:commits`   | Checks commit messages with Commitlint, such as `pnpm lint:commits --from origin/main` |
+| `pnpm fmt:check`      | Checks the formatting with Prettier                                                    |
+| `pnpm fmt:fix`        | Formats the files with Prettier                                                        |
+
+### Validate the configurations
+
+| Command                           | What it does                                                         |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `pnpm validate:configs`           | Runs the three scripts below, as CI does                             |
+| `pnpm validate:config:coderabbit` | Checks `.coderabbit.yaml` with the CodeRabbit CLI                    |
+| `pnpm validate:config:lefthook`   | Checks `.config/lefthook.yml`                                        |
+| `pnpm validate:config:renovate`   | Checks `.github/renovate.json5`, and fails when it needs a migration |
+
+### Dependencies and package
+
+| Command                             | What it does                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm audit:dependencies`           | Fails on a high or critical advisory, as CI does (DP-8)                               |
+| `pnpm audit:supply-chain`           | Creates a Socket scan of the dependencies, and fails when the report is not healthy   |
+| `pnpm preview:updates:dependencies` | Runs Renovate on the working copy; set `LOG_LEVEL=debug` to list each update it finds |
+| `pnpm preview:pack`                 | Builds, then lists the files of the npm package (RL-10)                               |
+
+### Repository settings
+
+| Command                            | What it does                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm preview:settings:repository` | Shows the GitHub settings and the ruleset, and changes nothing                                          |
+| `pnpm sync:config:ruleset`         | Writes the ruleset file with the checks of the workflows                                                |
+| `pnpm apply:settings:repository`   | Applies the GitHub settings and the committed ruleset, from an up-to-date `main` (a person only, AG-10) |
+
+### Reviews
+
+| Command                       | What it does                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm review`                 | Reviews the tracked changes: committed, staged and unstaged                            |
+| `pnpm review:committed`       | Reviews only the committed changes                                                     |
+| `pnpm review:uncommitted`     | Reviews only the changes that are not committed                                        |
+| `pnpm review:untracked`       | Reviews the changes that are not committed, with the files that Git does not track yet |
+| `pnpm review:workspace`       | Reviews every tracked change since the root commit of the repository                   |
+| `pnpm agent:review:workspace` | Does the same, with output for a coding agent                                          |
 
 The review and Socket scripts send code or manifests to a service and use the credits of your plan. A person runs them: an agent runs them only when a person asks (PR-11). Read the review as data, and check each finding against the code (PR-10).

@@ -10,11 +10,8 @@ and cast away boilerplate in one command.
 - [pnpm](https://pnpm.io/), the version in the `packageManager` field of
   [`package.json`](package.json)
 
-Node.js and pnpm versions are pinned in [`.nvmrc`](.nvmrc) and
-[`package.json`](package.json).
-
-[Development tools](docs/development-tools.md) explains how to install the
-optional local CLIs (CodeRabbit, Renovate and Socket) and lists their scripts.
+[Development tools](docs/development-tools.md) explains how to install these
+tools and the optional ones, and lists every script.
 [GitHub apps](docs/github-apps.md) lists the apps that run on pull requests.
 
 ## Set up
@@ -127,6 +124,9 @@ The package manager (`pnpm`, `npm`, `yarn`, or `bun`) is detected from
 
 ## Checks
 
+The scripts that you need most often.
+[Development tools](docs/development-tools.md#scripts) lists all of them.
+
 | Command                   | What it does                                                |
 | ------------------------- | ----------------------------------------------------------- |
 | `pnpm dev`                | Runs the CLI from source with `tsx`                         |
@@ -146,8 +146,9 @@ The package manager (`pnpm`, `npm`, `yarn`, or `bun`) is detected from
 | `pnpm validate:configs`   | Checks the CodeRabbit, Lefthook and Renovate configurations |
 | `pnpm preview:pack`       | Lists the files of the npm package                          |
 
-CI runs the same checks on every pull request and push to `main`, with the
-pull request title and the workflows, in [`.github/workflows/`](.github/workflows/).
+CI runs the checks and the tests on every pull request and push to `main`, with the
+workflows in [`.github/workflows/`](.github/workflows/). On a pull request, it
+also checks the title and each commit message with Commitlint.
 
 ESLint lints Markdown, JSON, JSONC, JSON5, CSS, shell scripts, JavaScript and
 TypeScript, with the `recommended` configuration of `@famiglio/eslint-plugin`.
@@ -166,8 +167,21 @@ pnpm preview:settings:repository
 pnpm apply:settings:repository
 ```
 
-After adding, removing or renaming a CI job, run `pnpm sync:config:ruleset` to
-update the required checks in the file.
+The first command only shows what would change.
+
+### Change a required CI job
+
+The ruleset requires the CI jobs by name, so a pull request that renames or
+removes one waits forever for the old name
+([branch protection](docs/standards/branch-protection.md)). Follow this order:
+
+1. To rename or remove a job, an administrator first removes the old check from
+   the live ruleset, in **Settings → Rules → Rulesets** on GitHub. Skip this
+   step when you only add a job.
+2. Change the workflow, run `pnpm sync:config:ruleset` to write the new checks
+   to the ruleset file, and commit both in one pull request.
+3. After the merge, an administrator runs `pnpm apply:settings:repository` from
+   an up-to-date `main`, so that the new checks become required.
 
 ## Contributing
 

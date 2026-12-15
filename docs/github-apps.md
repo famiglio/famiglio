@@ -11,8 +11,11 @@ Each app is required, or recommended, by the standard that covers its topic. Tha
 | [CodeRabbit](https://github.com/apps/coderabbitai)         | Reviews each pull request against the standards and the ADRs                       | PR-13       | [`.coderabbit.yaml`](../.coderabbit.yaml)             |
 | [Renovate](https://github.com/apps/renovate)               | Opens the weekly pull requests that update the dependencies and the pinned actions | DP-9        | [`.github/renovate.json5`](../.github/renovate.json5) |
 | [Socket Security](https://github.com/apps/socket-security) | Comments on the dependency changes of a pull request, and flags malware and risks  | DP-15       | None                                                  |
+| [changeset-bot](https://github.com/apps/changeset-bot)     | Comments on a pull request that has no changeset                                   | RL-16       | None                                                  |
 
-`famiglio/famiglio` has these three apps installed on the famiglio organization, for all its repositories.
+The famiglio organization has these apps installed for all its repositories.
+
+This repository has no changesets, because the package is private and not published. Ignore the "No Changeset found" comment of changeset-bot.
 
 ## Install an app
 
