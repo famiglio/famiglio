@@ -1,4 +1,4 @@
-<!-- The title is the squash commit on main: use Conventional Commits, such as "feat: ✨ add a dark theme" (CM-9). -->
+<!-- The title is the squash commit on main: use Conventional Commits, such as "feat: ✨ add a command" (CM-9). -->
 
 Plan: #
 
@@ -16,10 +16,12 @@ Closes #
 
 <!-- The checks you ran and their results. Name the checks you did not run, and why. Never write that a check passed if it did not run (PR-4). -->
 
+- [ ] `pnpm build`
 - [ ] `pnpm lint+fmt:check`
-- [ ] `pnpm test` (when the project has tests)
+- [ ] `pnpm test`
 
 ## Before review
 
 - [ ] I read the whole diff against `main`, and removed debug output and temporary files (PR-2).
 - [ ] The pull request delivers one plan, or one part of it, in about 400 changed lines or fewer (PR-1).
+- [ ] I updated the README and `docs/` when a command, an option or a script changed (DOC-17).
