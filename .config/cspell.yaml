@@ -16,6 +16,5 @@ dictionaries:
 ignorePaths:
   - '.agents/skills/**'
   - '.claude/skills/**'
-  - '.coderabbit/instructions/**'
   - '.config/cspell/**'
   - 'docs/standards/**/!(*.local).md'

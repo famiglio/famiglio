@@ -27,7 +27,7 @@ pre-commit:
 commit-msg:
   jobs:
     - name: 'lint:commit'
-      run: 'pnpm exec commitlint --edit {1} --verbose'
+      run: 'pnpm exec commitlint --verbose --edit {1}'
       fail_text: 'Use Conventional Commits, for example "feat: add a page".'
 
 # The full lint runs in CI on every pull request and push to main,

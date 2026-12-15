@@ -70,7 +70,12 @@ indent_style=space
 indent_size=4
 max_line_length=88
 
+# Go (gofmt requires hard tabs)
+[*.go]
+indent_style=tab
+indent_size=4
+
 # Makefiles require hard tabs
-[Makefile]
+[{Makefile,GNUmakefile,makefile,*.mk}]
 indent_style=tab
 indent_size=4

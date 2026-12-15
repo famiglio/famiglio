@@ -1,53 +1,66 @@
+# Legal, Documentation & Changelogs
 **/*LICENSE*
 **/CHANGELOG.md
-**/*.log
-**/*.min.*
-**/*.map
-**/*.tsbuildinfo
-**/*.d.ts
-**/.cache/**
-**/.temp/**
-**/.tmp/**
-**/.DS_Store
-**/node_modules/**
+
+# Build Outputs, Bundles & Generated Artifacts
 **/dist/**
 **/build/**
 **/out/**
 **/out-tsc/**
+**/*.min.*
+**/*.map
+**/*.tsbuildinfo
+**/*.d.ts
 **/coverage/**
+**/storybook-static/**
+**/.storybook-out/**
+
+# Framework & Bundler Outputs / Caches
 **/.next/**
 **/.nuxt/**
 **/.svelte-kit/**
+**/.astro/**
+**/.docusaurus/**
+**/.output/**
+**/.vercel/**
+**/.netlify/**
+**/.wrangler/**
 **/.turbo/**
+**/.nx/**
+**/.vite/**
+**/.parcel-cache/**
+**/.rollup.cache/**
+**/.sass-cache/**
+**/.cache/**
+**/.eslintcache
+
+# Node.js Dependencies & Lockfiles
+**/node_modules/**
 **/.pnpm/**
 **/.pnpm-store/**
 **/.npm/**
 **/.yarn/**
 **/.pnp/**
-**/.parcel-cache/**
-**/.vite/**
-**/.rollup.cache/**
-**/.vercel/**
-**/.netlify/**
-**/.wrangler/**
-**/.output/**
-**/.docusaurus/**
-**/.storybook-out/**
-**/storybook-static/**
 **/package-lock.json
 **/pnpm-lock.yaml
 **/yarn.lock
 **/bun.lockb
 **/bun.lock
+
+# Rust
 **/target/**
 **/.cargo/**
 **/Cargo.lock
-**/go.sum
-**/go.work
-**/go.work.sum
+
+# Go
 **/vendor/**
 **/.gopath/**
 **/.cache/go-build/**
+**/go.sum
+**/go.work
+**/go.work.sum
+
+# Python
 **/__pycache__/**
 **/*.pyc
 **/*.pyo
@@ -59,6 +72,8 @@
 **/venv/**
 **/env/**
 **/.ipynb_checkpoints/**
+
+# AI Coding Agents & Tooling
 **/.agents/**
 **/.claude/**
 **/.cursor/**
@@ -70,34 +85,44 @@
 **/.cursorignore
 **/.clinerules
 **/.roorules
-**/AGENTS.md
-**/CLAUDE.md
-**/GEMINI.md
 **/.github/copilot-instructions.md
 **/.github/instructions/**
 **/skills-lock.json
+
+# Version Control & DevOps / Containers
 **/.git/**
 **/.svn/**
 **/.hg/**
-**/.idea/**
-**/.vscode/**
-**/.editorconfig
-**/.eslintcache
-**/.babelrc
-**/.prettier*
-**/.nx/**
-**/.cspell/**
-**/.history/**
-**/.sass-cache/**
 **/.gradle/**
 **/.terraform/**
 **/.docker/**
 **/.kube/**
 **/.devcontainer/**
 **/.direnv/**
-**/.astro/**
 **/.codacy/**
 **/.changeset/**
+
+# IDEs, Editors & Tool Configs
+**/.idea/**
+**/.vscode/**
+**/.editorconfig
+**/.babelrc
+**/.prettier*
+**/.cspell/**
+**/.history/**
+
+# Templates
+**/*.hbs
+**/*.mustache
+
+# Logs & Temporary Files
+**/*.log
+**/.temp/**
+**/.tmp/**
+**/connect.lock
+
+# OS Metadata & System Files (macOS & Windows / WSL)
+**/.DS_Store
 **/*:Zone.Identifier
 **/*:Zone.Identifier*
 **/Thumbs.db
@@ -107,10 +132,12 @@
 **/pagefile.sys
 **/swapfile.sys
 **/hiberfil.sys
-**/connect.lock
-**/*.hbs
-**/*.mustache
+
+# Exceptions (Keep last so negations override earlier rules)
 !**/.vscode/**
 !**/.prettier*
 !**/.editorconfig
 !**/*.hbs
+
+# Rede's local Standards
+docs/standards/**/!(*.local).md
