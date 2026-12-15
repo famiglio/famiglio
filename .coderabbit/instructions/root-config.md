@@ -1,39 +1,27 @@
 ---
 id: root-config
-name: Root Config Reviews
+name: Root configuration
 paths:
   - 'package.json'
-  - 'pnpm-workspace.yaml'
   - '.nvmrc'
   - '.gitignore'
   - '.gitattributes'
   - '.editorconfig'
-  - 'README.md'
   - 'LICENSE'
   - 'AGENTS.md'
   - 'CLAUDE.md'
   - 'GEMINI.md'
-  - 'CONTRIBUTING.md'
-  - 'CODE_OF_CONDUCT.md'
-  - 'SECURITY.md'
 ---
 
-Root configuration files set up this single-package repository.
+Check the root files against these standards:
 
-## Rules
+- [Repository baseline](../../docs/standards/repository-baseline.md) for the files of the root and the pinned versions.
+- [Node.js projects](../../docs/standards/node-projects.md) and [Naming](../../docs/standards/naming.md) for `package.json` and its scripts.
+- [Dependencies](../../docs/standards/dependencies.md) for a change to the dependencies.
+- [AI agents](../../docs/standards/ai-agents.md) for `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`.
 
-- **Private package**: `package.json` keeps `"private": true` until the CLI is intended for publication (NP-2).
-- **Runtime pins**: `.nvmrc` holds the exact Node.js version, `engines.node` its lower bound, and `packageManager` the pnpm version (RB-4, NP-1). `devEngines` stays out of `package.json`.
-- **Public surface**: `bin`, `exports` and `files` are what users get. Removing or renaming an entry is a breaking change (RL-3).
-- **Script naming**: `action[:target][:modifier]`, with the same names as `famiglio/spellbook` (NM-7).
-- **Commands in documentation**: every command in `README.md`, `AGENTS.md` and `CONTRIBUTING.md` exists in `package.json` (AG-2, DOC-17).
-- **Lock files tracked**: Never ignore `pnpm-lock.yaml` (RB-6).
-- **No generated files**: Never track `node_modules/`, `dist/`, `coverage/`, `*.tsbuildinfo`, `*.log`, `.DS_Store` (RB-7).
-- **LF line endings**: `.gitattributes` stores text with LF, marks binary (RB-8).
-- **EditorConfig**: `root = true`, from `@famiglio/ide-config` (RB-9).
+Also check that:
 
-## High-Risk Changes
-
-- Changing `dependencies`, which every user of the CLI installs.
-- Changing the Node.js or pnpm version pins.
-- Editing the requirements or the commands in `AGENTS.md`.
+- A script has the same name as in `famiglio/spellbook`, when both repositories have it.
+- A new entry in `dependencies` is used in `src/`: every user of the CLI installs it.
+- A change to `bin`, `exports` or `files` is intended: they are the public surface of the package (RL-3).
