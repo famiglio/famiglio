@@ -1,38 +1,38 @@
 ---
 id: tooling
-name: Tooling configuration
+name: Tooling Config Reviews
 paths:
-  - 'package.json'
-  - 'pnpm-workspace.yaml'
-  - '.nvmrc'
-  - '.editorconfig'
-  - '.gitattributes'
-  - '.gitignore'
-  - '.prettierignore'
-  - '*.config.mjs'
+  - 'eslint.config.mjs'
+  - 'prettier.config.mjs'
   - '.config/**'
-  - '.github/**'
+  - 'commitlint.config.mjs'
+  - 'cz.config.mjs'
+  - 'tsconfig*.json'
+  - 'tests/tsconfig.json'
+  - 'vitest.config.ts'
+  - 'pnpm-workspace.yaml'
+  - '.prettierignore'
   - '.vscode/**'
   - '.coderabbit.yaml'
   - '.coderabbit/**'
 ---
 
-The tooling follows the ADRs in `docs/adr/` and the standards in
-`docs/standards/` (and the `@famiglio/*` packages of `famiglio/spellbook`):
+Changes to the tooling configuration affect every commit.
 
-- Changes agree with the ADRs in `docs/adr/`. A change that contradicts an
-  accepted ADR needs a new ADR (DOC-8).
-- `engines.node` in `package.json` agrees with `.nvmrc`, and `packageManager`
-  matches `devEngines.packageManager` (NP-1, RB-4).
-- Configs extend the `@famiglio/*` packages instead of copying their rules
-  (QC-3). Flag local overrides that have no comment explaining why.
-- Every `@famiglio/*` package is on the same major version, and new entries
-  in `minimumReleaseAgeExclude` name an exact version with the reason and
-  when to remove it (DP-13).
-- Hooks in `.config/lefthook.yml` stay fast and check only staged files in
-  `pre-commit` (QC-11, QC-12).
-- GitHub Actions pin third-party actions to a full 40-character commit SHA
-  and set the least `permissions` they need (CI-8, CI-9).
-- `.coderabbit.yaml` uses the v3 schema with `inheritance: true` (PR-13):
-  path-specific instructions go in `.coderabbit/instructions/`, not in the
-  YAML.
+## Rules
+
+- **Shared configs first**: Extend the `@famiglio/*` packages of `famiglio/spellbook`, and put project changes after (QC-3). Flag local overrides that have no comment explaining why.
+- **Same major version**: Every spellbook package is on the same major version.
+- **No TypeScript 7 for ESLint**: Use TypeScript 6 until `typescript-eslint` supports TypeScript 7 (QC-5).
+- **Lock file with every manifest change**: DP-2.
+- **Release delay**: A new entry in `minimumReleaseAgeExclude` says why and when to remove it (DP-13).
+- **Fast hooks**: `.config/lefthook.yml` checks only staged files in `pre-commit` (QC-11, QC-12).
+- **Lint grouping**: `lint:` for static checks, `fmt:` for formatting, `lint+fmt:check` runs both (NM-9, NM-10).
+- **CodeRabbit**: `.coderabbit.yaml` uses the v3 schema with `inheritance: true` (PR-13). Path-specific instructions go in `.coderabbit/instructions/`.
+- **ADRs**: A change that contradicts an accepted ADR needs a new ADR (DOC-8).
+
+## High-Risk Changes
+
+- Adding or removing ESLint rules that change error or warning levels.
+- Changing Prettier options that reformat the entire codebase.
+- Modifying Lefthook hook stages or commands.

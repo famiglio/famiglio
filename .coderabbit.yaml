@@ -24,8 +24,12 @@ reviews:
       # Lock files, written by pnpm and the skills installer.
       - '!pnpm-lock.yaml'
       - '!skills-lock.json'
-      # Adopted standards copied from famiglio/rede (still review *.local.md).
-      - '!docs/standards/**/!(*.local).md'
+      # Build and test outputs.
+      - '!**/dist/**'
+      - '!**/coverage/**'
+      - '!**/*.tsbuildinfo'
+      - '!**/*.log'
+      - '!.DS_Store'
 
     # The adopted standards and the ADRs are the source of truth for the
     # conventions, so every review checks the changes against them.
@@ -39,15 +43,65 @@ reviews:
           applyTo: '**'
         - files: 'docs/adr/*.md'
           applyTo: '**'
+        - files: '.coderabbit/instructions/github-workflows.md'
+          applyTo: '.github/workflows/**'
+        - files: '.coderabbit/instructions/github-workflows.md'
+          applyTo: '.github/rulesets/**'
+        - files: '.coderabbit/instructions/standards.md'
+          applyTo: 'docs/standards/**'
+        - files: '.coderabbit/instructions/standards.md'
+          applyTo: 'docs/adr/**'
+        - files: '.coderabbit/instructions/tooling.md'
+          applyTo: 'eslint.config.mjs'
+        - files: '.coderabbit/instructions/tooling.md'
+          applyTo: 'prettier.config.mjs'
+        - files: '.coderabbit/instructions/tooling.md'
+          applyTo: '.config/**'
+        - files: '.coderabbit/instructions/tooling.md'
+          applyTo: 'commitlint.config.mjs'
+        - files: '.coderabbit/instructions/tooling.md'
+          applyTo: 'cz.config.mjs'
+        - files: '.coderabbit/instructions/tooling.md'
+          applyTo: 'tsconfig*.json'
+        - files: '.coderabbit/instructions/tooling.md'
+          applyTo: 'pnpm-workspace.yaml'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'package.json'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: '.nvmrc'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: '.gitignore'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: '.gitattributes'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: '.editorconfig'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'README.md'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'LICENSE'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'AGENTS.md'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'CLAUDE.md'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'GEMINI.md'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'CONTRIBUTING.md'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'CODE_OF_CONDUCT.md'
+        - files: '.coderabbit/instructions/root-config.md'
+          applyTo: 'SECURITY.md'
 
     merge_risk_instructions: |
-      This repository is the generic Famiglio starter template. It holds the
-      baseline files, GitHub templates and workflows, repository-settings
-      script, tooling configuration, ADRs and adopted Famiglio standards.
+      This repository is the famiglio command-line tool. It holds the CLI
+      source in src/, its tests, GitHub workflows, tooling configuration, ADRs
+      and adopted Famiglio standards.
 
       Higher risk:
-      - scripts/apply-repository-settings.ts or .github/rulesets/**: they
-        change repository security and branch protection settings.
+      - src/**: the CLI writes files and installs packages in the
+        repositories of its users.
+      - .github/rulesets/**, or the apply:settings:* scripts in package.json:
+        they change repository security and branch protection settings.
       - .github/workflows/**: they run in CI with repository permissions.
       - An adopted standard copy in docs/standards/<id>.md is edited directly
         instead of recording a departure in docs/standards/<id>.local.md or an
@@ -55,7 +109,7 @@ reviews:
       - The decision of an accepted ADR is rewritten instead of superseded.
       - package.json, pnpm-workspace.yaml, .config/lefthook.yml or the
         ESLint, Prettier, CSpell and Commitlint configs change: they affect
-        every commit and every project created from the template.
+        every commit.
 
       Lower risk: wording changes in docs, README.md or CONTRIBUTING.md that
       keep the same rules.
@@ -70,9 +124,9 @@ reviews:
     summary:
       placement: description
       instructions: |
-        Name the ADRs (by number), local standard departures, workflows and
-        scripts that the pull request adds or changes, and summarize any
-        changes to baseline templates or tooling configuration.
+        Name the commands, ADRs (by number), local standard departures,
+        workflows and scripts that the pull request adds or changes, and
+        summarize any changes to tooling configuration.
     metadata:
       labels:
         mode: suggest
@@ -80,7 +134,7 @@ reviews:
           - label: documentation
             instructions: The pull request changes docs/, README.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md or SECURITY.md.
           - label: enhancement
-            instructions: The pull request adds or improves a template, workflow, script or tooling configuration.
+            instructions: The pull request adds or improves a command, workflow, script or tooling configuration.
           - label: bug
             instructions: The pull request fixes a broken link, a failing check or wrong behavior.
 
