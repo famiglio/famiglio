@@ -44,6 +44,10 @@ export interface Command {
    */
   optionHelp: Record<string, string>;
   /**
+   * What else the help must say, after the options.
+   */
+  note?: string;
+  /**
    * Runs the command.
    */
   run(input: CommandInput, context: CommandContext): Promise<number>;
@@ -167,6 +171,7 @@ export function commandHelp(command: Command): string {
     '',
     'Options:',
     ...entries.map(([flag, help]) => `  ${flag.padEnd(width)}  ${help}`),
+    ...(command.note === undefined ? [] : ['', command.note]),
     '',
   ].join('\n');
 }

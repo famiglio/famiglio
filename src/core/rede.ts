@@ -6,6 +6,7 @@
 
 import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -27,6 +28,12 @@ const REPOSITORY = 'https://github.com/famiglio/rede';
  * How long to wait for npm, in milliseconds.
  */
 const TIMEOUT = 15_000;
+
+/**
+ * How long to wait for each address of npm, in milliseconds. The default of
+ * Node.js is 250, and on a slow network every address fails.
+ */
+const ADDRESS_TIMEOUT = 3000;
 
 /**
  * How many times to try, when the connection fails.
@@ -126,6 +133,8 @@ export async function downloadRede(env: NodeJS.ProcessEnv): Promise<Rede> {
  * @throws {Problem} When npm does not answer with a version.
  */
 async function latestVersion(): Promise<string> {
+  setDefaultAutoSelectFamilyAttemptTimeout(ADDRESS_TIMEOUT);
+
   let data: unknown;
 
   try {

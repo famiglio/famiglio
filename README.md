@@ -7,7 +7,7 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it will create a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. Later, the same tool will show what is missing or old in that repository, and update it.
 
 > [!NOTE]
-> Only `famiglio create`, with the `base` template, `famiglio add standards` and `famiglio add plugin` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only `famiglio create`, with the `base` template, and `famiglio add` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Contents
 
@@ -15,6 +15,7 @@ With one command, it will create a repository that is ready to work in: files, s
   - [Create a project](#create-a-project)
   - [Add the standards](#add-the-standards)
   - [Add the plugin](#add-the-plugin)
+  - [Add the skills](#add-the-skills)
 - [Set up](#set-up)
 - [License](#license)
 
@@ -35,16 +36,17 @@ node dist/cli.js create --help # the options of one command
 node dist/cli.js create ../my-project
 ```
 
-It writes the basic files of a repository in a new or empty folder, adds the [standards of rede](https://github.com/famiglio/rede/tree/main/standards) that every project needs, installs the tools that check the files, and makes the first commit. The project works in any language: Node.js and pnpm only run the checks. It needs Git, with your name and email, and pnpm.
+It writes the basic files of a repository in a new or empty folder, adds the [standards of rede](https://github.com/famiglio/rede/tree/main/standards) that every project needs and the agent skills of the tools that it uses, installs the tools that check the files, and makes the first commit. The project works in any language: Node.js and pnpm only run the checks. It needs Git, with your name and email, pnpm, and npx, which comes with Node.js.
 
-| Option                 | What it sets                                                   |
-| ---------------------- | -------------------------------------------------------------- |
-| `--owner <owner>`      | The GitHub user or organization. Without it, your user in `gh` |
-| `--description <text>` | What the project is, in one line                               |
-| `--template <name>`    | The template. Only `base` exists for now                       |
-| `--no-standards`       | Does not add the standards of rede                             |
-| `--no-install`         | Does not install the tools. Run `pnpm install` later           |
-| `--yes`                | Takes every default, and asks nothing                          |
+| Option                 | What it sets                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `--owner <owner>`      | The GitHub user or organization. Without it, your user in `gh`                                                                  |
+| `--description <text>` | What the project is, in one line                                                                                                |
+| `--template <name>`    | The template. Only `base` exists for now                                                                                        |
+| `--no-standards`       | Does not add the standards of rede                                                                                              |
+| `--skills <names>`     | The [agent skills](#add-the-skills) to add, such as `rites,cantrips`, or `none`. Without it, the ones of cantrips and spellbook |
+| `--no-install`         | Does not install the tools. Run `pnpm install` later                                                                            |
+| `--yes`                | Takes every default, and asks nothing                                                                                           |
 
 `famiglio` asks for what is missing in a terminal. The new project keeps a record of the files that `famiglio` wrote in `.config/famiglio/famiglio.json`. Its `CONTRIBUTING.md` says which settings to apply on GitHub.
 
@@ -79,6 +81,19 @@ famiglio add plugin --scope user    # for you, in all your projects
 ```
 
 In a project, it adds the plugin to `.claude/settings.json` and keeps your other settings. Commit the file, so that everyone gets the plugin when they [trust the project](https://code.claude.com/docs/en/settings) in Claude Code.
+
+### Add the skills
+
+The skills teach the agents to use [rites](https://github.com/famiglio/rites), [cantrips](https://github.com/famiglio/cantrips) and [spellbook](https://github.com/famiglio/spellbook):
+
+```sh
+famiglio add skills                # shows the list, and asks
+famiglio add skills rites cantrips # by name
+```
+
+It runs the [`skills`](https://www.npmjs.com/package/skills) program with `npx`. The skills go to `.agents/skills/`, with links in `.claude/skills/` for Claude Code, and `skills-lock.json` is their record. Run it again to update them. **It replaces a skill that you edited**, so commit your changes first.
+
+`skills` has its own telemetry. Set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to turn it off: `famiglio` passes your environment on.
 
 ## Set up
 

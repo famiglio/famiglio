@@ -1,6 +1,7 @@
 /**
  * @file `famiglio add`: adds parts to a project that exists. For now, the
- *   parts are the standards and the plugin of rede.
+ *   parts are the standards and the plugin of rede, and the agent skills of the
+ *   other tools.
  */
 
 import type { Command, CommandContext, CommandInput } from '../core/args.ts';
@@ -13,12 +14,19 @@ import {
 import { checkPrograms, run } from '../core/process.ts';
 import { createPrompter } from '../core/prompt.ts';
 import { downloadRede, type Rede, type Standard } from '../core/rede.ts';
+import {
+  installSkills,
+  parseSkills,
+  SKILLS,
+  type SkillSource,
+  TELEMETRY_NOTE,
+} from '../core/skills.ts';
 import { type AddResult, addStandards } from '../core/standards.ts';
 
 /**
  * The parts that `add` knows.
  */
-const PARTS = ['standards', 'plugin'] as const;
+const PARTS = ['standards', 'plugin', 'skills'] as const;
 
 /**
  * Where the plugin can go. The first one is the default.
@@ -45,6 +53,7 @@ export const add: Command = {
     scope:
       'plugin: install it in the project, or for the user (default: project)',
   },
+  note: TELEMETRY_NOTE,
   async run(input, context) {
     const [part, ...names] = input.positionals;
 
@@ -55,6 +64,10 @@ export const add: Command = {
 
       case 'plugin': {
         return addPluginPart(names, input, context);
+      }
+
+      case 'skills': {
+        return addSkillsPart(names, input, context);
       }
 
       default: {
@@ -156,6 +169,83 @@ async function addPluginPart(
   }
 
   return EXIT.ok;
+}
+
+/**
+ * Adds the agent skills of the tools, or updates them.
+ * @param names - What the person typed after `skills`.
+ * @param input - The options of the command.
+ * @param context - The folder, the output and the settings.
+ * @returns The exit code.
+ */
+async function addSkillsPart(
+  names: readonly string[],
+  input: CommandInput,
+  context: CommandContext,
+): Promise<number> {
+  const { output, settings } = context;
+
+  refuseOptions('skills', ['for', 'force', 'scope'], input);
+
+  const given = parseSkills(names.join(' '), input.usage);
+
+  if (given.length === 0 && !settings.interactive) {
+    throw new UsageError(
+      `the names are missing: without a terminal, famiglio cannot ask for them. Give one or more of: ${SKILLS.join(', ')}.`,
+      input.usage,
+    );
+  }
+
+  await checkPrograms(
+    [{ program: 'npx', why: 'to get the skills' }],
+    settings.path,
+  );
+
+  const project = await projectFolder(context);
+  const chosen =
+    given.length > 0 ? given : await askSkills(input.usage, context);
+
+  for (const source of chosen) {
+    output.step(`Adding the skills of ${source}`);
+    await installSkills(source, project, context.env);
+  }
+
+  output.done(`The project has the skills of ${chosen.join(', ')}`);
+
+  return EXIT.ok;
+}
+
+/**
+ * Shows the tools with skills, and asks which ones to add.
+ * @param usage - The usage of the command, for its errors.
+ * @param context - The streams and the settings.
+ * @returns The tools that the person chose.
+ */
+async function askSkills(
+  usage: string,
+  context: CommandContext,
+): Promise<SkillSource[]> {
+  const prompter = createPrompter({
+    input: context.stdin,
+    output: context.stderr,
+    interactive: context.settings.interactive,
+    yes: false,
+    usage,
+  });
+  const lines = SKILLS.map((name, index) => `  ${index + 1}. ${name}\n`);
+
+  context.stderr.write(lines.join(''));
+
+  try {
+    const answer = await prompter.text({
+      message: 'Skills to add, by number or name, with spaces between them',
+      option: '[names...]',
+    });
+
+    return parseSkills(answer, usage);
+  } finally {
+    prompter.close();
+  }
 }
 
 /**

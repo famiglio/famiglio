@@ -1,10 +1,17 @@
 /**
  * @file Tests of `famiglio create`, with the real Git in temporary folders,
- *   and fake `gh` and `pnpm` programs: nothing uses the network.
+ *   and fake `gh`, `npx` and `pnpm` programs: nothing uses the network.
  */
 
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -90,6 +97,7 @@ beforeEach(async () => {
   await useFakeRede(root);
   await publishRede(root, { ...place.env, PATH: process.env['PATH'] }, '1.0.0');
   await fake('gh', 'echo luna');
+  await fake('npx', 'mkdir -p .agents/skills; echo "$4" >> skills-lock.json');
   await fake('pnpm', 'echo "lockfileVersion: 9" > pnpm-lock.yaml');
 });
 
@@ -135,6 +143,50 @@ describe('create', () => {
     expect(await readFile(path.join(target, 'AGENTS.md'), 'utf8')).toContain(
       '- [The secrets](docs/standards/secrets.md), from rede 1.0.0',
     );
+  });
+
+  it('adds the skills of the tools that the template uses', async () => {
+    const result = await create(['moon']);
+    const target = path.join(place.work, 'moon');
+
+    expect(result.code).toBe(0);
+    expect(await readFile(path.join(target, 'skills-lock.json'), 'utf8')).toBe(
+      'famiglio/cantrips\nfamiglio/spellbook\n',
+    );
+    expect(
+      await runOrFail('git', ['ls-files', 'skills-lock.json'], {
+        cwd: target,
+        env: place.env,
+      }),
+    ).toBe('skills-lock.json\n');
+  });
+
+  it('adds only the skills of --skills', async () => {
+    await create(['moon', '--skills', 'rites']);
+
+    expect(await readFile(path.join(place.bin, 'npx.log'), 'utf8')).toMatch(
+      /^--yes skills@1 add famiglio\/rites .*\n$/,
+    );
+  });
+
+  it('needs no npx with --skills none', async () => {
+    await rm(path.join(place.bin, 'npx'));
+
+    const without = await create(['moon', '--skills', 'none']);
+    const withSkills = await create(['sun']);
+
+    expect(without.code).toBe(0);
+    expect(withSkills.code).toBe(1);
+    expect(withSkills.stderr).toContain('npx is missing');
+    expect(await readdir(place.work)).toEqual(['moon']);
+  });
+
+  it('refuses skills that do not exist before any work', async () => {
+    const result = await create(['moon', '--skills', 'rites,nope']);
+
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain('there are no skills of "nope"');
+    expect(await readdir(place.work)).toEqual([]);
   });
 
   it('does not ask for rede with --no-standards', async () => {
@@ -227,7 +279,7 @@ describe('create', () => {
     );
 
     it('asks for the owner and the description in a terminal', async () => {
-      const result = await create(['moon'], ['coven', 'A full moon.']);
+      const result = await create(['moon'], ['coven', 'A full moon.', 'none']);
       const readme = await readFile(
         path.join(place.work, 'moon/README.md'),
         'utf8',
@@ -235,6 +287,8 @@ describe('create', () => {
 
       expect(result.code).toBe(0);
       expect(result.stderr).toContain('? GitHub user or organization: ');
+      expect(result.stderr).toContain('or none (cantrips spellbook): ');
+      expect(existsSync(path.join(place.bin, 'npx.log'))).toBe(false);
       expect(readme).toContain('# moon\n\nA full moon.\n');
     });
   });
@@ -279,7 +333,7 @@ describe('create', () => {
     const result = await create(['moon', '--owner', 'luna']);
 
     expect(result.code).toBe(1);
-    expect(result.stderr).toContain('git, pnpm are missing');
+    expect(result.stderr).toContain('git, pnpm, npx are missing');
     expect(await readdir(place.work)).toEqual([]);
   });
 });
