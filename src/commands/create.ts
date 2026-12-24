@@ -1,6 +1,7 @@
 /**
  * @file `famiglio create`: makes a project from a template in a new folder,
- *   adds the standards of rede, installs the tools, and makes the first commit.
+ *   adds the standards of rede and the agent skills, installs the tools, and
+ *   makes the first commit.
  */
 
 import { mkdir, readdir, rm } from 'node:fs/promises';
@@ -19,6 +20,13 @@ import {
 } from '../core/process.ts';
 import { createPrompter } from '../core/prompt.ts';
 import { downloadRede, type Rede } from '../core/rede.ts';
+import {
+  installSkills,
+  parseSkills,
+  SKILLS,
+  type SkillSource,
+  TELEMETRY_NOTE,
+} from '../core/skills.ts';
 import { addStandards } from '../core/standards.ts';
 import { writeTemplate } from '../core/template.ts';
 import { validateOwner, validateProjectName } from '../core/validate.ts';
@@ -28,6 +36,12 @@ import { chooseStandards } from './add.ts';
  * The templates that `create` knows.
  */
 const TEMPLATES = ['base'] as const;
+
+/**
+ * The skills that a project gets when nobody chooses: the ones of the tools
+ * that the template uses.
+ */
+const DEFAULT_SKILLS = 'cantrips spellbook';
 
 /**
  * The message of the first commit.
@@ -63,6 +77,10 @@ interface Request {
    */
   rede: Rede | undefined;
   /**
+   * The tools that give their agent skills to the project.
+   */
+  skills: SkillSource[];
+  /**
    * True to install the tools of the project.
    */
   install: boolean;
@@ -80,6 +98,7 @@ export const create: Command = {
     description: { type: 'string', short: 'd' },
     owner: { type: 'string', short: 'o' },
     standards: { type: 'boolean', default: true },
+    skills: { type: 'string' },
     install: { type: 'boolean', default: true },
     yes: { type: 'boolean', short: 'y' },
   },
@@ -88,9 +107,11 @@ export const create: Command = {
     description: 'What the project is, in one line',
     owner: 'The GitHub user or organization (default: your user in gh)',
     standards: 'Do not add the standards of rede',
+    skills: `The agent skills to add: ${SKILLS.join(', ')}, or none (default: ${DEFAULT_SKILLS.replace(' ', ',')})`,
     install: 'Do not install the tools of the project',
     yes: 'Take every default, and ask nothing',
   },
+  note: TELEMETRY_NOTE,
   async run({ positionals, values, usage }, context) {
     if (positionals.length > 1) {
       throw new UsageError('create takes only one folder.', usage);
@@ -121,8 +142,14 @@ export const create: Command = {
         validateOwner(givenOwner, usage);
       }
 
+      // A wrong name must fail before any question or work.
+      const givenSkills = readSkills(readText(values, 'skills'), usage);
+
       await checkTarget(target);
-      await checkPrograms(neededPrograms(shouldInstall), context.settings.path);
+      await checkPrograms(
+        neededPrograms(shouldInstall, givenSkills?.length !== 0),
+        context.settings.path,
+      );
 
       const owner =
         givenOwner ??
@@ -139,6 +166,18 @@ export const create: Command = {
           default: `The ${name} project.`,
         }));
 
+      const skills =
+        givenSkills ??
+        readSkills(
+          await prompter.text({
+            message: `Agent skills to add: ${SKILLS.join(', ')}, or none`,
+            option: '--skills',
+            default: DEFAULT_SKILLS,
+          }),
+          usage,
+        ) ??
+        [];
+
       // Before any file, so that a problem with the network leaves nothing.
       if (values['standards'] === true) {
         context.output.step('Getting the latest standards of rede');
@@ -152,6 +191,7 @@ export const create: Command = {
       await createProject(
         {
           rede,
+          skills,
           target,
           name,
           template,
@@ -173,14 +213,38 @@ export const create: Command = {
 /**
  * Lists the programs that `create` needs.
  * @param shouldInstall - True to install the tools of the project.
+ * @param canAddSkills - False when the person wants no skills.
  * @returns The programs, and why.
  */
-function neededPrograms(shouldInstall: boolean): Need[] {
-  const git: Need = { program: 'git', why: 'to make the first commit' };
+function neededPrograms(shouldInstall: boolean, canAddSkills: boolean): Need[] {
+  const needs: Need[] = [{ program: 'git', why: 'to make the first commit' }];
 
-  return shouldInstall
-    ? [git, { program: 'pnpm', why: 'to install the tools' }]
-    : [git];
+  if (shouldInstall) {
+    needs.push({ program: 'pnpm', why: 'to install the tools' });
+  }
+
+  if (canAddSkills) {
+    needs.push({ program: 'npx', why: 'to get the agent skills' });
+  }
+
+  return needs;
+}
+
+/**
+ * Reads the names of the skills, where `none` means no skills.
+ * @param text - What the person typed, if anything.
+ * @param usage - The usage of the command, for the error.
+ * @returns The tools, or undefined when the person typed nothing.
+ */
+function readSkills(
+  text: string | undefined,
+  usage: string,
+): SkillSource[] | undefined {
+  if (text === undefined) {
+    return undefined;
+  }
+
+  return text.trim() === 'none' ? [] : parseSkills(text, usage);
 }
 
 /**
@@ -312,6 +376,11 @@ async function createProject(
         chooseStandards(rede, [], ['all'], ''),
         false,
       );
+    }
+
+    for (const source of request.skills) {
+      output.step(`Adding the skills of ${source}`);
+      await installSkills(source, target, context.env);
     }
 
     if (request.install) {
