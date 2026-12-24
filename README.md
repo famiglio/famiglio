@@ -7,7 +7,7 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it will create a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. Later, the same tool will show what is missing or old in that repository, and update it.
 
 > [!NOTE]
-> Only `famiglio create` works for now, with the `base` template: each other command comes in a step of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only `famiglio create`, with the `base` template, and `famiglio add standards` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Use
 
@@ -26,13 +26,14 @@ node dist/cli.js create --help # the options of one command
 node dist/cli.js create ../my-project
 ```
 
-It writes the basic files of a repository in a new or empty folder, installs the tools that check them, and makes the first commit. The project works in any language: Node.js and pnpm only run the checks. It needs Git, with your name and email, and pnpm.
+It writes the basic files of a repository in a new or empty folder, adds the [standards of rede](https://github.com/famiglio/rede/tree/main/standards) that every project needs, installs the tools that check the files, and makes the first commit. The project works in any language: Node.js and pnpm only run the checks. It needs Git, with your name and email, and pnpm.
 
 | Option                 | What it sets                                                   |
 | ---------------------- | -------------------------------------------------------------- |
 | `--owner <owner>`      | The GitHub user or organization. Without it, your user in `gh` |
 | `--description <text>` | What the project is, in one line                               |
 | `--template <name>`    | The template. Only `base` exists for now                       |
+| `--no-standards`       | Does not add the standards of rede                             |
 | `--no-install`         | Does not install the tools. Run `pnpm install` later           |
 | `--yes`                | Takes every default, and asks nothing                          |
 
@@ -43,6 +44,20 @@ It writes the basic files of a repository in a new or empty folder, installs the
 In a terminal, `famiglio` starts with a header. It goes to stderr, and never into a pipe or a file.
 
 Set `NO_COLOR` to turn the colors off, or `FORCE_COLOR` to turn them on without a terminal. Without a terminal, `famiglio` never waits for an answer: it takes the default, or fails and names the option to give.
+
+### Add the standards
+
+In a project in Git, with `famiglio` in place of `node <path of this repository>/dist/cli.js`:
+
+```sh
+famiglio add standards                     # shows the list, and asks
+famiglio add standards git-commits secrets # by name
+famiglio add standards --for node          # the ones for a kind of project, and for all
+```
+
+It copies the standards of the latest version of rede to `docs/standards/`, lists them in `AGENTS.md`, and records the version and a hash of each file in `.config/famiglio/rede.json`. Run it again to update them.
+
+Do not edit the copies: write the changes of your project in `docs/standards/<standard>.local.md`, which `famiglio` never touches. It keeps a copy that somebody edited, and exits with 1. `--force` replaces it.
 
 ## Set up
 
