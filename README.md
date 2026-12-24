@@ -1,5 +1,7 @@
 # famiglio
 
+![famiglio/famiglio: a glowing cyan and violet rat with a star on its chest, next to the name famiglio and the words "The command-line tool of the Famiglio ecosystem."](assets/banner.png)
+
 The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, for developers who start and maintain Famiglio projects.
 
 With one command, it will create a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. Later, the same tool will show what is missing or old in that repository, and update it.
