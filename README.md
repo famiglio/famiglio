@@ -7,13 +7,14 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it will create a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. Later, the same tool will show what is missing or old in that repository, and update it.
 
 > [!NOTE]
-> Only `famiglio create`, with the `base` template, and `famiglio add standards` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only `famiglio create`, with the `base` template, `famiglio add standards` and `famiglio add plugin` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Contents
 
 - [Use](#use)
   - [Create a project](#create-a-project)
   - [Add the standards](#add-the-standards)
+  - [Add the plugin](#add-the-plugin)
 - [Set up](#set-up)
 - [License](#license)
 
@@ -66,6 +67,18 @@ famiglio add standards --for node          # the ones for a kind of project, and
 It copies the standards of the latest version of rede to `docs/standards/`, lists them in `AGENTS.md`, and records the version and a hash of each file in `.config/famiglio/rede.json`. Run it again to update them.
 
 Do not edit the copies: write the changes of your project in `docs/standards/<standard>.local.md`, which `famiglio` never touches. It keeps a copy that somebody edited, and exits with 1. `--force` replaces it.
+
+### Add the plugin
+
+The plugin gives [Claude Code](https://code.claude.com/docs/en/setup) the standards and the skills of rede. You need `claude` on your computer:
+
+```sh
+famiglio add plugin                 # asks where to install it
+famiglio add plugin --scope project # in this project, for everyone who works on it
+famiglio add plugin --scope user    # for you, in all your projects
+```
+
+In a project, it adds the plugin to `.claude/settings.json` and keeps your other settings. Commit the file, so that everyone gets the plugin when they [trust the project](https://code.claude.com/docs/en/settings) in Claude Code.
 
 ## Set up
 
