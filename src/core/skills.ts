@@ -4,8 +4,10 @@
  *   has, so famiglio keeps no other one.
  */
 
-import { UsageError } from './errors.ts';
-import { runOrFail } from './process.ts';
+import { Problem, UsageError } from './errors.ts';
+import { readText, resolveInside } from './files.ts';
+import { run, runOrFail } from './process.ts';
+import { isRecord } from './rede.ts';
 
 /**
  * The tools with skills. Each one is a repository of famiglio on GitHub.
@@ -61,11 +63,13 @@ export function parseSkills(text: string, usage: string): SkillSource[] {
  * @param source - The tool.
  * @param project - The folder of the project.
  * @param env - The environment, which can turn the telemetry off.
+ * @param keep - The skills that must stay as they are.
  */
 export async function installSkills(
   source: SkillSource,
   project: string,
   env: NodeJS.ProcessEnv,
+  keep: readonly string[] = [],
 ): Promise<void> {
   await runOrFail(
     'npx',
@@ -77,6 +81,7 @@ export async function installSkills(
       `famiglio/${source}`,
       '--skill',
       '*',
+      ...(keep.length > 0 ? ['--exclude', ...keep] : []),
       '--agent',
       'universal',
       'claude-code',
@@ -84,4 +89,75 @@ export async function installSkills(
     ],
     { cwd: project, env },
   );
+}
+
+/**
+ * Finds the skills that somebody edited after `skills` wrote them.
+ * @param sources - The tools to look at.
+ * @param project - The folder of the project.
+ * @param env - The environment, which can turn the telemetry off.
+ * @returns The names of the edited skills, by tool.
+ * @throws {Problem} When `skills` gives no answer: then nobody knows what an
+ *   update would replace.
+ */
+export async function editedSkills(
+  sources: readonly SkillSource[],
+  project: string,
+  env: NodeJS.ProcessEnv,
+): Promise<Map<SkillSource, string[]>> {
+  const edited = new Map<SkillSource, string[]>();
+  const lock = await readText(resolveInside(project, 'skills-lock.json'));
+
+  // Without the record, `skills` would look at the skills of the user.
+  if (lock === undefined) {
+    return edited;
+  }
+
+  // It exits with 1 also when it finds something, so only the JSON counts.
+  const result = await run('npx', ['--yes', PROGRAM, 'check', '--json'], {
+    cwd: project,
+    env,
+  });
+  const skills = parseCheck(result.stdout);
+
+  if (skills === undefined) {
+    throw new Problem({
+      what: 'skills did not say which skills somebody edited.',
+      why: result.stderr.trim() || 'It gave no list that famiglio can read.',
+      next: 'Run the command again, or use --force to replace every skill.',
+    });
+  }
+
+  for (const source of sources) {
+    const names = skills
+      .filter(
+        (skill) =>
+          skill['source'] === `famiglio/${source}` &&
+          skill['modified'] === true,
+      )
+      .map((skill) => String(skill['name']));
+
+    if (names.length > 0) {
+      edited.set(source, names);
+    }
+  }
+
+  return edited;
+}
+
+/**
+ * Reads the answer of `skills check --json`.
+ * @param text - What it printed on stdout.
+ * @returns The skills, or undefined when the text is something else.
+ */
+function parseCheck(text: string): Record<string, unknown>[] | undefined {
+  try {
+    const data: unknown = JSON.parse(text);
+
+    return Array.isArray(data) && data.every((skill) => isRecord(skill))
+      ? data
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }

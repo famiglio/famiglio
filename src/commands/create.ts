@@ -41,7 +41,7 @@ const TEMPLATES = ['base'] as const;
  * The skills that a project gets when nobody chooses: the ones of the tools
  * that the template uses.
  */
-const DEFAULT_SKILLS = 'cantrips spellbook';
+const DEFAULT_SKILLS = 'rites cantrips spellbook';
 
 /**
  * The message of the first commit.
@@ -107,7 +107,7 @@ export const create: Command = {
     description: 'What the project is, in one line',
     owner: 'The GitHub user or organization (default: your user in gh)',
     standards: 'Do not add the standards of rede',
-    skills: `The agent skills to add: ${SKILLS.join(', ')}, or none (default: ${DEFAULT_SKILLS.replace(' ', ',')})`,
+    skills: `The agent skills to add: ${SKILLS.join(', ')}, or none (default: ${DEFAULT_SKILLS.replaceAll(' ', ',')})`,
     install: 'Do not install the tools of the project',
     yes: 'Take every default, and ask nothing',
   },

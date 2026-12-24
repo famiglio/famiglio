@@ -8,7 +8,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { resolveInside } from './files.ts';
+import { readText, resolveInside, writeText } from './files.ts';
 
 /**
  * The folder of the templates, next to `src/` or `dist/`.
@@ -99,7 +99,7 @@ export async function writeTemplate(
     const text = fillPlaceholders(file, await readFile(source, 'utf8'), values);
 
     await writeNew(resolveInside(target, file), text);
-    hashes[file] = createHash('sha256').update(text).digest('hex');
+    hashes[file] = hash(text);
   }
 
   const record = { version: 1, template, files: hashes };
@@ -120,4 +120,40 @@ export async function writeTemplate(
 async function writeNew(file: string, text: string): Promise<void> {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, text, { flag: 'wx' });
+}
+
+/**
+ * Updates the hash of a file that famiglio itself changed after it wrote the
+ * template, such as `AGENTS.md` with its list of standards. A file that somebody
+ * edited keeps the old hash, so that it still counts as edited.
+ * @param project - The folder of the project.
+ * @param file - The path of the file, inside the project.
+ * @param before - Its text before the change.
+ * @param after - Its text after the change.
+ */
+export async function updateTemplateRecord(
+  project: string,
+  file: string,
+  before: string,
+  after: string,
+): Promise<void> {
+  const recordFile = resolveInside(project, RECORD_FILE);
+  const text = await readText(recordFile);
+  const oldHash = `"${file}": "${hash(before)}"`;
+
+  if (text?.includes(oldHash) === true) {
+    await writeText(
+      recordFile,
+      text.split(oldHash).join(`"${file}": "${hash(after)}"`),
+    );
+  }
+}
+
+/**
+ * Computes the hash of a text for the record.
+ * @param text - The text of a file.
+ * @returns The SHA-256, in hexadecimal.
+ */
+function hash(text: string): string {
+  return createHash('sha256').update(text).digest('hex');
 }

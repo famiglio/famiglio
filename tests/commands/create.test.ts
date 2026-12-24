@@ -3,8 +3,10 @@
  *   and fake `gh`, `npx` and `pnpm` programs: nothing uses the network.
  */
 
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import {
+  appendFile,
   mkdir,
   readdir,
   readFile,
@@ -145,13 +147,58 @@ describe('create', () => {
     );
   });
 
+  it('records the hash that each file has at the end', async () => {
+    await create(['moon']);
+
+    const target = path.join(place.work, 'moon');
+    const record = JSON.parse(
+      await readFile(
+        path.join(target, '.config/famiglio/famiglio.json'),
+        'utf8',
+      ),
+    ) as { files: Record<string, string> };
+
+    for (const [file, sha256] of Object.entries(record.files)) {
+      const text = await readFile(path.join(target, file));
+
+      expect(createHash('sha256').update(text).digest('hex'), file).toBe(
+        sha256,
+      );
+    }
+
+    // A file that somebody edited still counts as edited.
+    await appendFile(path.join(target, 'AGENTS.md'), 'Mine.\n');
+    await publishRede(
+      path.dirname(place.work),
+      { ...place.env, PATH: process.env['PATH'] },
+      '1.1.0',
+    );
+    await main(['add', 'standards', '--for', 'all'], {
+      stdin: input(false),
+      stdout: collector(false),
+      stderr: collector(false),
+      env: place.env,
+      cwd: target,
+    });
+
+    const agents = await readFile(path.join(target, 'AGENTS.md'), 'utf8');
+
+    expect(agents).toContain('from rede 1.1.0');
+    expect(
+      await readFile(
+        path.join(target, '.config/famiglio/famiglio.json'),
+        'utf8',
+      ),
+    ).toContain(record.files['AGENTS.md']);
+  });
+
   it('adds the skills of the tools that the template uses', async () => {
     const result = await create(['moon']);
     const target = path.join(place.work, 'moon');
 
     expect(result.code).toBe(0);
     expect(await readFile(path.join(target, 'skills-lock.json'), 'utf8')).toBe(
-      'famiglio/cantrips\nfamiglio/spellbook\n',
+      'famiglio/rites\nfamiglio/cantrips\nfamiglio/spellbook\n',
     );
     expect(
       await runOrFail('git', ['ls-files', 'skills-lock.json'], {
@@ -287,7 +334,7 @@ describe('create', () => {
 
       expect(result.code).toBe(0);
       expect(result.stderr).toContain('? GitHub user or organization: ');
-      expect(result.stderr).toContain('or none (cantrips spellbook): ');
+      expect(result.stderr).toContain('or none (rites cantrips spellbook): ');
       expect(existsSync(path.join(place.bin, 'npx.log'))).toBe(false);
       expect(readme).toContain('# moon\n\nA full moon.\n');
     });
