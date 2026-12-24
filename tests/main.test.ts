@@ -206,7 +206,7 @@ describe('main', () => {
     it('fits in 80 columns, without blanks at the end of a line', () => {
       const lines = headerText().split('\n');
 
-      expect(lines).toHaveLength(8);
+      expect(lines).toHaveLength(10);
 
       for (const line of lines) {
         expect(line.length).toBeLessThanOrEqual(80);
