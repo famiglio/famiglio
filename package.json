@@ -1,0 +1,72 @@
+{
+  "name": "@famiglio/cli",
+  "version": "0.0.0",
+  "description": "The command-line tool of the Famiglio ecosystem: create a repository that is ready to work in, and keep it up to date.",
+  "repository": "github:famiglio/famiglio",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "famiglio": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    ".cmd:commitlint": "pnpm exec commitlint --verbose",
+    ".cmd:czg": "pnpm exec czg",
+    ".cmd:eslint": "pnpm exec eslint --no-warn-ignored",
+    ".cmd:git": "git",
+    ".cmd:lefthook": "pnpm exec lefthook",
+    ".cmd:prettier": "pnpm exec prettier --ignore-unknown",
+    ".cmd:renovate-config-validator": "pnpm --allow-build=core-js-pure,dtrace-provider,protobufjs,re2 dlx --package renovate renovate-config-validator --strict",
+    ".cmd:tsc": "pnpm exec tsc",
+    ".cmd:vitest": "pnpm exec vitest",
+    "build": "pnpm run .cmd:tsc --project tsconfig.build.json",
+    "commit": "pnpm run .cmd:czg",
+    "fmt": "pnpm run .cmd:prettier . --check",
+    "fmt:fix": "pnpm run .cmd:prettier . --write",
+    "lint": "pnpm run .cmd:eslint .",
+    "lint:commit": "pnpm run .cmd:commitlint --from origin/main --to HEAD",
+    "lint:fix": "pnpm run .cmd:eslint --fix .",
+    "lint:fix:js": "pnpm run .cmd:eslint --fix \"**/*.{js,cjs,mjs,ts,cts,mts}\"",
+    "lint:fix:json": "pnpm run .cmd:eslint --fix \"**/*.{json,jsonc,json5}\"",
+    "lint:fix:md": "pnpm run .cmd:eslint --fix \"**/*.md\"",
+    "lint:fix:shell": "pnpm run .cmd:eslint --fix --no-error-on-unmatched-pattern \"**/*.{sh,bash}\"",
+    "lint:js": "pnpm run .cmd:eslint \"**/*.{js,cjs,mjs,ts,cts,mts}\"",
+    "lint:json": "pnpm run .cmd:eslint \"**/*.{json,jsonc,json5}\"",
+    "lint:md": "pnpm run .cmd:eslint \"**/*.md\"",
+    "lint:shell": "pnpm run .cmd:eslint --no-error-on-unmatched-pattern \"**/*.{sh,bash}\"",
+    "lint:types": "pnpm run .cmd:tsc --project tsconfig.json && pnpm run .cmd:tsc --project tests",
+    "lint+fmt:check": "pnpm run lint && pnpm run fmt",
+    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "prepare": "pnpm run .cmd:lefthook install && pnpm run sync:fix:config:git",
+    "sync:fix:config:git": "pnpm run .cmd:git config --local --replace-all include.path ../node_modules/@famiglio/git-config/.gitconfig \"@famiglio/git-config/\"",
+    "test": "pnpm run .cmd:vitest run",
+    "validate:config:lefthook": "pnpm run .cmd:lefthook validate",
+    "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --no-global .github/renovate.json5",
+    "validate:configs": "pnpm run --parallel --no-bail \"/^validate:config:/\""
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
+    "@famiglio/commitlint-config": "^6.0.0",
+    "@famiglio/cz-config": "^6.0.0",
+    "@famiglio/eslint-plugin": "^6.0.0",
+    "@famiglio/git-config": "^6.0.0",
+    "@famiglio/ide-config": "^6.0.0",
+    "@famiglio/prettier-config": "^6.0.0",
+    "@famiglio/typescript-config": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "czg": "^1.14.1",
+    "eslint": "^10.17.0",
+    "lefthook": "^2.3.3",
+    "prettier": "3.10.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=26"
+  }
+}

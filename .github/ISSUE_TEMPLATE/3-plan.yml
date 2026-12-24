@@ -1,0 +1,26 @@
+name: Plan
+description: List the steps of work that needs more than one issue.
+labels: [enhancement]
+title: 'Plan: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Work with a single step needs no plan: open a task instead.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is true when every step is done, and why it is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: One line for each issue, in order. Tick a step when its change is pushed.
+      value: |
+        - [ ] #
+        - [ ] #
+    validations:
+      required: true

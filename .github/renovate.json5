@@ -76,6 +76,16 @@
       enabled: false,
     },
     {
+      description: 'Stay on TypeScript 6: typescript-eslint, which @famiglio/eslint-plugin uses, does not support a newer one. Remove once it does.',
+      matchPackageNames: ['typescript'],
+      allowedVersions: '<6.1.0',
+    },
+    {
+      description: 'The Famiglio team publishes these packages, so they skip the wait, as in pnpm-workspace.yaml.',
+      matchPackageNames: ['@famiglio/*'],
+      minimumReleaseAge: null,
+    },
+    {
       description: 'Workflow updates use the "ci" commit type.',
       matchFileNames: ['.github/workflows/**'],
       semanticCommitType: 'ci',
