@@ -9,7 +9,8 @@
     "famiglio": "./dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "templates"
   ],
   "scripts": {
     ".cmd:commitlint": "pnpm exec commitlint --verbose",

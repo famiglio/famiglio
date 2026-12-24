@@ -1,0 +1,19 @@
+<!-- Title: use Conventional Commits, such as "feat: add a dark theme". -->
+
+Closes #
+
+## Why
+
+<!-- The problem that this solves. -->
+
+## What changed
+
+<!-- The main changes, and what a reviewer should look at first. -->
+
+## Checks
+
+<!-- Tick only the checks that you ran and that passed. -->
+
+- [ ] `pnpm lint+fmt:check`
+- [ ] `pnpm lint:types`
+- [ ] I read the whole diff

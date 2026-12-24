@@ -52,4 +52,11 @@ The rules in `.github/rulesets/protect-default-branch.json` require the four che
 
 - Work on an issue of the [plan](https://github.com/famiglio/famiglio/issues/21), and say in a comment that you work on it.
 - Do not edit the agent skills in `.agents/skills/`: they come from other repositories.
+- After a change in `templates/`, create a project with the built command, and run the checks of that project:
+
+  ```sh
+  pnpm build
+  node dist/cli.js create "$(mktemp -d)/my-project"
+  ```
+
 - Before you open a pull request, run `pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm test` and `pnpm build`.

@@ -55,7 +55,13 @@ async function run(
   const stderr = collector(options.isTTY);
   const code = await main(
     argv,
-    { stdin: input(false, []), stdout, stderr, env: options.env ?? {} },
+    {
+      stdin: input(false, []),
+      stdout,
+      stderr,
+      env: options.env ?? {},
+      cwd: process.cwd(),
+    },
     options.commands,
   );
 
@@ -100,6 +106,27 @@ describe('main', () => {
       '      --owner <owner>  The GitHub owner\n',
     );
     expect(result.stdout).toContain('  -h, --help           Show this help\n');
+  });
+
+  it('shows an option that is on by default as --no-<name>, and turns it off', async () => {
+    const seen: unknown[] = [];
+    const spell: Command = {
+      ...command(async ({ values }) => {
+        seen.push(values);
+
+        return 0;
+      }),
+      options: { smoke: { type: 'boolean', default: true } },
+      optionHelp: { smoke: 'Make no smoke' },
+    };
+
+    const help = await run(['spell', '--help'], { commands: [spell] });
+
+    await run(['spell'], { commands: [spell] });
+    await run(['spell', '--no-smoke'], { commands: [spell] });
+
+    expect(help.stdout).toContain('      --no-smoke  Make no smoke\n');
+    expect(seen).toEqual([{ smoke: true }, { smoke: false }]);
   });
 
   it('exits with 2 when an option misses its value', async () => {

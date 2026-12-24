@@ -4,9 +4,12 @@
  *   error, which exits with 2.
  */
 
+import type { Readable } from 'node:stream';
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 
 import { UsageError } from './errors.ts';
+import type { Output, TextStream } from './output.ts';
+import type { Settings } from './settings.ts';
 
 /**
  * The values of the options of one command, by name.
@@ -43,7 +46,37 @@ export interface Command {
   /**
    * Runs the command.
    */
-  run(input: CommandInput): Promise<number>;
+  run(input: CommandInput, context: CommandContext): Promise<number>;
+}
+
+/**
+ * What a command gets from the process that runs it.
+ */
+export interface CommandContext {
+  /**
+   * The folder that the person runs the command in.
+   */
+  cwd: string;
+  /**
+   * The environment variables, for the programs that the command starts.
+   */
+  env: NodeJS.ProcessEnv;
+  /**
+   * The settings of this run.
+   */
+  settings: Readonly<Settings>;
+  /**
+   * Prints the results, the progress and the warnings.
+   */
+  output: Output;
+  /**
+   * The input of the answers.
+   */
+  stdin: Readable;
+  /**
+   * The output of the questions.
+   */
+  stderr: TextStream;
 }
 
 /**
@@ -110,8 +143,12 @@ export function commandHelp(command: Command): string {
     const short = option.short ? `-${option.short}, ` : ' '.repeat(4);
     const value = option.type === 'string' ? ` <${name}>` : '';
 
+    // `parseArgs` reads `--no-<name>` as "turn it off", so an option that is on
+    // by default has only that use.
+    const flag = option.default === true ? `no-${name}` : name;
+
     return [
-      `${short}--${name}${value}`,
+      `${short}--${flag}${value}`,
       command.optionHelp[name] ?? '',
     ] as const;
   });

@@ -1,0 +1,16 @@
+# pnpm settings
+# Documentation: https://pnpm.io/settings
+
+allowBuilds:
+  lefthook: false # The prepare script installs the Git hooks.
+
+allowedDeprecatedVersions:
+  mvdan-sh: 0.10.1 # Required by `@eslint/shell`, from `@famiglio/eslint-plugin`.
+
+# Wait one day before installing a new release, so that a harmful version can be
+# found first.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  # The Famiglio team publishes these packages, so they skip the wait. Remove this
+  # line if someone else can publish under the scope.
+  - '@famiglio/*'
