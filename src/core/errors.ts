@@ -45,7 +45,7 @@ export interface ProblemDetails {
 }
 
 /**
- * * A problem that the person can fix. It exits with 1.
+ * A problem that the person can fix. It exits with 1.
  */
 export class Problem extends Error {
   /**

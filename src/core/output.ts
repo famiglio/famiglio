@@ -52,8 +52,8 @@ export interface Output {
 }
 
 /**
-A color or a style of `util.styleText`.
-*/
+ * A color or a style of `util.styleText`.
+ */
 type Format = Parameters<typeof styleText>[0];
 
 /**
