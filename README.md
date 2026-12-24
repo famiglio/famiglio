@@ -7,7 +7,7 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it will create a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. Later, the same tool will show what is missing or old in that repository, and update it.
 
 > [!NOTE]
-> Only `famiglio create`, with the `base` template, and `famiglio add` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only `famiglio create`, with the `base` template, `famiglio add` and `famiglio doctor` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Contents
 
@@ -16,6 +16,7 @@ With one command, it will create a repository that is ready to work in: files, s
   - [Add the standards](#add-the-standards)
   - [Add the plugin](#add-the-plugin)
   - [Add the skills](#add-the-skills)
+  - [Check the project](#check-the-project)
 - [Set up](#set-up)
 - [License](#license)
 
@@ -94,6 +95,30 @@ famiglio add skills rites cantrips # by name
 It runs the [`skills`](https://www.npmjs.com/package/skills) program with `npx`. The skills go to `.agents/skills/`, with links in `.claude/skills/` for Claude Code, and `skills-lock.json` is their record. Run it again to update them. It asks before it replaces a skill that you edited. Without a terminal, it keeps that skill and exits with 1. `--force` replaces it.
 
 `skills` has its own telemetry. Set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to turn it off: `famiglio` passes your environment on.
+
+### Check the project
+
+```sh
+famiglio doctor        # for a person
+famiglio doctor --json # for scripts and agents
+```
+
+It shows what is missing, old or edited, with the command that fixes it, and changes nothing. It exits with 0 when all is well, and with 1 when it finds a problem or cannot run a check. It looks at:
+
+- the standards in `docs/standards/`, compared with the latest rede,
+- the agent skills, with `npx skills check`,
+- the plugin of rede for Claude Code, in the project or in your own settings,
+- the versions of Node.js and pnpm, with [rites](https://github.com/famiglio/rites), when the project has it.
+
+The JSON has a `version`, which changes only when a script that reads it could break, `ok`, and `findings`. Each finding has:
+
+| Key       | Value                                                                 |
+| --------- | --------------------------------------------------------------------- |
+| `part`    | `standards`, `skills`, `plugin` or `versions`                         |
+| `name`    | The standard, the skill or the tool, or `null` for the whole part     |
+| `status`  | `ok`, `missing`, `old`, `edited`, `off`, or `unknown` without a check |
+| `message` | What it found                                                         |
+| `fix`     | The command or the action that fixes it, or `null`                    |
 
 ## Set up
 

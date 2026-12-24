@@ -3,6 +3,9 @@
  *   where everyone who works on it gets it, or for one person.
  */
 
+import { homedir } from 'node:os';
+import path from 'node:path';
+
 import { Problem } from './errors.ts';
 import { readText, resolveInside, writeIfChanged } from './files.ts';
 import { runOrFail } from './process.ts';
@@ -100,12 +103,49 @@ export async function addToProject(
 }
 
 /**
+ * Says where Claude Code has the plugin. The settings of the project win over
+ * the ones of the person, as in Claude Code.
+ * @param project - The folder of the project.
+ * @param env - The environment, to find the settings of the person.
+ * @returns Where it is on, or `off` or `missing`.
+ */
+export async function pluginState(
+  project: string,
+  env: NodeJS.ProcessEnv,
+): Promise<'project' | 'user' | 'off' | 'missing'> {
+  const shared = await readText(resolveInside(project, CLAUDE_SETTINGS));
+  const inProject = section(parseSettings(shared), 'enabledPlugins')[PLUGIN];
+
+  if (typeof inProject === 'boolean') {
+    return inProject ? 'project' : 'off';
+  }
+
+  const home =
+    env['CLAUDE_CONFIG_DIR'] ?? path.join(env['HOME'] ?? homedir(), '.claude');
+  const own = await readText(path.join(home, 'settings.json'));
+  const forUser = section(
+    parseSettings(own, path.join(home, 'settings.json')),
+    'enabledPlugins',
+  )[PLUGIN];
+
+  if (typeof forUser === 'boolean') {
+    return forUser ? 'user' : 'off';
+  }
+
+  return 'missing';
+}
+
+/**
  * Reads the settings, which can be missing or empty.
  * @param text - The text of the file, if there is one.
+ * @param file - The path of the file, for the error.
  * @returns What the file has, or an empty object without a file.
  * @throws {Problem} When they are not a JSON object.
  */
-function parseSettings(text: string | undefined): Record<string, unknown> {
+function parseSettings(
+  text: string | undefined,
+  file = CLAUDE_SETTINGS,
+): Record<string, unknown> {
   if (text === undefined || text.trim() === '') {
     return {};
   }
@@ -118,11 +158,12 @@ function parseSettings(text: string | undefined): Record<string, unknown> {
     throw wrongSettings(
       error instanceof Error ? error.message : String(error),
       error,
+      file,
     );
   }
 
   if (!isRecord(data)) {
-    throw wrongSettings('It is not a JSON object.');
+    throw wrongSettings('It is not a JSON object.', undefined, file);
   }
 
   return data;
@@ -152,11 +193,16 @@ function section(
  * Makes the problem of settings that famiglio cannot change safely.
  * @param why - What is wrong in them.
  * @param cause - The original error, if there is one.
+ * @param file - The path of the file.
  * @returns An error that tells the person to correct the file.
  */
-function wrongSettings(why: string, cause?: unknown): Problem {
+function wrongSettings(
+  why: string,
+  cause?: unknown,
+  file = CLAUDE_SETTINGS,
+): Problem {
   return new Problem({
-    what: `famiglio cannot read ${CLAUDE_SETTINGS}.`,
+    what: `famiglio cannot read ${file}.`,
     why,
     next: 'Correct the file, then run the command again.',
     cause,

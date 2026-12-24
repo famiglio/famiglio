@@ -21,6 +21,7 @@ export const PROGRAMS = {
   gh: 'https://cli.github.com',
   git: 'https://git-scm.com/downloads',
   go: 'https://go.dev/doc/install',
+  node: 'https://nodejs.org/en/download',
   npx: 'https://nodejs.org/en/download',
   pnpm: 'https://pnpm.io/installation',
   uv: 'https://docs.astral.sh/uv/getting-started/installation/',

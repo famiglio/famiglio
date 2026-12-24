@@ -92,13 +92,50 @@ export async function installSkills(
 }
 
 /**
+ * Asks `skills` about each skill of the project. It only reads.
+ * @param project - The folder of the project.
+ * @param env - The environment, which can turn the telemetry off.
+ * @returns What it says about each skill, or undefined when the project has no
+ *   record of skills.
+ * @throws {Problem} When it gives no answer: then nobody knows what an update
+ *   would replace.
+ */
+export async function checkSkills(
+  project: string,
+  env: NodeJS.ProcessEnv,
+): Promise<Record<string, unknown>[] | undefined> {
+  const lock = await readText(resolveInside(project, 'skills-lock.json'));
+
+  // Without the record, `skills` would look at the skills of the user.
+  if (lock === undefined) {
+    return undefined;
+  }
+
+  // It exits with 1 also when it finds something, so only the JSON counts.
+  const result = await run(
+    'npx',
+    ['--yes', PROGRAM, 'check', '--json', '--project'],
+    { cwd: project, env },
+  );
+  const skills = parseCheck(result.stdout);
+
+  if (skills === undefined) {
+    throw new Problem({
+      what: 'skills did not say which skills changed.',
+      why: result.stderr.trim() || 'It gave no list that famiglio can read.',
+      next: 'Check your connection, then run the command again.',
+    });
+  }
+
+  return skills;
+}
+
+/**
  * Finds the skills that somebody edited after `skills` wrote them.
  * @param sources - The tools to look at.
  * @param project - The folder of the project.
  * @param env - The environment, which can turn the telemetry off.
  * @returns The names of the edited skills, by tool.
- * @throws {Problem} When `skills` gives no answer: then nobody knows what an
- *   update would replace.
  */
 export async function editedSkills(
   sources: readonly SkillSource[],
@@ -106,27 +143,7 @@ export async function editedSkills(
   env: NodeJS.ProcessEnv,
 ): Promise<Map<SkillSource, string[]>> {
   const edited = new Map<SkillSource, string[]>();
-  const lock = await readText(resolveInside(project, 'skills-lock.json'));
-
-  // Without the record, `skills` would look at the skills of the user.
-  if (lock === undefined) {
-    return edited;
-  }
-
-  // It exits with 1 also when it finds something, so only the JSON counts.
-  const result = await run('npx', ['--yes', PROGRAM, 'check', '--json'], {
-    cwd: project,
-    env,
-  });
-  const skills = parseCheck(result.stdout);
-
-  if (skills === undefined) {
-    throw new Problem({
-      what: 'skills did not say which skills somebody edited.',
-      why: result.stderr.trim() || 'It gave no list that famiglio can read.',
-      next: 'Run the command again, or use --force to replace every skill.',
-    });
-  }
+  const skills = (await checkSkills(project, env)) ?? [];
 
   for (const source of sources) {
     const names = skills

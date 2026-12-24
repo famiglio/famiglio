@@ -18,7 +18,7 @@ export const REDE_RECORD = '.config/famiglio/rede.json';
 /**
  * The folder of the copies.
  */
-const FOLDER = 'docs/standards';
+export const STANDARDS_FOLDER = 'docs/standards';
 
 const LIST_LINE = /^- \[[^\]]*\]\(docs\/standards\/([a-z0-9-]+)\.md\)/;
 const LINK = /\]\(([a-z0-9-]+)\.md(?:#[^)]*)?\)/g;
@@ -90,7 +90,7 @@ export async function addStandards(
 
   for (const standard of chosen) {
     const { name, text, sha256 } = standard;
-    const file = resolveInside(project, `${FOLDER}/${name}.md`);
+    const file = resolveInside(project, `${STANDARDS_FOLDER}/${name}.md`);
     const current = await readText(file);
     const currentHash = current === undefined ? undefined : hashText(current);
 
@@ -149,7 +149,9 @@ export function listInAgents(
     const index = lines.findIndex((line) => LIST_LINE.exec(line)?.[1] === name);
 
     if (index === -1) {
-      missing.push(`- [${title}](${FOLDER}/${name}.md), from rede ${version}`);
+      missing.push(
+        `- [${title}](${STANDARDS_FOLDER}/${name}.md), from rede ${version}`,
+      );
     } else {
       const line = (lines[index] ?? '').replace(/, from rede \S+$/, '');
 
@@ -188,7 +190,7 @@ function insertSection(lines: string[], items: readonly string[]): void {
       '',
       '## Standards',
       '',
-      `Read the standard that covers your work. If \`${FOLDER}/\` also has a \`<standard>.local.md\` file, read it too: it has the changes of this project, and wins.`,
+      `Read the standard that covers your work. If \`${STANDARDS_FOLDER}/\` also has a \`<standard>.local.md\` file, read it too: it has the changes of this project, and wins.`,
       '',
       ...items,
     );
@@ -228,7 +230,7 @@ async function missingLinks(
   const missing: string[] = [];
 
   for (const { name } of rede.standards) {
-    const file = resolveInside(project, `${FOLDER}/${name}.md`);
+    const file = resolveInside(project, `${STANDARDS_FOLDER}/${name}.md`);
 
     if (linked.has(name) && (await readText(file)) === undefined) {
       missing.push(name);
@@ -244,7 +246,9 @@ async function missingLinks(
  * @returns What it says, by name. It is empty without a record.
  * @throws {Problem} When the record is not one of famiglio.
  */
-async function readRecord(project: string): Promise<Map<string, Recorded>> {
+export async function readRecord(
+  project: string,
+): Promise<Map<string, Recorded>> {
   const text = await readText(resolveInside(project, REDE_RECORD));
   const record = new Map<string, Recorded>();
 
