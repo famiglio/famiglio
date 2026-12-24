@@ -9,6 +9,14 @@ With one command, it will create a repository that is ready to work in: files, s
 > [!NOTE]
 > Only `famiglio create`, with the `base` template, and `famiglio add standards` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
+## Contents
+
+- [Use](#use)
+  - [Create a project](#create-a-project)
+  - [Add the standards](#add-the-standards)
+- [Set up](#set-up)
+- [License](#license)
+
 ## Use
 
 From a copy of this repository, after [Set up](#set-up):
