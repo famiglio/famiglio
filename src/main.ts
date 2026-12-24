@@ -33,6 +33,10 @@ export interface MainIo {
    * The environment variables.
    */
   env: NodeJS.ProcessEnv;
+  /**
+   * The folder that the person runs the command in.
+   */
+  cwd: string;
 }
 
 /**
@@ -80,7 +84,14 @@ export async function main(
       return EXIT.ok;
     }
 
-    return await request.command.run(request.input);
+    return await request.command.run(request.input, {
+      cwd: io.cwd,
+      env: io.env,
+      settings,
+      output,
+      stdin: io.stdin,
+      stderr: io.stderr,
+    });
   } catch (error) {
     return output.error(error);
   }

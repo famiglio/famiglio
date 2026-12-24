@@ -1,0 +1,34 @@
+name: Task
+description: Propose one change, or one step of a plan.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the title as an instruction, such as "Add the theme colors".
+  - type: textarea
+    id: what
+    attributes:
+      label: What to change
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem that it solves.
+    validations:
+      required: true
+  - type: textarea
+    id: verify
+    attributes:
+      label: How to verify
+      description: The commands or checks that show that it is done.
+    validations:
+      required: true
+  - type: input
+    id: plan
+    attributes:
+      label: Plan
+      description: The plan issue that this task belongs to, if any.
+      placeholder: '#14'

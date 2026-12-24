@@ -7,7 +7,7 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it will create a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. Later, the same tool will show what is missing or old in that repository, and update it.
 
 > [!NOTE]
-> The commands only show their help for now: each one comes in a step of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only `famiglio create` works for now, with the `base` template: each other command comes in a step of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Use
 
@@ -19,6 +19,24 @@ node dist/cli.js --help        # the commands and the options
 node dist/cli.js --version     # the version
 node dist/cli.js create --help # the options of one command
 ```
+
+### Create a project
+
+```sh
+node dist/cli.js create ../my-project
+```
+
+It writes the basic files of a repository in a new or empty folder, installs the tools that check them, and makes the first commit. The project works in any language: Node.js and pnpm only run the checks. It needs Git, with your name and email, and pnpm.
+
+| Option                 | What it sets                                                   |
+| ---------------------- | -------------------------------------------------------------- |
+| `--owner <owner>`      | The GitHub user or organization. Without it, your user in `gh` |
+| `--description <text>` | What the project is, in one line                               |
+| `--template <name>`    | The template. Only `base` exists for now                       |
+| `--no-install`         | Does not install the tools. Run `pnpm install` later           |
+| `--yes`                | Takes every default, and asks nothing                          |
+
+`famiglio` asks for what is missing in a terminal. The new project keeps a record of the files that `famiglio` wrote in `.config/famiglio/famiglio.json`. Its `CONTRIBUTING.md` says which settings to apply on GitHub.
 
 `famiglio` exits with 0 when everything worked, 1 for a problem, and 2 for a wrong use of the command, such as an unknown option. Results go to stdout, and errors to stderr. An error says what failed, why, and what to do next.
 

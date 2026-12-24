@@ -1,0 +1,39 @@
+name: Bug report
+description: Something is wrong or does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security problem, do not open an issue: [report it privately](https://github.com/{{owner}}/{{name}}/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: What happens, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or error
+      description: Remove passwords, tokens and personal data first.
+      render: text
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        - Version or commit:
+        - Node.js and pnpm:
+        - Operating system:

@@ -1,0 +1,243 @@
+/**
+ * @file Tests of `famiglio create`, with the real Git in temporary folders,
+ *   and fake `gh` and `pnpm` programs: nothing uses the network.
+ */
+
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { findProgram, runOrFail } from '../../src/core/process.ts';
+import { main } from '../../src/main.ts';
+import { collector, input, temporaryFolder } from '../helpers.ts';
+
+/**
+ * What `main` returned and printed.
+ */
+interface Result {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * The folders and the environment of one test.
+ */
+const place = {
+  work: '',
+  bin: '',
+  env: {} as NodeJS.ProcessEnv,
+};
+
+/**
+ * Adds a fake program, which records its arguments in `<name>.log`.
+ * @param name - The name of the program.
+ * @param script - The rest of the shell script.
+ */
+async function fake(name: string, script: string): Promise<void> {
+  await writeFile(
+    path.join(place.bin, name),
+    `#!/bin/sh\necho "$@" >> "${place.bin}/${name}.log"\n${script}\n`,
+    { mode: 0o755 },
+  );
+}
+
+/**
+ * Runs `famiglio create`.
+ * @param args - The arguments after `create`.
+ * @param answers - The lines of a person in a terminal, if there is one.
+ * @returns The exit code and what was printed.
+ */
+async function create(args: string[], answers?: string[]): Promise<Result> {
+  const isTTY = answers !== undefined;
+  const stdout = collector(isTTY);
+  const stderr = collector(isTTY);
+  const code = await main(['create', ...args], {
+    stdin: input(isTTY, answers ?? []),
+    stdout,
+    stderr,
+    env: { ...place.env, NO_COLOR: '1' },
+    cwd: place.work,
+  });
+
+  return { code, stdout: stdout.text, stderr: stderr.text };
+}
+
+beforeEach(async () => {
+  const root = await temporaryFolder();
+  const git = await findProgram('git', process.env['PATH'] ?? '');
+
+  place.work = path.join(root, 'work');
+  place.bin = path.join(root, 'bin');
+  await mkdir(place.work);
+  await mkdir(place.bin);
+  await symlink(git ?? '', path.join(place.bin, 'git'));
+  // The fakes need a shell and its basic programs, but not the real pnpm or gh.
+  for (const name of ['sh', 'cat']) {
+    const file = await findProgram(name, '/bin:/usr/bin');
+
+    await symlink(file ?? '', path.join(place.bin, name));
+  }
+
+  await writeFile(
+    path.join(root, '.gitconfig'),
+    '[user]\n\tname = Luna Rossi\n\temail = luna@example.com\n',
+  );
+  place.env = { PATH: place.bin, HOME: root, GIT_CONFIG_NOSYSTEM: '1' };
+  await fake('gh', 'echo luna');
+  await fake('pnpm', 'echo "lockfileVersion: 9" > pnpm-lock.yaml');
+});
+
+describe('create', () => {
+  it('writes the project, installs the tools and makes one commit', async () => {
+    const result = await create(['moon']);
+    const target = path.join(place.work, 'moon');
+
+    expect(result.stderr).not.toContain('famiglio:');
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain(`moon is ready in ${target}`);
+
+    const git = async (...args: string[]): Promise<string> =>
+      runOrFail('git', args, { cwd: target, env: place.env });
+
+    expect(await git('log', '--format=%an %s')).toBe(
+      'Luna Rossi chore: create the project with famiglio\n',
+    );
+    expect(await git('branch', '--show-current')).toBe('main\n');
+    expect(await git('status', '--porcelain')).toBe('');
+    expect(await git('ls-files')).toContain('pnpm-lock.yaml');
+    expect(await readFile(path.join(place.bin, 'pnpm.log'), 'utf8')).toBe(
+      'install --no-frozen-lockfile\n',
+    );
+    expect(await readFile(path.join(target, 'SECURITY.md'), 'utf8')).toContain(
+      'https://github.com/luna/moon/',
+    );
+  });
+
+  it('takes --owner before the user of gh', async () => {
+    const result = await create(['moon', '--owner', 'coven']);
+
+    expect(result.code).toBe(0);
+    expect(existsSync(path.join(place.bin, 'gh.log'))).toBe(false);
+    expect(
+      await readFile(path.join(place.work, 'moon/SECURITY.md'), 'utf8'),
+    ).toContain('https://github.com/coven/moon/');
+  });
+
+  it('does not run pnpm with --no-install, and says what is left to do', async () => {
+    const result = await create(['moon', '--no-install']);
+
+    expect(result.code).toBe(0);
+    expect(existsSync(path.join(place.bin, 'pnpm.log'))).toBe(false);
+    expect(result.stderr).toContain('Run pnpm install');
+  });
+
+  it('accepts an empty folder, and keeps the description on one line', async () => {
+    await mkdir(path.join(place.work, 'moon'));
+
+    const result = await create(['moon', '-d', 'A\nfull "moon".']);
+    const manifest = JSON.parse(
+      await readFile(path.join(place.work, 'moon/package.json'), 'utf8'),
+    ) as { description: string };
+
+    expect(result.code).toBe(0);
+    expect(manifest.description).toBe('A full "moon".');
+  });
+
+  it('refuses a folder that has files, and changes nothing there', async () => {
+    await mkdir(path.join(place.work, 'moon'));
+    await writeFile(path.join(place.work, 'moon/notes.txt'), 'mine');
+
+    const result = await create(['moon']);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('has files in it');
+    expect(await readdir(path.join(place.work, 'moon'))).toEqual(['notes.txt']);
+  });
+
+  it.each([
+    [['Moon'], '"Moon" is not a valid project name'],
+    [['moon', 'sun'], 'create takes only one folder'],
+    [['moon', '--owner', 'a--b'], '"a--b" is not a valid GitHub owner'],
+    [['moon', '--template', 'nope'], '"nope" is not a template'],
+    [[], '<folder> is missing'],
+  ])('exits with 2 for %j', async (args, message) => {
+    const result = await create(args);
+
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain(message);
+    expect(await readdir(place.work)).toEqual([]);
+  });
+
+  describe('when gh does not know the owner', () => {
+    beforeEach(async () => {
+      await fake('gh', 'echo "not logged in" >&2; exit 4');
+    });
+
+    it.each([[[]], [['--yes']]])(
+      'exits with 2 without a person to ask, with %j',
+      async (args) => {
+        const result = await create(['moon', ...args]);
+
+        expect(result.code).toBe(2);
+        expect(result.stderr).toContain('--owner is missing');
+        expect(await readdir(place.work)).toEqual([]);
+      },
+    );
+
+    it('asks for the owner and the description in a terminal', async () => {
+      const result = await create(['moon'], ['coven', 'A full moon.']);
+      const readme = await readFile(
+        path.join(place.work, 'moon/README.md'),
+        'utf8',
+      );
+
+      expect(result.code).toBe(0);
+      expect(result.stderr).toContain('? GitHub user or organization: ');
+      expect(readme).toContain('# moon\n\nA full moon.\n');
+    });
+  });
+
+  it('leaves nothing when Git does not know the person', async () => {
+    await writeFile(path.join(place.work, '../.gitconfig'), '');
+
+    const result = await create(['moon']);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('Git does not know your name and email');
+    expect(await readdir(place.work)).toEqual([]);
+  });
+
+  it('keeps an empty folder empty when Git does not know the person', async () => {
+    await writeFile(path.join(place.work, '../.gitconfig'), '');
+    await mkdir(path.join(place.work, 'moon'));
+
+    const result = await create(['moon']);
+
+    expect(result.code).toBe(1);
+    expect(await readdir(path.join(place.work, 'moon'))).toEqual([]);
+  });
+
+  it('lists what is left when a step fails halfway', async () => {
+    await fake('pnpm', 'echo "no network" >&2; exit 1');
+
+    const result = await create(['moon']);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('The project is not finished');
+    expect(result.stderr).toContain('no network');
+    expect(result.stderr).toMatch(/still has: .*\.git, .*README\.md/);
+  });
+
+  it('names the programs that are missing before any work', async () => {
+    place.env['PATH'] = path.join(place.work, 'nothing');
+
+    const result = await create(['moon', '--owner', 'luna']);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('git, pnpm are missing');
+    expect(await readdir(place.work)).toEqual([]);
+  });
+});

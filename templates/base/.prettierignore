@@ -1,0 +1,121 @@
+# Legal files, changelogs, and generated files
+**/*LICENSE*
+**/CHANGELOG.md
+**/*.log
+**/*.min.*
+**/*.map
+**/*.tsbuildinfo
+**/.cache/**
+**/.temp/**
+**/.tmp/**
+**/.DS_Store
+
+# Node.js dependencies, build outputs, and caches
+**/node_modules/**
+**/dist/**
+**/out-tsc/**
+**/coverage/**
+**/.next/**
+**/.nuxt/**
+**/.svelte-kit/**
+**/.turbo/**
+**/.pnpm/**
+**/.pnpm-store/**
+**/.npm/**
+**/.yarn/**
+**/.pnp/**
+**/.parcel-cache/**
+**/.vite/**
+**/.rollup.cache/**
+**/.vercel/**
+**/.netlify/**
+**/.wrangler/**
+**/.output/**
+**/.docusaurus/**
+**/.storybook-out/**
+**/storybook-static/**
+**/next-env.d.ts
+**/worker-configuration.d.ts
+
+# Lock files
+**/package-lock.json
+**/pnpm-lock.yaml
+**/yarn.lock
+**/bun.lockb
+**/bun.lock
+
+# Rust
+**/target/**
+**/.cargo/git/**
+**/.cargo/registry/**
+**/Cargo.lock
+
+# Go
+**/go.sum
+**/go.work.sum
+**/vendor/**
+**/.gopath/**
+**/.cache/go-build/**
+
+# Python
+**/__pycache__/**
+**/*.pyc
+**/*.pyo
+**/.mypy_cache/**
+**/.pytest_cache/**
+**/.tox/**
+**/.ruff_cache/**
+**/.venv/**
+**/venv/**
+**/.ipynb_checkpoints/**
+
+# Files that AI agents download or generate
+**/.agents/plugins/**
+**/.agents/skills/**
+**/.aider.chat.history.md
+**/.aider.input.history
+**/.aider.llm.history
+**/.aider.tags.cache.*/**
+**/.claude/settings.local.json
+**/.claude/worktrees/**
+**/skills-lock.json
+
+# Version control, editors, and tools
+**/.git/**
+**/.svn/**
+**/.hg/**
+**/.idea/**
+**/.eslintcache
+**/.prettiercache
+**/.nx/**
+**/.cspell/**
+**/.history/**
+**/.sass-cache/**
+**/.gradle/**
+**/.terraform/**
+**/.kube/**
+**/devcontainer-lock.json
+**/.direnv/**
+**/.astro/**
+**/.codacy/**
+**/.changeset/README.md
+**/.changeset/config.json
+**/.changeset/pre.json
+
+# Windows and WSL
+**/*:Zone.Identifier
+**/*:Zone.Identifier*
+**/Thumbs.db
+**/desktop.ini
+**/$RECYCLE.BIN/**
+**/System Volume Information/**
+**/pagefile.sys
+**/swapfile.sys
+**/hiberfil.sys
+
+# Other files
+**/connect.lock
+
+# Exact copies of the standards of famiglio/rede, except the *.local.md files
+docs/standards/*.md
+!docs/standards/*.local.md
