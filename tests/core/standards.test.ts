@@ -4,8 +4,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { Standard } from '../../src/core/rede.ts';
-import { listInAgents } from '../../src/core/standards.ts';
+import type { Standard } from '../../src/core/rede/rede.ts';
+import { listInAgents } from '../../src/core/standards/list-in-agents.ts';
 
 const standard = (name: string, title: string): Standard => ({
   name,

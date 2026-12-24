@@ -4,8 +4,9 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { UsageError } from '../../src/core/errors.ts';
-import { validateOwner, validateProjectName } from '../../src/core/validate.ts';
+import { UsageError } from '../../src/core/errors/usage-error.ts';
+import { validateOwner } from '../../src/core/validate/validate-owner.ts';
+import { validateProjectName } from '../../src/core/validate/validate-project-name.ts';
 
 const USAGE = 'Usage: famiglio create <folder> [options]\n';
 

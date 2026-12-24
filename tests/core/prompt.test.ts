@@ -5,8 +5,10 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { Problem, UsageError } from '../../src/core/errors.ts';
-import { createPrompter, type PromptOptions } from '../../src/core/prompt.ts';
+import { Problem } from '../../src/core/errors/problem.ts';
+import { UsageError } from '../../src/core/errors/usage-error.ts';
+import { createPrompter } from '../../src/core/prompt/create-prompter.ts';
+import type { PromptOptions } from '../../src/core/prompt/prompter.ts';
 import { collector, input } from '../helpers.ts';
 
 /**
