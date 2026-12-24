@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Command } from '../src/core/args.ts';
 import { Problem } from '../src/core/errors.ts';
+import { headerText } from '../src/core/header.ts';
 import { main } from '../src/main.ts';
 import { collector, input } from './helpers.ts';
 
@@ -173,6 +174,47 @@ describe('main', () => {
     );
   });
 
+  describe('header', () => {
+    const spell = command(async () => 0);
+
+    it.each([[['--help']], [['spell']], [['spell', '--help']]])(
+      'shows on stderr in a terminal, and never on stdout, for %j',
+      async (argv) => {
+        const result = await run(argv, {
+          commands: [spell],
+          isTTY: true,
+          env: { NO_COLOR: '1' },
+        });
+
+        expect(result.stderr).toBe(`${headerText()}\n\n`);
+        expect(result.stdout).not.toContain(headerText());
+      },
+    );
+
+    it('does not show with --version', async () => {
+      const result = await run(['--version'], { isTTY: true });
+
+      expect(result.stderr).toBe('');
+    });
+
+    it('does not show without a terminal', async () => {
+      const result = await run(['spell'], { commands: [spell] });
+
+      expect(result.stderr).toBe('');
+    });
+
+    it('fits in 80 columns, without blanks at the end of a line', () => {
+      const lines = headerText().split('\n');
+
+      expect(lines).toHaveLength(8);
+
+      for (const line of lines) {
+        expect(line.length).toBeLessThanOrEqual(80);
+        expect(line).not.toMatch(/[\s\u{2800}]$/u);
+      }
+    });
+  });
+
   describe('colors', () => {
     const fail = command(() => {
       throw new Problem({ what: 'No.', why: 'Because.', next: 'Stop.' });
@@ -192,8 +234,8 @@ describe('main', () => {
       });
 
       expect(result.stderr).not.toContain(ESCAPE);
-      expect(result.stderr).toBe(
-        'famiglio: No.\n  Why: Because.\n  Next: Stop.\n',
+      expect(result.stderr).toContain(
+        '\nfamiglio: No.\n  Why: Because.\n  Next: Stop.\n',
       );
     });
 
