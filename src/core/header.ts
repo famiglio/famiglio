@@ -1,30 +1,28 @@
 /**
- * @file The header of `famiglio` in a terminal: the rat of the logo, and the
- *   name at its right.
+ * @file The header of `famiglio` in a terminal: its name in large letters.
  */
 
 /**
- * The lines of the header: the rat, in braille characters, and the name in the
- * Standard font of figlet. It is text, so that the CLI does not need figlet.
+ * The lines of the header, in braille characters. They have up to 75 columns,
+ * so that they fit in a terminal of 80.
  */
-const LINES: readonly (readonly [string, string])[] = [
-  ['⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣏⡦⠤⣤⠽⠤⡄', ''],
-  ['⡴⠋⠙⢦⠀⠀⠀⠀⠀⣀⡤⠤⠣⢈⠇⠀⠁⣠⡿⡄', '   __                 _       _ _'],
-  ['⠀⠀⣠⠏⠀⠀⡠⠂⠉⠀⠀⠀⠀⠀⢀⡀⠈⠀⠀⠈', '  / _| __ _ _ __ ___ (_) __ _| (_) ___'],
-  ['⡴⠋⠀⠀⠀⡔⠀⠀⠀⠀⠀⡀⠀⡰⣯⡀⠀⠀⠀⠀', " | |_ / _` | '_ ` _ \\| |/ _` | | |/ _ \\"],
-  ['⡇⠀⠀⠀⢰⠁⠀⠀⠀⠀⠀⡹⠂⢽⠎⠁⠀⠀⠀⠀', ' |  _| (_| | | | | | | | (_| | | | (_) |'],
-  ['⢳⠀⠀⠀⠃⣴⠀⠀⢀⡠⠊⠀⠀⠀⠀⠀⠀⠀⠀⠀', String.raw` |_|  \__,_|_| |_| |_|_|\__, |_|_|\___/`],
-  ['⠀⠙⢦⣤⣤⣬⡷⣣⠌⣁⠐⠋⠂⠀⠀⠀⠀⠀⠀⠀', '                        |___/'],
-  ['⠀⠀⠀⠀⠀⠀⠀⠀⠉⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀', ''],
+const LINES: readonly string[] = [
+  '⠀⠀⠀⢀⣴⣿⣶⣦⣤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣤⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⣾⠀⠀⠀⢠⣦⣤⣀',
+  '⠀⣀⣴⣿⠛⠛⠿⣿⣿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠟⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⠀⠀⠀⣸⡿⠛⠁',
+  '⠺⣿⣿⣿⡄⠀⠀⠀⠁⠀⠀⠀⠀⠀⢀⣠⣤⣀⠀⠀⠀⠀⠀⣠⣤⡀⢀⣤⣀⠀⠀⣠⣄⠀⠀⠀⠀⠈⣠⣤⣀⠀⠀⠀⠀⠀⢀⣤⣄⡀⠀⠀⠀⠀⠀⣿⣿⣿⠀⠀⠀⢁⣤⣄⡀⠀⠀⠀⠀⠀⣠⣤⡀',
+  '⠀⠹⣿⣿⣿⣿⣿⣿⣿⡟⠀⠀⣀⣴⣿⠿⣿⣿⣿⣶⠄⠀⠐⣿⣿⣿⠿⣿⣿⣷⡾⢿⣿⣿⣦⠀⠀⠸⣿⣿⣿⠀⠀⠀⣠⣾⡿⢿⣿⣿⣷⡆⠀⠀⠀⣿⣿⣿⠀⠀⠀⢻⣿⣿⡇⠀⠀⣠⣴⣿⢿⣿⣿⣦',
+  '⠀⠀⠙⣿⣿⣿⡉⠉⠉⠁⠀⠀⣿⣿⣿⠀⠀⣿⣿⡏⠀⠀⠀⣿⣿⣿⠀⢸⣿⣿⡇⠀⣿⣿⣿⠀⠀⠀⣿⣿⡿⠀⠀⠘⣿⣿⠃⠀⢸⣿⣿⠁⠀⠀⠀⣿⣿⣿⠀⠀⠀⢸⣿⣿⠇⠀⠀⣿⣿⣿⠀⠘⣿⣿⣧',
+  '⠀⠀⠀⠘⣿⣿⣷⡄⠀⠀⠀⠀⣿⣿⣿⠀⠀⣿⣿⡇⠀⠀⠀⣿⣿⣿⠀⢸⣿⣿⡇⠀⣿⣿⣿⠀⠀⠀⣿⣿⡇⠀⠀⠀⣿⣿⡀⠀⢸⣿⣿⠀⠀⠀⠀⣿⣿⣿⠀⠀⠀⢸⣿⣿⠀⠀⠀⣿⣿⣿⠀⠀⢸⣿⡿',
+  '⠀⣤⠀⠀⠘⣿⣿⣿⣄⠀⠀⠀⣿⣿⣿⣄⣠⣿⣿⣷⡄⠀⢀⣿⣿⣿⡄⣸⣿⣿⣷⠄⣿⣿⣿⡄⠀⢠⣿⣿⣷⡄⠀⢠⣿⣿⣧⣠⠿⣿⣿⣆⠀⠀⣠⣿⣿⣿⣦⠄⠀⣸⣿⣿⣦⠀⢠⣿⣿⣿⣶⣤⣾⠋',
+  '⣼⣿⣷⣄⠀⠸⣿⡿⠋⠀⠀⠀⠙⠻⢿⠟⠉⠙⠿⠋⠀⠀⠀⠙⠿⠋⠀⠈⠻⠟⠁⠀⠙⠿⠋⠀⠀⠈⠛⠿⠋⠀⠀⠈⠙⢻⡿⠋⠀⢻⣿⣿⠇⠀⠀⠙⠿⡿⠁⠀⠀⠉⠻⠟⠁⠀⠀⠈⠙⠻⢿⡟⠁',
+  '⠘⢿⣿⣿⣷⣤⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣶⣶⣦⣴⠟⠁',
+  '⠀⠀⠙⠻⣿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⠛⠛⠻⠿⠿⠃',
 ];
 
 /**
  * Writes the header.
- * @returns The header, without the blanks at the end of its lines.
+ * @returns The header, without a new line at its end.
  */
 export function headerText(): string {
-  return LINES.map(([rat, name]) =>
-    // A blank braille character is not a space for JavaScript.
-    `${rat}  ${name}`.replace(/[\s\u{2800}]+$/u, ''),
-  ).join('\n');
+  return LINES.join('\n');
 }
