@@ -72,6 +72,10 @@ export async function main(
   try {
     const request = parseCommandLine(argv, commands);
 
+    if (request.kind !== 'version' && io.stderr.isTTY === true) {
+      output.header();
+    }
+
     if (request.kind === 'help') {
       output.result(request.text);
 

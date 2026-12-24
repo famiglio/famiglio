@@ -7,6 +7,7 @@
 import { styleText } from 'node:util';
 
 import { describeError } from './errors.ts';
+import { headerText } from './header.ts';
 import type { Settings } from './settings.ts';
 
 /**
@@ -23,6 +24,10 @@ export interface TextStream {
  * The text output of one run.
  */
 export interface Output {
+  /**
+   * Prints the header on stderr, so that stdout has only results.
+   */
+  header(): void;
   /**
    * Prints a result on stdout, as it is.
    */
@@ -80,6 +85,9 @@ export function createOutput(
     paint(settings.colorStderr, format, text);
 
   return {
+    header() {
+      streams.stderr.write(`${err('magenta', headerText())}\n\n`);
+    },
     result(text) {
       streams.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
     },
