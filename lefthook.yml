@@ -1,0 +1,45 @@
+# Lefthook configuration
+# Documentation: https://lefthook.dev/configuration/
+
+assert_lefthook_installed: true
+
+# Fix and check the staged files before each commit. The jobs run in order so
+# that Prettier formats what ESLint fixed.
+pre-commit:
+  piped: true
+  jobs:
+    - name: 'lint:fix'
+      run: 'pnpm exec eslint --no-warn-ignored --fix {staged_files}'
+      glob: '*.{js,cjs,mjs,ts,cts,mts,json,jsonc,json5,md,sh,bash}'
+      stage_fixed: true
+      fail_text: 'Fix the ESLint errors above, stage the files and commit again.'
+    - name: 'fmt:fix'
+      run: 'pnpm exec prettier --ignore-unknown --write {staged_files}'
+      # Prettier refuses a symlink given by name.
+      file_types: ['not symlink']
+      stage_fixed: true
+      fail_text: 'Fix the syntax errors above, stage the files and commit again.'
+
+# Check the commit message against the Conventional Commits rules.
+commit-msg:
+  jobs:
+    - name: 'lint:commit'
+      run: 'pnpm exec commitlint --verbose --edit {1}'
+      fail_text: 'Use Conventional Commits, for example "feat: add a page".'
+
+# Reinstall dependencies when a pull or merge changes the lock file.
+post-merge:
+  jobs:
+    - name: 'install'
+      files: 'git diff --name-only HEAD@{1} HEAD'
+      glob: 'pnpm-lock.yaml'
+      run: 'pnpm install'
+
+# Reinstall dependencies when switching to a branch with a different lock file.
+# {1} and {2} are the previous and new HEAD; {3} is 1 for a branch checkout.
+post-checkout:
+  jobs:
+    - name: 'install'
+      run: >-
+        [ "{3}" != 1 ] || git diff --quiet {1} {2} -- pnpm-lock.yaml ||
+        pnpm install
