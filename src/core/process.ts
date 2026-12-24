@@ -16,6 +16,7 @@ import { Problem } from './errors.ts';
  * The programs that `famiglio` can start, and where to get them.
  */
 export const PROGRAMS = {
+  claude: 'https://code.claude.com/docs/en/setup',
   cargo: 'https://www.rust-lang.org/tools/install',
   gh: 'https://cli.github.com',
   git: 'https://git-scm.com/downloads',

@@ -1,10 +1,15 @@
 /**
- * @file `famiglio add`: adds parts to a project that exists. For now, the only
- *   part is the standards of rede.
+ * @file `famiglio add`: adds parts to a project that exists. For now, the
+ *   parts are the standards and the plugin of rede.
  */
 
-import type { Command, CommandContext } from '../core/args.ts';
+import type { Command, CommandContext, CommandInput } from '../core/args.ts';
 import { EXIT, Problem, UsageError } from '../core/errors.ts';
+import {
+  addToProject,
+  CLAUDE_SETTINGS,
+  installForUser,
+} from '../core/plugin.ts';
 import { checkPrograms, run } from '../core/process.ts';
 import { createPrompter } from '../core/prompt.ts';
 import { downloadRede, type Rede, type Standard } from '../core/rede.ts';
@@ -13,7 +18,14 @@ import { type AddResult, addStandards } from '../core/standards.ts';
 /**
  * The parts that `add` knows.
  */
-const PARTS = ['standards'] as const;
+const PARTS = ['standards', 'plugin'] as const;
+
+/**
+ * Where the plugin can go. The first one is the default.
+ */
+const SCOPES = ['project', 'user'] as const;
+
+type Scope = (typeof SCOPES)[number];
 
 /**
  * The `add` command.
@@ -25,68 +37,216 @@ export const add: Command = {
   options: {
     for: { type: 'string', multiple: true },
     force: { type: 'boolean' },
+    scope: { type: 'string' },
   },
   optionHelp: {
-    for: 'Add the standards for a kind of project, such as node or all',
-    force: 'Replace the files that somebody edited',
+    for: 'standards: add the ones for a kind of project, such as node or all',
+    force: 'standards: replace the files that somebody edited',
+    scope:
+      'plugin: install it in the project, or for the user (default: project)',
   },
-  async run({ positionals, values, usage }, context) {
-    const [part, ...names] = positionals;
+  async run(input, context) {
+    const [part, ...names] = input.positionals;
 
-    if (PARTS.every((known) => known !== part)) {
-      const problem =
-        part === undefined ? 'a part is missing' : `"${part}" is not a part`;
+    switch (part) {
+      case 'standards': {
+        return addStandardsPart(names, input, context);
+      }
 
-      throw new UsageError(
-        `${problem}. Use one of: ${PARTS.join(', ')}.`,
-        usage,
-      );
+      case 'plugin': {
+        return addPluginPart(names, input, context);
+      }
+
+      default: {
+        const problem =
+          part === undefined ? 'a part is missing' : `"${part}" is not a part`;
+
+        throw new UsageError(
+          `${problem}. Use one of: ${PARTS.join(', ')}.`,
+          input.usage,
+        );
+      }
     }
-
-    const kinds = Array.isArray(values['for']) ? values['for'].map(String) : [];
-    const isMustAsk = names.length === 0 && kinds.length === 0;
-
-    if (isMustAsk && !context.settings.interactive) {
-      throw new UsageError(
-        'the standards are missing: without a terminal, famiglio cannot ask for them. Give their names, or --for.',
-        usage,
-      );
-    }
-
-    await checkPrograms(
-      [{ program: 'git', why: 'to get the standards' }],
-      context.settings.path,
-    );
-
-    const project = await projectFolder(context);
-    const { output } = context;
-
-    output.step('Getting the latest standards of rede');
-
-    const rede = await downloadRede(context.env);
-    const chosen = isMustAsk
-      ? await askStandards(rede, usage, context)
-      : chooseStandards(rede, names, kinds, usage);
-    const result = await addStandards(
-      project,
-      rede,
-      chosen,
-      values['force'] === true,
-    );
-
-    report(result, rede.version, context);
-
-    if (result.kept.length > 0) {
-      throw new Problem({
-        what: `These standards stay as they are: ${result.kept.join(', ')}.`,
-        why: 'Their text is not the one that famiglio wrote, so somebody can have edited them.',
-        next: 'Move the changes of the project to docs/standards/<standard>.local.md, then run the command again with --force.',
-      });
-    }
-
-    return EXIT.ok;
   },
 };
+
+/**
+ * Refuses the options that are only for another part, so that a mistake does
+ * not pass in silence.
+ * @param part - The part that the person asked for.
+ * @param options - The names of the options that it does not have.
+ * @param input - The options that the person gave.
+ * @throws {UsageError} When one of them is there.
+ */
+function refuseOptions(
+  part: string,
+  options: readonly string[],
+  input: CommandInput,
+): void {
+  for (const option of options) {
+    if (input.values[option] !== undefined) {
+      throw new UsageError(
+        `--${option} does not work with "add ${part}"`,
+        input.usage,
+      );
+    }
+  }
+}
+
+/**
+ * Adds the plugin of rede to Claude Code.
+ * @param names - The arguments after `plugin`: there must be none.
+ * @param input - The options of the command.
+ * @param context - The folder, the output and the settings.
+ * @returns The exit code.
+ */
+async function addPluginPart(
+  names: readonly string[],
+  input: CommandInput,
+  context: CommandContext,
+): Promise<number> {
+  refuseOptions('plugin', ['for', 'force'], input);
+
+  if (names.length > 0) {
+    throw new UsageError(
+      `"${names.join(' ')}" is too much: "add plugin" takes no names`,
+      input.usage,
+    );
+  }
+
+  const given = input.values['scope'];
+  const asked = SCOPES.find((scope) => scope === given);
+
+  if (given !== undefined && asked === undefined) {
+    throw new UsageError(
+      `"${String(given)}" is not a scope. Use one of: ${SCOPES.join(', ')}.`,
+      input.usage,
+    );
+  }
+
+  await checkPrograms(
+    [{ program: 'claude', why: 'to use the plugin' }],
+    context.settings.path,
+  );
+
+  const scope = asked ?? (await askScope(input.usage, context));
+  const { output } = context;
+
+  if (scope === 'user') {
+    output.step('Installing the plugin of rede for you');
+    await installForUser(context.cwd, context.env);
+    output.done('Claude Code has the plugin of rede in all your projects');
+
+    return EXIT.ok;
+  }
+
+  const project = await projectFolder(context);
+  const isChanged = (await addToProject(project)) === 'changed';
+
+  output.done(
+    isChanged
+      ? `Added the plugin of rede to ${CLAUDE_SETTINGS}`
+      : `${CLAUDE_SETTINGS} already has the plugin of rede`,
+  );
+
+  if (isChanged) {
+    output.step(
+      'Commit the file, so that everyone gets the plugin when they trust the project in Claude Code',
+    );
+  }
+
+  return EXIT.ok;
+}
+
+/**
+ * Asks where to install the plugin.
+ * @param usage - The usage of the command, for its errors.
+ * @param context - The streams and the settings.
+ * @returns The answer, or `project` when nobody can answer.
+ */
+async function askScope(
+  usage: string,
+  context: CommandContext,
+): Promise<Scope> {
+  const prompter = createPrompter({
+    input: context.stdin,
+    output: context.stderr,
+    interactive: context.settings.interactive,
+    yes: false,
+    usage,
+  });
+
+  try {
+    return await prompter.choose({
+      message:
+        'Where to install the plugin: in this project, for everyone who works on it (recommended), or for you, in all your projects',
+      option: '--scope',
+      choices: SCOPES,
+      default: 'project',
+    });
+  } finally {
+    prompter.close();
+  }
+}
+
+/**
+ * Adds or updates the standards of rede.
+ * @param names - What the person typed after `standards`.
+ * @param input - The options of the command.
+ * @param context - The folder, the output and the settings.
+ * @returns The exit code.
+ */
+async function addStandardsPart(
+  names: readonly string[],
+  input: CommandInput,
+  context: CommandContext,
+): Promise<number> {
+  const { values, usage } = input;
+
+  refuseOptions('standards', ['scope'], input);
+  const kinds = Array.isArray(values['for']) ? values['for'].map(String) : [];
+  const shouldAsk = names.length === 0 && kinds.length === 0;
+
+  if (shouldAsk && !context.settings.interactive) {
+    throw new UsageError(
+      'the standards are missing: without a terminal, famiglio cannot ask for them. Give their names, or --for.',
+      usage,
+    );
+  }
+
+  await checkPrograms(
+    [{ program: 'git', why: 'to get the standards' }],
+    context.settings.path,
+  );
+
+  const project = await projectFolder(context);
+  const { output } = context;
+
+  output.step('Getting the latest standards of rede');
+
+  const rede = await downloadRede(context.env);
+  const chosen = shouldAsk
+    ? await askStandards(rede, usage, context)
+    : chooseStandards(rede, names, kinds, usage);
+  const result = await addStandards(
+    project,
+    rede,
+    chosen,
+    values['force'] === true,
+  );
+
+  report(result, rede.version, context);
+
+  if (result.kept.length > 0) {
+    throw new Problem({
+      what: `These standards stay as they are: ${result.kept.join(', ')}.`,
+      why: 'Their text is not the one that famiglio wrote, so somebody can have edited them.',
+      next: 'Move the changes of the project to docs/standards/<standard>.local.md, then run the command again with --force.',
+    });
+  }
+
+  return EXIT.ok;
+}
 
 /**
  * Finds the main folder of the project.

@@ -243,6 +243,7 @@ describe('add standards', () => {
     [['standards'], 'the standards are missing'],
     [['standards', 'nope'], '"nope" is not a standard'],
     [['standards', '../x'], '"../x" is not a standard'],
+    [['standards', '--scope', 'user'], '--scope does not work'],
     [['standards', '--for', 'nope'], '"nope" is not a kind of project'],
   ])('exits with 2 for %j', async (args, message) => {
     const result = await add(args);

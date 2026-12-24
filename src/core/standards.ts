@@ -5,11 +5,8 @@
  *   `*.local.md` files, which belong to the project.
  */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-
 import { Problem } from './errors.ts';
-import { resolveInside } from './files.ts';
+import { readText, resolveInside, writeIfChanged, writeText } from './files.ts';
 import { hashText, isRecord, type Rede, type Standard } from './rede.ts';
 
 /**
@@ -307,48 +304,4 @@ async function writeRecord(
     await readText(file),
     `${JSON.stringify(data, undefined, 2)}\n`,
   );
-}
-
-/**
- * Reads a file that can be missing.
- * @param file - The absolute path of the file.
- * @returns Its text, or undefined when there is no file.
- */
-async function readText(file: string): Promise<string | undefined> {
-  try {
-    return await readFile(file, 'utf8');
-  } catch (error) {
-    // Errors of node:fs carry the code of the system call.
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return undefined;
-    }
-
-    throw error;
-  }
-}
-
-/**
- * Writes a file only when its text changes.
- * @param file - The absolute path of the file.
- * @param current - The text that it has now, if any.
- * @param text - The text to write.
- */
-async function writeIfChanged(
-  file: string,
-  current: string | undefined,
-  text: string,
-): Promise<void> {
-  if (current !== text) {
-    await writeText(file, text);
-  }
-}
-
-/**
- * Writes a file, and its folders.
- * @param file - The absolute path of the file.
- * @param text - The text to write.
- */
-async function writeText(file: string, text: string): Promise<void> {
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, text);
 }
