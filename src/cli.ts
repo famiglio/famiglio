@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 /**
- * @file Entry point of the `famiglio` command. It has no commands yet: the
- *   core of the CLI comes in https://github.com/famiglio/famiglio/issues/5.
+ * @file Entry point of the `famiglio` command: it runs the command line, and
+ *   sets the exit code.
  */
 
-process.stderr.write('famiglio: there are no commands yet.\n');
-process.exitCode = 1;
+import { main } from './main.ts';
+
+process.exitCode = await main(process.argv.slice(2), {
+  stdin: process.stdin,
+  stdout: process.stdout,
+  stderr: process.stderr,
+  env: process.env,
+});
