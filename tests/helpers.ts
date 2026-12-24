@@ -10,20 +10,20 @@ import { PassThrough } from 'node:stream';
 import { afterEach } from 'vitest';
 
 /**
-A stream that keeps what the code writes to it.
-*/
+ * A stream that keeps what the code writes to it.
+ */
 export interface Collector {
   /**
-  True when the stream acts as a terminal.
-  */
+   * True when the stream acts as a terminal.
+   */
   isTTY: boolean;
   /**
-  All the text that the code wrote.
-  */
+   * All the text that the code wrote.
+   */
   text: string;
   /**
-  Keeps the text.
-  */
+   * Keeps the text.
+   */
   write(chunk: string): boolean;
 }
 
