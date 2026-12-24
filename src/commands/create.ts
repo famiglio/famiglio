@@ -1,6 +1,6 @@
 /**
  * @file `famiglio create`: makes a project from a template in a new folder,
- *   installs its tools, and makes the first commit.
+ *   adds the standards of rede, installs the tools, and makes the first commit.
  */
 
 import { mkdir, readdir, rm } from 'node:fs/promises';
@@ -18,8 +18,11 @@ import {
   runOrFail,
 } from '../core/process.ts';
 import { createPrompter } from '../core/prompt.ts';
+import { downloadRede, type Rede } from '../core/rede.ts';
+import { addStandards } from '../core/standards.ts';
 import { writeTemplate } from '../core/template.ts';
 import { validateOwner, validateProjectName } from '../core/validate.ts';
+import { chooseStandards } from './add.ts';
 
 /**
  * The templates that `create` knows.
@@ -56,6 +59,10 @@ interface Request {
    */
   owner: string;
   /**
+   * The standards to add, or undefined to add none.
+   */
+  rede: Rede | undefined;
+  /**
    * True to install the tools of the project.
    */
   install: boolean;
@@ -72,6 +79,7 @@ export const create: Command = {
     template: { type: 'string', short: 't' },
     description: { type: 'string', short: 'd' },
     owner: { type: 'string', short: 'o' },
+    standards: { type: 'boolean', default: true },
     install: { type: 'boolean', default: true },
     yes: { type: 'boolean', short: 'y' },
   },
@@ -79,6 +87,7 @@ export const create: Command = {
     template: `The template: ${TEMPLATES.join(', ')} (default: base)`,
     description: 'What the project is, in one line',
     owner: 'The GitHub user or organization (default: your user in gh)',
+    standards: 'Do not add the standards of rede',
     install: 'Do not install the tools of the project',
     yes: 'Take every default, and ask nothing',
   },
@@ -130,8 +139,19 @@ export const create: Command = {
           default: `The ${name} project.`,
         }));
 
+      // Before any file, so that a problem with the network leaves nothing.
+      if (values['standards'] === true) {
+        context.output.step('Getting the latest standards of rede');
+      }
+
+      const rede =
+        values['standards'] === true
+          ? await downloadRede(context.env)
+          : undefined;
+
       await createProject(
         {
+          rede,
           target,
           name,
           template,
@@ -281,6 +301,18 @@ async function createProject(
       author,
       year: String(new Date().getFullYear()),
     });
+
+    if (request.rede !== undefined) {
+      const { rede } = request;
+
+      // The base template has no language, so it needs only what is for all.
+      await addStandards(
+        target,
+        rede,
+        chooseStandards(rede, [], ['all'], ''),
+        false,
+      );
+    }
 
     if (request.install) {
       output.step('Installing the tools: it can take a minute');

@@ -7,11 +7,12 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findProgram, runOrFail } from '../../src/core/process.ts';
 import { main } from '../../src/main.ts';
 import { collector, input, temporaryFolder } from '../helpers.ts';
+import { answerNpm, publishRede, useFakeRede } from '../rede.ts';
 
 /**
  * What `main` returned and printed.
@@ -86,8 +87,14 @@ beforeEach(async () => {
     '[user]\n\tname = Luna Rossi\n\temail = luna@example.com\n',
   );
   place.env = { PATH: place.bin, HOME: root, GIT_CONFIG_NOSYSTEM: '1' };
+  await useFakeRede(root);
+  await publishRede(root, { ...place.env, PATH: process.env['PATH'] }, '1.0.0');
   await fake('gh', 'echo luna');
   await fake('pnpm', 'echo "lockfileVersion: 9" > pnpm-lock.yaml');
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe('create', () => {
@@ -114,6 +121,38 @@ describe('create', () => {
     expect(await readFile(path.join(target, 'SECURITY.md'), 'utf8')).toContain(
       'https://github.com/luna/moon/',
     );
+  });
+
+  it('adds the standards that every project needs', async () => {
+    const result = await create(['moon']);
+    const target = path.join(place.work, 'moon');
+
+    expect(result.code).toBe(0);
+    expect(await readdir(path.join(target, 'docs/standards'))).toEqual([
+      'git-commits.md',
+      'secrets.md',
+    ]);
+    expect(await readFile(path.join(target, 'AGENTS.md'), 'utf8')).toContain(
+      '- [The secrets](docs/standards/secrets.md), from rede 1.0.0',
+    );
+  });
+
+  it('does not ask for rede with --no-standards', async () => {
+    const result = await create(['moon', '--no-standards']);
+
+    expect(result.code).toBe(0);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(existsSync(path.join(place.work, 'moon/docs'))).toBe(false);
+  });
+
+  it('leaves nothing when it cannot get the standards', async () => {
+    answerNpm(new Response('', { status: 503 }));
+
+    const result = await create(['moon']);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('npm did not say');
+    expect(await readdir(place.work)).toEqual([]);
   });
 
   it('takes --owner before the user of gh', async () => {
@@ -202,6 +241,7 @@ describe('create', () => {
 
   it('leaves nothing when Git does not know the person', async () => {
     await writeFile(path.join(place.work, '../.gitconfig'), '');
+    await useFakeRede(path.dirname(place.work));
 
     const result = await create(['moon']);
 
@@ -212,10 +252,12 @@ describe('create', () => {
 
   it('keeps an empty folder empty when Git does not know the person', async () => {
     await writeFile(path.join(place.work, '../.gitconfig'), '');
+    await useFakeRede(path.dirname(place.work));
     await mkdir(path.join(place.work, 'moon'));
 
     const result = await create(['moon']);
 
+    expect(result.stderr).toContain('Git does not know your name and email');
     expect(result.code).toBe(1);
     expect(await readdir(path.join(place.work, 'moon'))).toEqual([]);
   });
