@@ -7,8 +7,9 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { Problem } from '../../src/core/errors.ts';
-import { folderState, resolveInside } from '../../src/core/files.ts';
+import { Problem } from '../../src/core/errors/problem.ts';
+import { folderState } from '../../src/core/files/folder-state.ts';
+import { resolveInside } from '../../src/core/files/resolve-inside.ts';
 import { temporaryFolder } from '../helpers.ts';
 
 describe('resolveInside', () => {

@@ -1,58 +1,17 @@
 /**
  * @file Runs one command line, and gives back its exit code. The streams and
- *   the environment come from outside, so that the tests can run it in the
- *   same process.
+ *   the environment come from outside, so that the tests can run it in the same
+ *   process.
  */
 
-import { readFileSync } from 'node:fs';
-import type { Readable } from 'node:stream';
-
-import { COMMANDS } from './commands/index.ts';
-import { type Command, parseCommandLine } from './core/args.ts';
-import { EXIT } from './core/errors.ts';
-import { createOutput, type TextStream } from './core/output.ts';
-import { readSettings, type TerminalStream } from './core/settings.ts';
-
-/**
- * The streams and the environment of one run.
- */
-export interface MainIo {
-  /**
-   * The input of the answers.
-   */
-  stdin: Readable & TerminalStream;
-  /**
-   * The output of the results.
-   */
-  stdout: TextStream & TerminalStream;
-  /**
-   * The output of the progress, the questions and the errors.
-   */
-  stderr: TextStream & TerminalStream;
-  /**
-   * The environment variables.
-   */
-  env: NodeJS.ProcessEnv;
-  /**
-   * The folder that the person runs the command in.
-   */
-  cwd: string;
-}
-
-/**
- * Reads the version of the package, from the `package.json` next to `src/`
- * or `dist/`.
- * @returns The version, such as `1.2.0`.
- */
-function readVersion(): string {
-  const file = new URL('../package.json', import.meta.url);
-  // The file is the package.json of famiglio, so it has a version.
-  const manifest = JSON.parse(readFileSync(file, 'utf8')) as {
-    version: string;
-  };
-
-  return manifest.version;
-}
+import { COMMANDS } from './commands/commands.ts';
+import type { Command } from './core/args/command.ts';
+import { parseCommandLine } from './core/args/parse-command-line.ts';
+import { EXIT } from './core/errors/exit.ts';
+import { createOutput } from './core/output/create-output.ts';
+import { readSettings } from './core/settings/read-settings.ts';
+import type { MainIo } from './main-io.ts';
+import { readVersion } from './read-version.ts';
 
 /**
  * Runs one command line.
@@ -66,12 +25,15 @@ export async function main(
   io: MainIo,
   commands: readonly Command[] = COMMANDS,
 ): Promise<number> {
+  // Read the environment once: everything after this uses the settings.
   const settings = readSettings(io.env, io);
   const output = createOutput(io, settings);
 
   try {
+    // Understand what the person asked for.
     const request = parseCommandLine(argv, commands);
 
+    // Greet a person, but not a script, and not next to a version number.
     if (request.kind !== 'version' && io.stderr.isTTY === true) {
       output.header();
     }
@@ -88,6 +50,7 @@ export async function main(
       return EXIT.ok;
     }
 
+    // Give the command all that it needs from the process.
     return await request.command.run(request.input, {
       cwd: io.cwd,
       env: io.env,
@@ -97,6 +60,7 @@ export async function main(
       stderr: io.stderr,
     });
   } catch (error) {
+    // Print any error in the same way, and turn it into an exit code.
     return output.error(error);
   }
 }

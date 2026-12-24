@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { vi } from 'vitest';
 
-import { runOrFail } from '../src/core/process.ts';
+import { runOrFail } from '../src/core/process/run-or-fail.ts';
 
 /**
  * The kinds of project of each fake standard, by name.

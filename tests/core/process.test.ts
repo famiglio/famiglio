@@ -8,13 +8,11 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { Problem } from '../../src/core/errors.ts';
-import {
-  checkPrograms,
-  findProgram,
-  run,
-  runOrFail,
-} from '../../src/core/process.ts';
+import { Problem } from '../../src/core/errors/problem.ts';
+import { checkPrograms } from '../../src/core/process/check-programs.ts';
+import { findProgram } from '../../src/core/process/find-program.ts';
+import { run } from '../../src/core/process/run.ts';
+import { runOrFail } from '../../src/core/process/run-or-fail.ts';
 import { temporaryFolder } from '../helpers.ts';
 
 /**

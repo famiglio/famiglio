@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { readSettings } from '../../src/core/settings.ts';
+import { readSettings } from '../../src/core/settings/read-settings.ts';
 
 const terminal = {
   stdin: { isTTY: true },

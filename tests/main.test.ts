@@ -5,9 +5,9 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { Command } from '../src/core/args.ts';
-import { Problem } from '../src/core/errors.ts';
-import { headerText } from '../src/core/header.ts';
+import type { Command } from '../src/core/args/command.ts';
+import { Problem } from '../src/core/errors/problem.ts';
+import { headerText } from '../src/core/output/header-text.ts';
 import { main } from '../src/main.ts';
 import { collector, input } from './helpers.ts';
 

@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runOrFail } from '../../src/core/process.ts';
+import { runOrFail } from '../../src/core/process/run-or-fail.ts';
 import { main } from '../../src/main.ts';
 import { collector, input, temporaryFolder } from '../helpers.ts';
 import { answerNpm, defaultText, publishRede, useFakeRede } from '../rede.ts';

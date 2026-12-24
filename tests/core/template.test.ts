@@ -9,11 +9,9 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  fillPlaceholders,
-  RECORD_FILE,
-  writeTemplate,
-} from '../../src/core/template.ts';
+import { fillPlaceholders } from '../../src/core/template/fill-placeholders.ts';
+import { RECORD_FILE } from '../../src/core/template/record-file.ts';
+import { writeTemplate } from '../../src/core/template/write-template.ts';
 import { temporaryFolder } from '../helpers.ts';
 
 const VALUES = {
