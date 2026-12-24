@@ -2,6 +2,11 @@
 
 {{description}}
 
+## Contents
+
+- [Set up](#set-up)
+- [License](#license)
+
 ## Set up
 
 1. Install Git, Node.js in the version of [`.nvmrc`](.nvmrc), and [pnpm](https://pnpm.io/installation). They run the checks of the repository, in any language.
