@@ -1,0 +1,45 @@
+name: Check PR Title
+
+on:
+  # Every pull request, and again when its title changes.
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # The Git hooks are not needed in CI.
+  LEFTHOOK: 0
+
+jobs:
+  pr-title:
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # The whole history, to read every commit of the pull request.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: famiglio/cantrips/actions/setup-pnpm@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+
+      # A squash merge turns the title into the commit message: check it with
+      # the same Commitlint configuration as the commit-msg hook. The title goes
+      # through env, never into the script.
+      - name: Check the pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "${PR_TITLE}" | pnpm exec commitlint --verbose
+
+      - name: Check the commit messages
+        run: pnpm lint:commit
