@@ -8,6 +8,7 @@
 import { Problem } from './errors.ts';
 import { readText, resolveInside, writeIfChanged, writeText } from './files.ts';
 import { hashText, isRecord, type Rede, type Standard } from './rede.ts';
+import { updateTemplateRecord } from './template.ts';
 
 /**
  * The record of the standards that famiglio wrote.
@@ -115,11 +116,10 @@ export async function addStandards(
     const agents = resolveInside(project, 'AGENTS.md');
     const text = await readText(agents);
 
-    await writeIfChanged(
-      agents,
-      text,
-      listInAgents(text ?? '', written, rede.version),
-    );
+    const listed = listInAgents(text ?? '', written, rede.version);
+
+    await writeIfChanged(agents, text, listed);
+    await updateTemplateRecord(project, 'AGENTS.md', text ?? '', listed);
     await writeRecord(project, record);
   }
 

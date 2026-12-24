@@ -13,6 +13,26 @@
   schedule: ['before 6am on monday'],
   labels: ['dependencies'],
 
+  // The installed agent skills belong to their own repositories, and the
+  // `skills` command updates them with skills-lock.json. Their files, such as
+  // the package.json, pnpm-workspace.yaml or Dockerfile in their assets, are
+  // templates for other projects, not dependencies of this one. An update
+  // there would also break the hash in skills-lock.json.
+  // Setting ignorePaths replaces the list of config:recommended, so its
+  // entries are repeated here.
+  ignorePaths: [
+    '**/node_modules/**',
+    '**/bower_components/**',
+    '**/vendor/**',
+    '**/examples/**',
+    '**/__tests__/**',
+    '**/test/**',
+    '**/tests/**',
+    '**/__fixtures__/**',
+    '.agents/skills/**',
+    '.claude/skills/**',
+  ],
+
   // Titles and commits follow Conventional Commits, for example
   // "build: update eslint to v10.18.0".
   semanticCommits: 'enabled',

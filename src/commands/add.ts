@@ -15,6 +15,7 @@ import { checkPrograms, run } from '../core/process.ts';
 import { createPrompter } from '../core/prompt.ts';
 import { downloadRede, type Rede, type Standard } from '../core/rede.ts';
 import {
+  editedSkills,
   installSkills,
   parseSkills,
   SKILLS,
@@ -49,7 +50,7 @@ export const add: Command = {
   },
   optionHelp: {
     for: 'standards: add the ones for a kind of project, such as node or all',
-    force: 'standards: replace the files that somebody edited',
+    force: 'standards, skills: replace the files that somebody edited',
     scope:
       'plugin: install it in the project, or for the user (default: project)',
   },
@@ -185,7 +186,7 @@ async function addSkillsPart(
 ): Promise<number> {
   const { output, settings } = context;
 
-  refuseOptions('skills', ['for', 'force', 'scope'], input);
+  refuseOptions('skills', ['for', 'scope'], input);
 
   const given = parseSkills(names.join(' '), input.usage);
 
@@ -205,14 +206,72 @@ async function addSkillsPart(
   const chosen =
     given.length > 0 ? given : await askSkills(input.usage, context);
 
+  const edited =
+    input.values['force'] === true
+      ? new Map<SkillSource, string[]>()
+      : await editedSkills(chosen, project, context.env);
+  const editedNames = chosen.flatMap((source) => edited.get(source) ?? []);
+  const canReplace =
+    editedNames.length > 0 &&
+    settings.interactive &&
+    (await shouldReplace(editedNames, input.usage, context));
+
   for (const source of chosen) {
     output.step(`Adding the skills of ${source}`);
-    await installSkills(source, project, context.env);
+    await installSkills(
+      source,
+      project,
+      context.env,
+      canReplace ? [] : edited.get(source),
+    );
   }
 
   output.done(`The project has the skills of ${chosen.join(', ')}`);
 
+  if (!canReplace && editedNames.length > 0) {
+    if (!settings.interactive) {
+      throw new Problem({
+        what: `These skills stay as they are: ${editedNames.join(', ')}.`,
+        why: 'Somebody edited them after they were added.',
+        next: 'To replace them, run the command again with --force.',
+      });
+    }
+
+    output.warn(`these skills stay as they are: ${editedNames.join(', ')}`);
+  }
+
   return EXIT.ok;
+}
+
+/**
+ * Asks before the command replaces skills that somebody edited.
+ * @param names - The names of the edited skills.
+ * @param usage - The usage of the command, for its errors.
+ * @param context - The streams and the settings.
+ * @returns True when the person wants to lose the changes.
+ */
+async function shouldReplace(
+  names: readonly string[],
+  usage: string,
+  context: CommandContext,
+): Promise<boolean> {
+  const prompter = createPrompter({
+    input: context.stdin,
+    output: context.stderr,
+    interactive: context.settings.interactive,
+    yes: false,
+    usage,
+  });
+
+  try {
+    return await prompter.confirm({
+      message: `Somebody edited these skills: ${names.join(', ')}. Replace them, and lose the changes?`,
+      option: '--force',
+      default: false,
+    });
+  } finally {
+    prompter.close();
+  }
 }
 
 /**

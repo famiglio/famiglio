@@ -23,6 +23,8 @@ Thank you for your help. Do not report a vulnerability in a public issue. Follow
 | `lint+fmt:fix`        | Runs `lint:fix` and `fmt:fix`                                                            | Yes           |
 | `validate:configs`    | Checks the configuration of Lefthook and Renovate. It downloads Renovate, which is large | No            |
 | `sync:fix:config:git` | Adds the shared Git configuration to this clone. `pnpm install` runs it                  | Yes           |
+| `sync:version`        | Checks if Node.js and pnpm are at the latest version                                     | No            |
+| `sync:fix:version`    | Updates the versions of Node.js and pnpm                                                 | Yes           |
 | `commit`              | Asks questions, and writes the commit message                                            | No            |
 
 There are no tests and no build yet.
