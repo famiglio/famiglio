@@ -1,0 +1,6 @@
+# Files that tools write, or that must keep their exact text
+**/LICENSE*
+**/CHANGELOG.md
+**/pnpm-lock.yaml
+**/dist/**
+**/coverage/**

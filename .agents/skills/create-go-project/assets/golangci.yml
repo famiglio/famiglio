@@ -1,0 +1,24 @@
+# Settings of golangci-lint. Documentation: https://golangci-lint.run/docs/configuration/
+version: '2'
+
+linters:
+  # The standard set, and a few more that find real bugs.
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - nolintlint
+    - revive
+    - unconvert
+  settings:
+    nolintlint:
+      # A //nolint must name the linter, and say why.
+      require-specific: true
+      require-explanation: true
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

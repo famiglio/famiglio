@@ -1,0 +1,62 @@
+name: Publish npm
+
+# Starts when a person pushes the tag of a release, such as v1.4.0, and waits
+# for the approval in the "npm" environment.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  # Never stop a publish that has started.
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      # npm trusts this workflow, so there is no token to store.
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@<commit SHA> # <version>
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm version of packageManager in package.json.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@<commit SHA> # <version>
+
+      # No cache: this job uses no file that another workflow has saved.
+      - name: Setup Node.js
+        uses: actions/setup-node@<commit SHA> # <version>
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check that the tag is the version of the package
+        run: test "$GITHUB_REF_NAME" = "v$(node --print 'require("./package.json").version')"
+
+      - name: Build
+        run: pnpm build
+
+      # A version such as 1.5.0-beta.1 gets the tag "next", and never "latest".
+      # npm adds the provenance by itself when the repository is public.
+      - name: Publish
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          pnpm publish --no-git-checks --tag "$tag"

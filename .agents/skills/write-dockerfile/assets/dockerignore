@@ -1,0 +1,25 @@
+# Secrets. Without **/, a line finds only the files of the main folder.
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/.npmrc
+
+# Git, editors and CI
+.git
+.github
+.idea
+.vscode
+
+# What the image creates by itself
+**/coverage
+**/dist
+**/node_modules
+
+# What the program does not need
+**/*.log
+*.md
+.dockerignore
+Dockerfile
+e2e
+tests

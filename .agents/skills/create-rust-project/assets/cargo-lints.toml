@@ -1,0 +1,15 @@
+# Lints of the crate. Add them to the end of Cargo.toml.
+
+[lints.rust]
+# A crate that needs no unsafe code forbids it. Remove this line only if the
+# crate needs unsafe, and write a // SAFETY: comment above each block.
+unsafe_code = 'forbid'
+
+[lints.clippy]
+# The default lints, and the pedantic ones as warnings, which Clippy then
+# turns into errors with -D warnings.
+all = { level = 'deny', priority = -1 }
+pedantic = { level = 'warn', priority = -1 }
+# A library must not stop the program of someone else.
+unwrap_used = 'warn'
+expect_used = 'warn'

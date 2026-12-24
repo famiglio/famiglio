@@ -1,0 +1,48 @@
+name: Publish PyPI
+
+# Starts when a person pushes the tag of a release, such as v1.4.0, and waits
+# for the approval in the "pypi" environment.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  # Never stop a publish that has started.
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      # PyPI trusts this workflow, so there is no token to store.
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@<commit SHA> # <version>
+        with:
+          persist-credentials: false
+
+      # No cache: this job uses no file that another workflow has saved.
+      - name: Setup uv
+        uses: astral-sh/setup-uv@<commit SHA> # <version>
+        with:
+          enable-cache: false
+
+      - name: Check that the tag is the version of the package
+        run: test "$GITHUB_REF_NAME" = "v$(uv version --short)"
+
+      - name: Build
+        run: uv build
+
+      # Uploads the files of dist/, with their provenance.
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@<commit SHA> # <version>

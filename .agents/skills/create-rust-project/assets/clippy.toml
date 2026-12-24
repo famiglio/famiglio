@@ -1,0 +1,3 @@
+# Tests can use unwrap() and expect(), as the rust standard allows.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

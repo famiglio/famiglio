@@ -1,0 +1,7 @@
+// TypeScript configuration of one package. The settings are in the main
+// tsconfig.json of the repository.
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.json",
+  "include": ["**/*.ts", "**/*.mts", "**/*.cts"],
+}

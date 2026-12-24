@@ -1,0 +1,23 @@
+{
+  "name": "root",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    ".cmd:eslint": "pnpm exec eslint --no-warn-ignored",
+    ".cmd:prettier": "pnpm exec prettier --ignore-unknown",
+    ".cmd:turbo": "pnpm exec turbo run",
+    "build": "pnpm run .cmd:turbo build",
+    "fmt": "pnpm run .cmd:prettier . --check",
+    "fmt:fix": "pnpm run .cmd:prettier . --write",
+    "lint": "pnpm run .cmd:eslint .",
+    "lint:fix": "pnpm run .cmd:eslint --fix .",
+    "lint:types": "pnpm run .cmd:turbo lint:types",
+    "lint+fmt:check": "pnpm run lint && pnpm run fmt",
+    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "test": "pnpm run .cmd:turbo test"
+  },
+  "packageManager": "pnpm@<version>",
+  "engines": {
+    "node": ">=<major>"
+  }
+}

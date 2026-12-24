@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v3.json
+# CodeRabbit configuration for this project.
+# Documentation: https://docs.coderabbit.ai/reference/configuration-v3
+version: 3
+language: en-US
+# Use the settings of the organization for everything not set here.
+inheritance: true
+
+reviews:
+  behavior:
+    path_filters:
+      # Written by pnpm.
+      - '!pnpm-lock.yaml'
+
+    # Check each change against the documents that set its rules. Files such as
+    # AGENTS.md and CLAUDE.md are read by default, so they are not listed.
+    code_guidelines:
+      enabled: true
+      filePatterns:
+        - files: 'docs/standards/testing.md'
+          applyTo: '**/*.js,**/*.ts'
+        - files: 'docs/standards/workflows.md'
+          applyTo: '.github/workflows/**'
+        - files: 'docs/standards/documentation.md'
+          applyTo: '**/*.md'
+
+  # Start when the pull request is marked as ready.
+  auto_review:
+    enabled: true
+    drafts: false
+
+  tools:
+    # Secrets, GitHub Actions, shell and dependencies.
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    shellcheck:
+      enabled: true
+    osvScanner:
+      enabled: true
+    # The project uses ESLint and Prettier, not Biome.
+    biome:
+      enabled: false

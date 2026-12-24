@@ -1,0 +1,27 @@
+{
+  "name": "<name>",
+  "version": "0.0.0",
+  "private": true,
+  "description": "<description>",
+  "license": "<license>",
+  "type": "module",
+  "scripts": {
+    ".cmd:eslint": "pnpm exec eslint --no-warn-ignored",
+    ".cmd:prettier": "pnpm exec prettier --ignore-unknown",
+    ".cmd:tsc": "pnpm exec tsc",
+    ".cmd:vitest": "pnpm exec vitest",
+    "fmt": "pnpm run .cmd:prettier . --check",
+    "fmt:fix": "pnpm run .cmd:prettier . --write",
+    "lint": "pnpm run .cmd:eslint .",
+    "lint:fix": "pnpm run .cmd:eslint --fix .",
+    "lint:types": "pnpm run .cmd:tsc --project tsconfig.json",
+    "lint+fmt:check": "pnpm run lint && pnpm run fmt",
+    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "test": "pnpm run .cmd:vitest run",
+    "test:coverage": "pnpm run .cmd:vitest run --coverage"
+  },
+  "packageManager": "pnpm@<version>",
+  "engines": {
+    "node": ">=<major>"
+  }
+}

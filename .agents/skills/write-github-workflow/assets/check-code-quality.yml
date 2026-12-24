@@ -1,0 +1,53 @@
+name: Check Code Quality
+
+on:
+  push:
+    branches: [main]
+  # Every pull request, with no path filter, so the check can be required.
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  # Cancel only superseded pull request runs: every push to main is checked.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Code quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@<commit SHA> # <version>
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm version of packageManager in package.json.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@<commit SHA> # <version>
+
+      - name: Setup Node.js
+        uses: actions/setup-node@<commit SHA> # <version>
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # One step for each script that the project has.
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check the types
+        run: pnpm lint:types
+
+      - name: Check the format
+        run: pnpm fmt
+
+      - name: Test
+        run: pnpm test

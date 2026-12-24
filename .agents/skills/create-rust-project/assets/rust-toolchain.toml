@@ -1,0 +1,4 @@
+# The exact version of Rust that the team uses, with its format and lint tools.
+[toolchain]
+channel = '<version>'
+components = ['rustfmt', 'clippy']

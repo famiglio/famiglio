@@ -1,0 +1,21 @@
+# Settings of the tools. Add them to the end of pyproject.toml.
+
+[tool.uv]
+# Wait some days before installing a new version: most harmful versions are
+# found and removed soon.
+exclude-newer = '3 days'
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+# The groups of rules, by name. Never `ALL`: a new version of Ruff would add
+# rules by itself.
+select = ['E', 'W', 'F', 'I', 'B', 'UP', 'SIM', 'PGH', 'RUF']
+
+[tool.mypy]
+strict = true
+
+[tool.pytest]
+strict = true
+testpaths = ['tests']
