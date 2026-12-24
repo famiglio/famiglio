@@ -46,6 +46,9 @@
     "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --no-global .github/renovate.json5",
     "validate:configs": "pnpm run --parallel --no-bail \"/^validate:config:/\""
   },
+  "dependencies": {
+    "cross-spawn": "^8.0.0"
+  },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/types": "^21.3.0",
