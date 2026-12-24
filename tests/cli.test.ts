@@ -83,12 +83,12 @@ describe('famiglio', () => {
   });
 
   it('exits with 1, and says why and what to do, for a command that is not ready', () => {
-    const result = famiglio('doctor');
+    const result = famiglio('update');
 
     expect(result.status).toBe(1);
     expect(result.stdout).toBe('');
     expect(result.stderr).toBe(
-      'famiglio: famiglio doctor is not ready yet.\n' +
+      'famiglio: famiglio update is not ready yet.\n' +
         '  Why: It comes in a later step of the plan.\n' +
         '  Next: Follow the plan at https://github.com/famiglio/famiglio/issues/21.\n',
     );

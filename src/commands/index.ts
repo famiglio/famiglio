@@ -1,5 +1,5 @@
 /**
- * @file The commands of `famiglio`. `create` and `add` work. Each other one
+ * @file The commands of `famiglio`. `create`, `add` and `doctor` work. `update`
  *   comes in its own step of the plan, https://github.com/famiglio/famiglio/issues/21: until
  *   then, it only has its help, and says that it is not ready.
  */
@@ -8,6 +8,7 @@ import type { Command } from '../core/args.ts';
 import { Problem } from '../core/errors.ts';
 import { add } from './add.ts';
 import { create } from './create.ts';
+import { doctor } from './doctor.ts';
 
 /**
  * Makes a command that is not ready yet.
@@ -39,6 +40,6 @@ function notReady(name: string, args: string, summary: string): Command {
 export const COMMANDS: readonly Command[] = [
   create,
   add,
-  notReady('doctor', '', 'Show what is missing or old, and change nothing'),
+  doctor,
   notReady('update', '[part]', 'Update what the project already has'),
 ];
