@@ -36,7 +36,7 @@ export async function updateStandardsPart(
   );
 
   const rede = await downloadRede(env);
-  const findings = await compareStandards(project, names, rede);
+  const findings = await compareStandards(project, names, rede, env);
 
   // The folder can have only pages of the project itself.
   if (findings.length === 0) {
@@ -53,9 +53,10 @@ export async function updateStandardsPart(
   const isInRede = ({ name }: (typeof changed)[number]): boolean =>
     newest.some((standard) => standard.name === name);
 
-  // 4. Write the new ones.
+  // 4. Write the new ones. The check above already left out the edited ones, and
+  // the record does not know a copy that famiglio did not write: so force.
   if (!isDryRun && newest.length > 0) {
-    await addStandards(project, rede, newest, shouldForce);
+    await addStandards(project, rede, newest, true);
   }
 
   return {

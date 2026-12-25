@@ -32,5 +32,5 @@ export async function checkStandards(
     ];
   }
 
-  return compareStandards(project, names, await downloadRede(env));
+  return compareStandards(project, names, await downloadRede(env), env);
 }
