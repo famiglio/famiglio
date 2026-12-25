@@ -342,6 +342,24 @@ if (args.includes('--fix')) {
       );
     });
 
+    it('leaves a skill that does not exist any more, also with --force', async () => {
+      await answerSkills([
+        {
+          name: 'rites-old',
+          source: 'famiglio/rites',
+          status: 'skipped',
+          reason: 'Deleted upstream',
+          modified: true,
+        },
+      ]);
+
+      const result = await famiglio('update', 'skills', '--force');
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('npx skills remove rites-old');
+      expect(await calls('npx')).toEqual([]);
+    });
+
     it('writes nothing with --dry-run and --force', async () => {
       const before = await snapshot();
       const result = await famiglio('update', '--dry-run', '--force');

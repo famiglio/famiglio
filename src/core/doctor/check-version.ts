@@ -64,6 +64,6 @@ export async function checkVersion(
     ...base,
     status: 'old',
     message: `The latest is ${latest}: ${versions.join(', ')}.`,
-    fix: `pnpm exec rites ${args.join(' ')} --fix`,
+    fix: 'famiglio update versions',
   };
 }

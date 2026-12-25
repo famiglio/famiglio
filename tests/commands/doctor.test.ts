@@ -288,6 +288,12 @@ describe.skipIf(process.platform === 'win32')('doctor', () => {
     [{ status: 'modified', modified: true }, 'edited', '--force'],
     [{ status: 'outdated', modified: true }, 'edited', '--force'],
     [{ status: 'failed', error: 'offline' }, 'unknown', 'npx skills check'],
+    [{ status: 'skipped', reason: 'private' }, 'unknown', 'npx skills check'],
+    [
+      { status: 'skipped', reason: 'Deleted upstream' },
+      'removed',
+      'npx skills remove rites-sync',
+    ],
     [
       { status: 'outdated', name: 'x', source: 'a/b' },
       'old',
@@ -301,6 +307,53 @@ describe.skipIf(process.platform === 'win32')('doctor', () => {
     expect(code).toBe(1);
     expect(found).toMatchObject([{ part: 'skills', status }]);
     expect(found[0]?.fix).toContain(fix);
+  });
+
+  it('warns about the changes in a skill that does not exist any more', async () => {
+    await answerSkills([
+      {
+        ...SKILL,
+        status: 'skipped',
+        reason: 'Deleted upstream',
+        modified: true,
+      },
+    ]);
+
+    const { found } = await problems();
+
+    expect(found).toMatchObject([{ status: 'removed' }]);
+    expect(found[0]?.message).toContain('Somebody edited it');
+  });
+
+  it('does not ask rede for copies of its own standards', async () => {
+    await rm(file('docs'), { recursive: true });
+    await rm(file('.config'), { recursive: true });
+    await write('package.json', {
+      name: '@famiglio/rede',
+      devDependencies: { '@famiglio/rites': '^0.10.0' },
+    });
+
+    expect(await problems()).toEqual({ code: 0, found: [] });
+  });
+
+  it('uses the script of rites in its own repository', async () => {
+    await rm(file('node_modules'), { recursive: true });
+    await write('package.json', {
+      name: '@famiglio/rites',
+      bin: { rites: './dist/index.js' },
+    });
+
+    const { found } = await problems();
+
+    expect(found).toMatchObject([
+      { name: 'rites', status: 'missing', fix: 'pnpm build' },
+    ]);
+
+    await write(
+      'dist/index.js',
+      'console.log(JSON.stringify({ latest: "26.0.0" }));',
+    );
+    expect(await problems()).toEqual({ code: 0, found: [] });
   });
 
   it('finds the plugin of the person, and one that is off', async () => {
@@ -332,9 +385,9 @@ describe.skipIf(process.platform === 'win32')('doctor', () => {
         status: 'old',
         message:
           'The latest is 26.0.0: .nvmrc has 24.0.0, engines.node has no version.',
-        fix: 'pnpm exec rites sync version node --lts --fix',
+        fix: 'famiglio update versions',
       },
-      { name: 'pnpm', fix: 'pnpm exec rites sync version pnpm --fix' },
+      { name: 'pnpm', fix: 'famiglio update versions' },
     ]);
   });
 

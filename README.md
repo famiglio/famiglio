@@ -112,13 +112,13 @@ It shows what is missing, old or edited, with the command that fixes it, and cha
 
 The JSON has a `version`, which changes only when a script that reads it could break, `ok`, and `findings`. Each finding has:
 
-| Key       | Value                                                                 |
-| --------- | --------------------------------------------------------------------- |
-| `part`    | `standards`, `skills`, `plugin` or `versions`                         |
-| `name`    | The standard, the skill or the tool, or `null` for the whole part     |
-| `status`  | `ok`, `missing`, `old`, `edited`, `off`, or `unknown` without a check |
-| `message` | What it found                                                         |
-| `fix`     | The command or the action that fixes it, or `null`                    |
+| Key       | Value                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `part`    | `standards`, `skills`, `plugin` or `versions`                                                        |
+| `name`    | The standard, the skill or the tool, or `null` for the whole part                                    |
+| `status`  | `ok`, `missing`, `old`, `edited`, `removed` from its repository, `off`, or `unknown` without a check |
+| `message` | What it found                                                                                        |
+| `fix`     | The command or the action that fixes it, or `null`                                                   |
 
 ### Update the project
 
