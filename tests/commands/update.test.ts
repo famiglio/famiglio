@@ -352,6 +352,50 @@ if (args.includes('--fix')) {
     });
   });
 
+  describe('with standards that famiglio did not write', () => {
+    beforeEach(async () => {
+      // AGENTS.md still says that they come from rede 1.0.0.
+      await rm(file('.config'), { recursive: true });
+      await publishRede(place.root, place.env, '1.1.0', { secrets: '# New\n' });
+    });
+
+    it('updates a copy that is only old, and records it', async () => {
+      const result = await famiglio('update', 'standards');
+
+      expect(result.code).toBe(0);
+      expect(result.stdout).toContain('Updated standards: secrets\n');
+      expect(await read('docs/standards/secrets.md')).toBe('# New\n');
+      expect(await read('.config/famiglio/rede.json')).toContain('"secrets"');
+    });
+
+    it('keeps a copy that somebody edited', async () => {
+      await appendFile(file('docs/standards/secrets.md'), 'mine\n');
+
+      const before = await snapshot();
+      const result = await famiglio('update', 'standards');
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('Somebody edited this copy');
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it.each(['', ', from rede 9.9.9', ', from rede --upload-pack=x'])(
+      'keeps a copy when AGENTS.md says %j',
+      async (end) => {
+        const agents = await read('AGENTS.md');
+
+        await write('AGENTS.md', agents.split(', from rede 1.0.0').join(end));
+
+        const before = await snapshot();
+        const result = await famiglio('update', 'standards');
+
+        expect(result.code).toBe(1);
+        expect(result.stderr).toContain('it is old, or somebody edited it');
+        expect(await snapshot()).toEqual(before);
+      },
+    );
+  });
+
   it('leaves to a person a standard that lost its file', async () => {
     await rm(file('docs/standards/secrets.md'));
 

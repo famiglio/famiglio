@@ -22,7 +22,8 @@ export interface StandardCopy {
    */
   text: string | undefined;
   /**
-   * What famiglio wrote, or undefined when it did not write this copy.
+   * The original text: what famiglio wrote, or what the version in `AGENTS.md`
+   * has. It is undefined when nobody knows it.
    */
   recorded: Recorded | undefined;
   /**
@@ -79,13 +80,13 @@ export function describeStandard(copy: StandardCopy): Finding | undefined {
     };
   }
 
-  // The same text that famiglio wrote: nobody edited it, so it is only old.
+  // The same text as the original: nobody edited it, so it is only old.
   if (currentHash === recorded?.sha256) {
     return {
       ...base,
       status: 'old',
       message: `It comes from rede ${recorded.version}, and the latest is ${redeVersion}.`,
-      fix: `famiglio add standards ${name}`,
+      fix: 'famiglio update standards',
     };
   }
 

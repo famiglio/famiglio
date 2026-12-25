@@ -259,7 +259,7 @@ describe.skipIf(process.platform === 'win32')('doctor', () => {
         name: 'secrets',
         status: 'old',
         message: 'It comes from rede 1.0.0, and the latest is 1.1.0.',
-        fix: 'famiglio add standards secrets',
+        fix: 'famiglio update standards',
       },
     ]);
   });
