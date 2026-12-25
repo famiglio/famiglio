@@ -6,6 +6,11 @@ import { SKILLS } from '../skills/skill-sources.ts';
 import type { Finding } from './finding.ts';
 
 /**
+ * The reason that `skills` gives for a skill that its repository deleted.
+ */
+const DELETED = 'Deleted upstream';
+
+/**
  * Describes one skill, with the command that fixes it.
  * @param skill - An entry of `skills check --json`.
  * @returns The finding.
@@ -22,6 +27,22 @@ export function describeSkill(skill: Record<string, unknown>): Finding {
       ? `npx skills update ${name}`
       : `famiglio add skills ${ours}`;
   const base = { part: 'skills', name } as const;
+
+  // Its repository deleted it, so no update can help: only a person can decide
+  // to lose the changes.
+  if (skill['status'] === 'skipped' && skill['reason'] === DELETED) {
+    const warning =
+      skill['modified'] === true
+        ? ' Somebody edited it: first keep what you need.'
+        : '';
+
+    return {
+      ...base,
+      status: 'removed',
+      message: `${source} does not have this skill any more.${warning}`,
+      fix: `npx skills remove ${name}`,
+    };
+  }
 
   // The changes come first: an old skill with changes is a skill to keep.
   if (skill['modified'] === true) {

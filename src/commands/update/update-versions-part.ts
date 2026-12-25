@@ -3,9 +3,9 @@
  *   rites.
  */
 
+import { canUseRites } from '../../core/doctor/can-use-rites.ts';
 import { checkVersions } from '../../core/doctor/check-versions.ts';
 import { findRites } from '../../core/doctor/find-rites.ts';
-import { hasListedRites } from '../../core/doctor/has-listed-rites.ts';
 import { VERSION_TOOLS } from '../../core/doctor/version-tools.ts';
 import { runOrFail } from '../../core/process/run-or-fail.ts';
 import type { PartResult } from './part-result.ts';
@@ -23,7 +23,7 @@ export async function updateVersionsPart(
   const { project, env, isDryRun, shouldForce } = request;
 
   // 1. rites does the work, so a project without it has no such part.
-  if (!(await hasListedRites(project))) {
+  if (!(await canUseRites(project))) {
     return undefined;
   }
 

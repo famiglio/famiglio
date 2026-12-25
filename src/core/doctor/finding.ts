@@ -3,10 +3,12 @@
  */
 
 /**
- * What a check can find. Only `ok` is not a problem, and `unknown` means that
- * the check could not run.
+ * What a check can find. Only `ok` is not a problem. `removed` means that the
+ * repository of the thing does not have it any more, and `unknown` that the
+ * check could not run.
  */
-export type Status = 'ok' | 'missing' | 'old' | 'edited' | 'off' | 'unknown';
+export type Status =
+  'ok' | 'missing' | 'old' | 'edited' | 'removed' | 'off' | 'unknown';
 
 /**
  * What `doctor` found about one thing.
