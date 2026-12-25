@@ -326,14 +326,18 @@ describe('create', () => {
       },
     );
 
-    it('asks for the owner and the description in a terminal', async () => {
-      const result = await create(['moon'], ['coven', 'A full moon.', 'none']);
+    it('asks for the template, the owner and the description in a terminal', async () => {
+      const result = await create(
+        ['moon'],
+        ['', 'coven', 'A full moon.', 'none'],
+      );
       const readme = await readFile(
         path.join(place.work, 'moon/README.md'),
         'utf8',
       );
 
       expect(result.code).toBe(0);
+      expect(result.stderr).toContain('1. base (default)\n  2. node\n');
       expect(result.stderr).toContain('? GitHub user or organization: ');
       expect(result.stderr).toContain('or none (rites cantrips spellbook): ');
       expect(existsSync(path.join(place.bin, 'npx.log'))).toBe(false);
@@ -362,6 +366,96 @@ describe('create', () => {
     expect(result.stderr).toContain('Git does not know your name and email');
     expect(result.code).toBe(1);
     expect(await readdir(path.join(place.work, 'moon'))).toEqual([]);
+  });
+
+  describe('with the node template', () => {
+    beforeEach(async () => {
+      await fake('node', '');
+    });
+
+    it('installs the tools, and runs the checks before the commit', async () => {
+      // Git finds no commit yet, each time that pnpm runs.
+      await fake(
+        'pnpm',
+        `echo "lockfileVersion: 9" > pnpm-lock.yaml
+git rev-parse --quiet --verify HEAD >> "${place.bin}/commits.log"
+exit 0`,
+      );
+
+      const result = await create(['moon', '--template', 'node']);
+      const target = path.join(place.work, 'moon');
+
+      expect(result.stderr).not.toContain('famiglio:');
+      expect(result.code).toBe(0);
+      expect(await readFile(path.join(place.bin, 'pnpm.log'), 'utf8')).toBe(
+        'install --no-frozen-lockfile\nrun lint+fmt:check\nrun lint:types\nrun test\n',
+      );
+      expect(await readFile(path.join(place.bin, 'commits.log'), 'utf8')).toBe(
+        '',
+      );
+
+      const git = async (...args: string[]): Promise<string> =>
+        runOrFail('git', args, { cwd: target, env: place.env });
+
+      expect(await git('status', '--porcelain')).toBe('');
+      expect(await git('ls-files')).toContain('src/greet.test.ts');
+    });
+
+    it('adds the standards of a Node.js project', async () => {
+      await create(['moon', '--template', 'node']);
+
+      expect(
+        await readdir(path.join(place.work, 'moon/docs/standards')),
+      ).toEqual(['git-commits.md', 'secrets.md', 'testing.md']);
+    });
+
+    it('makes no commit when a check fails, and says why', async () => {
+      // The tools give the reason on stdout, and pnpm adds its own on stderr.
+      await fake(
+        'pnpm',
+        '[ "$2" != test ] || { echo "1 failed"; echo "[ELIFECYCLE]" >&2; exit 1; }',
+      );
+
+      const result = await create(['moon', '--template', 'node']);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('The project is not finished');
+      expect(result.stderr).toContain('1 failed');
+      await expect(
+        runOrFail('git', ['rev-parse', '--verify', 'HEAD'], {
+          cwd: path.join(place.work, 'moon'),
+          env: place.env,
+        }),
+      ).rejects.toThrow('failed with exit code');
+    });
+
+    it('runs no checks with --no-install, and says which ones are left', async () => {
+      const result = await create(['moon', '-t', 'node', '--no-install']);
+
+      expect(result.code).toBe(0);
+      expect(existsSync(path.join(place.bin, 'pnpm.log'))).toBe(false);
+      expect(result.stderr).toContain(
+        'run pnpm lint+fmt:check, pnpm lint:types, pnpm test',
+      );
+    });
+
+    it('needs node and pnpm before any work', async () => {
+      await rm(path.join(place.bin, 'node'));
+      await rm(path.join(place.bin, 'pnpm'));
+
+      const result = await create(['moon', '--template', 'node']);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('node, pnpm are missing');
+      expect(await readdir(place.work)).toEqual([]);
+    });
+
+    it('uses the template that the person chooses in a terminal', async () => {
+      const result = await create(['moon'], ['node', '', 'none']);
+
+      expect(result.code).toBe(0);
+      expect(existsSync(path.join(place.work, 'moon/src/greet.ts'))).toBe(true);
+    });
   });
 
   it('lists what is left when a step fails halfway', async () => {

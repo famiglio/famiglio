@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    ".cmd:vitest": "pnpm exec vitest",
+    "test": "pnpm run .cmd:vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

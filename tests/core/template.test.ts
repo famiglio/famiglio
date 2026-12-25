@@ -9,7 +9,10 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { check, resolveConfig } from 'prettier';
+
 import { fillPlaceholders } from '../../src/core/template/fill-placeholders.ts';
+import { mergePackage } from '../../src/core/template/merge-package.ts';
 import { RECORD_FILE } from '../../src/core/template/record-file.ts';
 import { writeTemplate } from '../../src/core/template/write-template.ts';
 import { temporaryFolder } from '../helpers.ts';
@@ -39,6 +42,33 @@ describe('fillPlaceholders', () => {
     const text = `\${{ github.workflow }} {{depName}}`;
 
     expect(fillPlaceholders('a.yml', text, VALUES)).toBe(text);
+  });
+});
+
+describe('mergePackage', () => {
+  it('adds to the groups in order, and replaces the other fields', () => {
+    const base = '{"name":"moon","scripts":{"a":"1","c":"1"},"files":["x"]}';
+    const addition = '{"scripts":{"b":"2","c":"2"},"files":["y"],"bin":"z"}';
+
+    expect(mergePackage(base, addition)).toBe(
+      `${JSON.stringify(
+        {
+          name: 'moon',
+          scripts: { a: '1', b: '2', c: '2' },
+          files: ['y'],
+          bin: 'z',
+        },
+        undefined,
+        2,
+      )}\n`,
+    );
+  });
+
+  it.each([
+    ['[]', '{}'],
+    ['{}', 'null'],
+  ])('refuses %s with %s', (base, addition) => {
+    expect(() => mergePackage(base, addition)).toThrow('is not an object');
   });
 });
 
@@ -106,6 +136,50 @@ describe('writeTemplate', () => {
 
       expect(createHash('sha256').update(text).digest('hex'), file).toBe(hash);
     }
+  });
+
+  it('writes node on top of base', async () => {
+    const target = await temporaryFolder();
+    const files = await writeTemplate('node', target, VALUES);
+    const read = async (file: string): Promise<string> =>
+      readFile(path.join(target, file), 'utf8');
+
+    // The files of both, each one once.
+    expect(files).toEqual(
+      expect.arrayContaining(['.gitignore', 'lefthook.yml', 'src/greet.ts']),
+    );
+    expect(new Set(files).size).toBe(files.length);
+
+    // The file of node wins, and package.json has both.
+    expect(await read('AGENTS.md')).toContain('Run the tests: `pnpm test`');
+    expect(JSON.parse(await read('package.json'))).toMatchObject({
+      name: 'moon',
+      description: 'A "full" moon.',
+      scripts: {
+        lint: 'pnpm run .cmd:eslint .',
+        test: 'pnpm run .cmd:vitest run',
+      },
+      devDependencies: {
+        eslint: expect.any(String) as string,
+        vitest: expect.any(String) as string,
+      },
+    });
+    expect(JSON.parse(await read(RECORD_FILE))).toMatchObject({
+      template: 'node',
+    });
+  });
+
+  it('writes a package.json that has the format of Prettier', async () => {
+    const target = await temporaryFolder();
+
+    await writeTemplate('node', target, VALUES);
+
+    const config = await resolveConfig(import.meta.filename);
+    const text = await readFile(path.join(target, 'package.json'), 'utf8');
+
+    expect(await check(text, { ...config, filepath: 'package.json' })).toBe(
+      true,
+    );
   });
 
   it('never replaces a file that exists', async () => {

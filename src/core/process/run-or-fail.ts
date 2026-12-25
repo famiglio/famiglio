@@ -25,8 +25,11 @@ export async function runOrFail(
     return result.stdout;
   }
 
-  // Show what the program said. Some write their errors on stdout.
-  const output = result.stderr.trim() || result.stdout.trim();
+  // Show all that the program said. Some write their errors on stdout, such as
+  // the tools that pnpm starts, while pnpm writes on stderr.
+  const output = [result.stdout.trim(), result.stderr.trim()]
+    .filter((text) => text !== '')
+    .join('\n');
 
   throw new Problem({
     what: `${program} ${args.join(' ')} failed with exit code ${String(result.code)}.`,
