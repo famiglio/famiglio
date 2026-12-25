@@ -5,6 +5,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
@@ -15,20 +16,48 @@ const manifest = JSON.parse(
 ) as { version: string };
 
 /**
+ * What a run gives back.
+ */
+interface Result {
+  /**
+   * The exit code.
+   */
+  status: number | null;
+  /**
+   * The results.
+   */
+  stdout: string;
+  /**
+   * The progress and the errors.
+   */
+  stderr: string;
+}
+
+/**
  * Runs `famiglio` without a terminal and without colors.
  * @param args - The arguments after `famiglio`.
  * @returns The exit code and the output.
  */
-function famiglio(...args: string[]): {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-} {
+function famiglio(...args: string[]): Result {
+  return famiglioIn(process.cwd(), ...args);
+}
+
+/**
+ * Runs `famiglio` in another folder.
+ * @param cwd - The folder.
+ * @param args - The arguments after `famiglio`.
+ * @returns The exit code and the output.
+ */
+function famiglioIn(cwd: string, ...args: string[]): Result {
   const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
 
   delete env['FORCE_COLOR'];
 
-  return spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env });
+  return spawnSync(process.execPath, [cli, ...args], {
+    cwd,
+    encoding: 'utf8',
+    env,
+  });
 }
 
 describe('famiglio', () => {
@@ -82,15 +111,14 @@ describe('famiglio', () => {
     );
   });
 
-  it('exits with 1, and says why and what to do, for a command that is not ready', () => {
-    const result = famiglio('update');
+  it('exits with 1, and says why and what to do, for a problem', () => {
+    // The folder of the system is in no Git repository.
+    const result = famiglioIn(tmpdir(), 'doctor');
 
     expect(result.status).toBe(1);
     expect(result.stdout).toBe('');
-    expect(result.stderr).toBe(
-      'famiglio: famiglio update is not ready yet.\n' +
-        '  Why: It comes in a later step of the plan.\n' +
-        '  Next: Follow the plan at https://github.com/famiglio/famiglio/issues/21.\n',
+    expect(result.stderr).toMatch(
+      /^famiglio: .+\n {2}Why: .+\n {2}Next: .+\n$/,
     );
   });
 });

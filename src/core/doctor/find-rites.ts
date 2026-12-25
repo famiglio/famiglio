@@ -9,6 +9,7 @@ import { resolveInside } from '../files/resolve-inside.ts';
 import { isRecord } from '../json/is-record.ts';
 import { readJson } from '../json/read-json.ts';
 import type { Finding } from './finding.ts';
+import { hasListedRites } from './has-listed-rites.ts';
 
 /**
  * Finds the script of rites in the project. It does not go through pnpm, which
@@ -27,14 +28,7 @@ export async function findRites(project: string): Promise<string | Finding> {
   });
 
   // 1. Does the project ask for rites?
-  const manifest = await readJson(resolveInside(project, 'package.json'));
-  const isListed = ['dependencies', 'devDependencies'].some((key) => {
-    const packages = manifest?.[key];
-
-    return isRecord(packages) && '@famiglio/rites' in packages;
-  });
-
-  if (!isListed) {
+  if (!(await hasListedRites(project))) {
     return missing(
       'The project does not have rites, which checks the versions of Node.js and pnpm.',
       'pnpm add -D @famiglio/rites',
