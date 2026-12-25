@@ -75,6 +75,7 @@ export const update: Command = {
       }
 
       if (result === undefined) {
+        output.step(`Nothing to do: the project has no ${part.name}`);
         continue;
       }
 

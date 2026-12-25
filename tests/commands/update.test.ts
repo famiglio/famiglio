@@ -405,6 +405,15 @@ if (args.includes('--fix')) {
     expect(result.stderr).toContain('famiglio add standards secrets');
   });
 
+  it('skips a part that the project does not have', async () => {
+    await rm(file('skills-lock.json'));
+
+    const result = await famiglio('update');
+
+    expect(result.code).toBe(0);
+    expect(result.stderr).toContain('the project has no skills');
+  });
+
   describe('in a project without parts', () => {
     beforeEach(async () => {
       await rm(file('docs'), { recursive: true });
