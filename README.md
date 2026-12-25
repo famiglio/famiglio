@@ -4,10 +4,10 @@
 
 The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, for developers who start and maintain Famiglio projects.
 
-With one command, it will create a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. Later, the same tool will show what is missing or old in that repository, and update it.
+With one command, it creates a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. The same tool shows what is missing or old in that repository, and updates it.
 
 > [!NOTE]
-> Only `famiglio create`, with the `base` template, `famiglio add` and `famiglio doctor` work for now: the rest comes in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only the `base` template exists for now: the others come in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Contents
 
@@ -119,6 +119,22 @@ The JSON has a `version`, which changes only when a script that reads it could b
 | `status`  | `ok`, `missing`, `old`, `edited`, `off`, or `unknown` without a check |
 | `message` | What it found                                                         |
 | `fix`     | The command or the action that fixes it, or `null`                    |
+
+### Update the project
+
+```sh
+famiglio update           # everything
+famiglio update standards # only one part
+famiglio update --dry-run # only show what would change
+```
+
+It updates what `famiglio doctor` finds old, and only what the project already has:
+
+- `standards`: the ones in `docs/standards/`. It never touches the `*.local.md` files.
+- `skills`: the agent skills of the Famiglio repositories. Update the skills of others with `npx skills update`.
+- `versions`: Node.js and pnpm, with [rites](https://github.com/famiglio/rites), when the project has it.
+
+It keeps a standard or a skill that somebody edited, says so, and exits with 1. `--force` replaces it. It does not update the packages of the project, or the plugin of rede, which Claude Code updates.
 
 ## Set up
 
