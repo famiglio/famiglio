@@ -1,6 +1,6 @@
 # famiglio
 
-`famiglio` (`@famiglio/cli`) is the command-line tool of the Famiglio ecosystem. It creates a repository that is ready to work in, shows what is missing or old in it, and updates it. It downloads, combines and runs what the other Famiglio repositories publish: [rede](https://github.com/famiglio/rede), [spellbook](https://github.com/famiglio/spellbook), [rites](https://github.com/famiglio/rites) and [cantrips](https://github.com/famiglio/cantrips).
+`famiglio` is the command-line tool of the Famiglio ecosystem. It creates a repository that is ready to work in, shows what is missing or old in it, and updates it. It downloads, combines and runs what the other Famiglio repositories publish: [rede](https://github.com/famiglio/rede), [spellbook](https://github.com/famiglio/spellbook), [rites](https://github.com/famiglio/rites) and [cantrips](https://github.com/famiglio/cantrips).
 
 The work follows the plan in [#21](https://github.com/famiglio/famiglio/issues/21). `create`, with the `base` template, `add`, `doctor` and `update` work. `src/core/` holds what every command uses: the arguments, the errors and exit codes, the output, the questions, the programs that it starts, the settings and the safe paths. Use them, so that each command follows the same rules.
 
