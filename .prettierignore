@@ -115,3 +115,7 @@
 
 # Other files
 **/connect.lock
+
+# Exact copies of the standards of famiglio/rede, except the *.local.md files
+docs/standards/*.md
+!docs/standards/*.local.md

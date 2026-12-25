@@ -64,7 +64,7 @@ The files of a repository that exists can be the work of someone else: never ove
    @AGENTS.md
    ```
 
-10. Write `README.md`, as `repository/clear-readme` says: what the project is and who it is for, how to install it, and how to run its checks. For a public repository, add `CONTRIBUTING.md` and `SECURITY.md` too, as the `development-environment` and `vulnerabilities` standards say.
+10. Write `README.md`, as `repository/clear-readme` says: what the project is and who it is for, how to install it, and how to run its checks. Add its table of contents, as `repository/readme-contents` says. For a public repository, add `CONTRIBUTING.md` and `SECURITY.md` too, as the `development-environment` and `vulnerabilities` standards say.
 
 11. Check the result. Each file exists and is not empty, and no file that was there before has changed:
 

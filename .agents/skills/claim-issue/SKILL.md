@@ -14,12 +14,12 @@ allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/standards/**)
    ls docs/standards
    ```
 
-2. Read the `work-on-issue` standard in full. It has the rules for a claim, and these steps only say when to apply them:
-   - If the project has `docs/standards/work-on-issue.md`, read it, and not the one of the plugin.
-   - If it does not, read `${CLAUDE_PLUGIN_ROOT}/standards/work-on-issue.md`. It is in the plugin: the `standards/` folder is two levels above the folder of this skill.
-   - If the project has `docs/standards/work-on-issue.local.md`, read it too. It has the changes of the project, and wins where the two differ.
+2. Read two standards in full: `work-on-issue`, about the claims, and `planning`, about the issues that block others. They have the rules, and these steps only say when to apply them. For each one:
+   - If the project has `docs/standards/<standard>.md`, read it, and not the one of the plugin.
+   - If it does not, read `${CLAUDE_PLUGIN_ROOT}/standards/<standard>.md`. It is in the plugin: the `standards/` folder is two levels above the folder of this skill.
+   - If the project has `docs/standards/<standard>.local.md`, read it too. It has the changes of the project, and wins where the two differ.
 
-3. Read what the project says about claims, such as in `CONTRIBUTING.md`. Where it differs from the standard, follow the project.
+3. Read what the project says about claims, such as in `CONTRIBUTING.md`. Where it differs from the standards, follow the project.
 
 4. Find the issue. The user gives its number, such as `#12`, or its address. If they only describe it, look for it with `gh issue list --search "<words>"`, and ask which one if more than one fits. If they name none, ask for the number. Do not choose an issue for them.
 
@@ -27,7 +27,7 @@ allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/standards/**)
 
    ```sh
    gh api user --jq .login
-   gh issue view 12 --json number,title,body,state,labels,assignees,comments,url
+   gh issue view 12 --json number,title,body,state,labels,assignees,comments,url,blockedBy
    gh pr list --state all --search "12"
    gh issue list --search "assignee:@me"
    gh issue list --search "commenter:@me"
@@ -40,7 +40,8 @@ allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/standards/**)
    - **The last comment of that person says that they stopped:** it is free. Tell the user where the work is, such as the branch that the comment names.
    - **The user claimed it already:** say so, and do not write a second claim. If the date changed, offer a comment with the new one.
    - **It is closed:** say why, if the issue says it, and stop.
-   - **It is not ready**, as it waits for another issue, for an answer, or for the agreement that the standard asks for on a large change: tell the user, and ask if they still want it.
+   - **It is blocked:** an issue in `blockedBy` is still open, or it has the label `blocked`. Do not claim it, even if the user named it. Say what blocks it, with the link and who works on that, and offer to claim the blocker if it is free. If only the text names an issue that must come first, and that one is open, treat it in the same way.
+   - **It is not ready**, as it waits for an answer, or for the agreement that the standard asks for on a large change: tell the user, and ask if they still want it.
    - **The user has another claimed issue that is not finished:** name it, and ask which of the two they want to do. The standard says how many to have at a time.
 
 7. Find when the user expects to finish. It is their promise, so do not invent it: if they did not say it, ask. If nobody can answer, do not claim the issue, and say that the date is missing.

@@ -4,12 +4,7 @@
 
 The work follows the plan in [#21](https://github.com/famiglio/famiglio/issues/21). `create`, with the `base` template, `add`, `doctor` and `update` work. `src/core/` holds what every command uses: the arguments, the errors and exit codes, the output, the questions, the programs that it starts, the settings and the safe paths. Use them, so that each command follows the same rules.
 
-Write the code in small files:
-
-- One function in each file, with the same name: `readRecord` is in `read-record.ts`. The types and the constants that only it needs stay with it.
-- One folder for each command and subcommand, such as `src/commands/add/plugin/`. Its `index.ts` is the entry point, with the real code.
-- No barrels, which are files that only export other files: import from the file that defines the code.
-- A comment before each step of a longer function, which says what the step is for.
+Write the code in small files, as the [code structure](docs/standards/code-structure.md) standard says. Each command and subcommand has its own folder, such as `src/commands/add/plugin/`, and its `index.ts` is the entry point, with the real code.
 
 `templates/` holds the files that `create` writes, and npm publishes them with the package. `{{name}}`, `{{description}}`, `{{owner}}`, `{{author}}` and `{{year}}` take the values of the project. `.gitignore` is called `_gitignore` there, because npm leaves `.gitignore` out of a package. The `AGENTS.md` of a template is for the new project, and not for this repository.
 
@@ -30,3 +25,35 @@ Do not run `pnpm commit`: it waits for a person. Write the message with `git com
 ## Agent skills
 
 `.agents/skills/` has the skills of rede, rites, spellbook and cantrips, installed with the [`skills`](https://www.npmjs.com/package/skills) command and recorded in `skills-lock.json`. Do not edit them: update them with `npx skills update`. Claude Code gets the rede skills from the rede plugin, so `.claude/skills/` links only the others.
+
+## Standards
+
+Read the standard that covers your work. If `docs/standards/` also has a `<standard>.local.md` file, read it too: it has the changes of this project, and wins.
+
+- [AI agents](docs/standards/ai-agents.md), from rede 0.39.0
+- [Branch protection](docs/standards/branch-protection.md), from rede 0.39.0
+- [Code structure](docs/standards/code-structure.md), from rede 0.39.0
+- [Commit messages](docs/standards/commit-messages.md), from rede 0.39.0
+- [Dependencies](docs/standards/dependencies.md), from rede 0.39.0
+- [Development environment](docs/standards/development-environment.md), from rede 0.39.0
+- [Documentation](docs/standards/documentation.md), from rede 0.39.0
+- [Error handling](docs/standards/error-handling.md), from rede 0.39.0
+- [File names](docs/standards/filenames.md), from rede 0.39.0
+- [Git commits](docs/standards/git-commits.md), from rede 0.39.0
+- [Input validation](docs/standards/input-validation.md), from rede 0.39.0
+- [JavaScript](docs/standards/javascript.md), from rede 0.39.0
+- [Node.js](docs/standards/nodejs.md), from rede 0.39.0
+- [package.json](docs/standards/packagejson.md), from rede 0.39.0
+- [Planning](docs/standards/planning.md), from rede 0.39.0
+- [Pull requests](docs/standards/pull-requests.md), from rede 0.39.0
+- [Quality checks](docs/standards/quality-checks.md), from rede 0.39.0
+- [Releases](docs/standards/releases.md), from rede 0.39.0
+- [Repository](docs/standards/repository.md), from rede 0.39.0
+- [Runtime configuration](docs/standards/runtime-configuration.md), from rede 0.39.0
+- [Scripts](docs/standards/scripts.md), from rede 0.39.0
+- [Secrets](docs/standards/secrets.md), from rede 0.39.0
+- [Testing](docs/standards/testing.md), from rede 0.39.0
+- [TypeScript](docs/standards/typescript.md), from rede 0.39.0
+- [Vulnerabilities](docs/standards/vulnerabilities.md), from rede 0.39.0
+- [Work on an issue](docs/standards/work-on-issue.md), from rede 0.39.0
+- [Workflows](docs/standards/workflows.md), from rede 0.39.0
