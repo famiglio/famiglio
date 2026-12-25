@@ -13,7 +13,7 @@ We answer within 3 business days, and share our assessment within 10 business da
 
 ## Supported versions
 
-Only the latest commit on `main` gets fixes. No version of `@famiglio/cli` is published yet.
+Only the latest commit on `main` gets fixes. No version of `famiglio` is published yet.
 
 ## Scope
 

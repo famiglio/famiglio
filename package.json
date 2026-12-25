@@ -1,5 +1,5 @@
 {
-  "name": "@famiglio/cli",
+  "name": "famiglio",
   "version": "0.0.0",
   "description": "The command-line tool of the Famiglio ecosystem: create a repository that is ready to work in, and keep it up to date.",
   "repository": "github:famiglio/famiglio",
