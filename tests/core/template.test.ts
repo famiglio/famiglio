@@ -141,6 +141,21 @@ describe('mergePackage', () => {
     );
   });
 
+  it('puts a new field where the template has it', () => {
+    const base = '{"name":"moon","devDependencies":{},"engines":{}}';
+    const addition = '{"dependencies":{},"devDependencies":{},"bin":"z"}';
+
+    const merged = JSON.parse(mergePackage(base, addition)) as object;
+
+    expect(Object.keys(merged)).toEqual([
+      'name',
+      'dependencies',
+      'devDependencies',
+      'engines',
+      'bin',
+    ]);
+  });
+
   it.each([
     ['[]', '{}'],
     ['{}', 'null'],

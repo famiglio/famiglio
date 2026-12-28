@@ -1,0 +1,11 @@
+{
+  "about": "A Next.js app in TypeScript, with the App Router. The pages are in `src/app/`. The test of a file is next to it, such as `src/greet.test.ts`. Next.js changes often: before you use one of its APIs, read its guide in `node_modules/next/dist/docs/`.",
+  "build-note": "`lint:types` first writes the types of the routes in `.next/`, and `next-env.d.ts`. Git ignores them.\n\nNext.js has its own [telemetry](https://nextjs.org/telemetry), which is on by default. Set `NEXT_TELEMETRY_DISABLED=1` in your environment to turn it off.",
+  "checks": "`pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm test` and `pnpm build`",
+  "test-check": "- [ ] `pnpm test`\n- [ ] `pnpm build`",
+  "test-command": "   pnpm test\n   pnpm build",
+  "test-item": "- Run the tests: `pnpm test`\n- Build the app: `pnpm build`\n- Start the app while you work on it: `pnpm dev`. It does not end by itself",
+  "test-row": "| `test`                | Runs the tests in `src/` and `scripts/` with Vitest                                      | No            |\n| `dev`                 | Starts the app while you work on it, on http://localhost:3000                            | No            |\n| `build`               | Builds the app for production, in `.next/`                                               | Yes           |\n| `start`               | Starts the app that `build` made                                                         | No            |",
+  "test-step": "\n      - name: Test\n        run: pnpm test\n\n      - name: Build\n        run: pnpm build",
+  "tools-note": ""
+}

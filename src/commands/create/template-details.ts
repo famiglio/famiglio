@@ -42,4 +42,9 @@ export const TEMPLATE_DETAILS: Record<TemplateName, TemplateDetails> = {
     kinds: ['node', 'monorepo'],
     checks: ['lint+fmt:check', 'lint:types', 'test'],
   },
+  nextjs: {
+    summary: 'a Next.js app in TypeScript, with the App Router and Vitest',
+    kinds: ['node', 'web'],
+    checks: ['lint+fmt:check', 'lint:types', 'test', 'build'],
+  },
 };

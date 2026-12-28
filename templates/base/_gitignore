@@ -102,6 +102,7 @@ out/
 .vercel/
 .netlify/
 *.tsbuildinfo
+next-env.d.ts
 .eslintcache
 .stylelintcache
 .prettiercache

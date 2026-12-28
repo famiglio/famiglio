@@ -42,7 +42,7 @@ Each pull request runs these checks, most of them with the same scripts as your 
 
 | Check        | What it runs                                                |
 | ------------ | ----------------------------------------------------------- |
-| Code quality | `lint`, `lint:types` and `fmt`, and `test` if there is one  |
+| Code quality | `lint`, `lint:types`, `fmt`, and `test` and `build` if any  |
 | Configs      | `validate:config:lefthook` and `validate:config:renovate`   |
 | PR title     | Commitlint on the title, and `lint:commit`                  |
 | Workflows    | actionlint and zizmor on the workflows. No script runs them |
