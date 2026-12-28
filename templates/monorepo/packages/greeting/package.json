@@ -1,0 +1,22 @@
+{
+  "name": "@{{name}}/greeting",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Writes a greeting. Replace it with the first package of the project.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/greet.ts",
+  "scripts": {
+    ".cmd:tsc": "pnpm exec tsc",
+    ".cmd:vitest": "pnpm exec vitest",
+    "lint:types": "pnpm run .cmd:tsc --project tsconfig.json",
+    "test": "pnpm run .cmd:vitest run"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

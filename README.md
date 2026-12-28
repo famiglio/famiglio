@@ -7,7 +7,7 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it creates a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. The same tool shows what is missing or old in that repository, and updates it.
 
 > [!NOTE]
-> Only the `base` and `node` templates exist for now: the others come in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only the `base`, `node` and `monorepo` templates exist for now: the others come in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Contents
 
@@ -39,16 +39,17 @@ node dist/cli.js create ../my-project
 
 It writes the basic files of a repository in a new or empty folder, adds the [standards of rede](https://github.com/famiglio/rede/tree/main/standards) that every project needs and the agent skills of the tools that it uses, installs the tools that check the files, and makes the first commit. It needs Git, with your name and email, pnpm, and npx, which comes with Node.js.
 
-| Template | What it is for                                                                                                           |
-| -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `base`   | A repository in any language: Node.js and pnpm only run the checks                                                       |
-| `node`   | A Node.js project in TypeScript, with Vitest and the standards for Node.js. Its checks must pass before the first commit |
+| Template   | What it is for                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `base`     | A repository in any language: Node.js and pnpm only run the checks                                                       |
+| `node`     | A Node.js project in TypeScript, with Vitest and the standards for Node.js. Its checks must pass before the first commit |
+| `monorepo` | Several apps and packages in Node.js and TypeScript, with a pnpm workspace and Turborepo. Its checks must pass too       |
 
 | Option                 | What it sets                                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------------------------------- |
 | `--owner <owner>`      | The GitHub user or organization. Without it, `famiglio` asks, or takes your user in `gh`                 |
 | `--description <text>` | What the project is, in one line                                                                         |
-| `--template <name>`    | The template: `base` or `node`. Without it, `base`                                                       |
+| `--template <name>`    | The template: `base`, `node` or `monorepo`. Without it, `base`                                           |
 | `--no-standards`       | Does not add the standards of rede                                                                       |
 | `--skills <names>`     | The [agent skills](#add-the-skills) to add, such as `rites,cantrips`, or `none`. Without it, all of them |
 | `--no-install`         | Does not install the tools. Run `pnpm install` later                                                     |

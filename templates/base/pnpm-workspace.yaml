@@ -1,6 +1,7 @@
 # pnpm settings
 # Documentation: https://pnpm.io/settings
 
+# {{place:workspace}}
 allowBuilds:
   lefthook: false # The prepare script installs the Git hooks.
 

@@ -634,7 +634,7 @@ describe('create', () => {
     expect(await readdir(path.join(place.work, 'moon'))).toEqual([]);
   });
 
-  describe('with the node template', () => {
+  describe('with a template for Node.js', () => {
     beforeEach(async () => {
       await fake('node', '');
     });
@@ -673,6 +673,22 @@ exit 0`,
       expect(
         await readdir(path.join(place.work, 'moon/docs/standards')),
       ).toEqual(['git-commits.md', 'secrets.md', 'testing.md']);
+    });
+
+    it('creates a monorepo with its own standards and the same checks', async () => {
+      const result = await create(['moon', '--template', 'monorepo']);
+      const target = path.join(place.work, 'moon');
+
+      expect(result.code).toBe(0);
+      expect(await readdir(path.join(target, 'docs/standards'))).toEqual([
+        'git-commits.md',
+        'monorepos.md',
+        'secrets.md',
+        'testing.md',
+      ]);
+      expect(await readFile(path.join(place.bin, 'pnpm.log'), 'utf8')).toBe(
+        'install --no-frozen-lockfile\nrun lint+fmt:check\nrun lint:types\nrun test\n',
+      );
     });
 
     it('makes no commit when a check fails, and says why', async () => {

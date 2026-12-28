@@ -29,6 +29,16 @@ const VALUES = {
   year: '2026',
 };
 
+/**
+ * Reads a file of a new project.
+ * @param folder - The folder of the project.
+ * @param file - The path of the file, inside the project.
+ * @returns Its text.
+ */
+async function readIn(folder: string, file: string): Promise<string> {
+  return readFile(path.join(folder, file), 'utf8');
+}
+
 describe('fillPlaceholders', () => {
   it('puts the values in the text as they are', () => {
     expect(
@@ -234,6 +244,39 @@ describe('writeTemplate', () => {
     expect(JSON.parse(await read(RECORD_FILE))).toMatchObject({
       template: 'node',
     });
+  });
+
+  it('gives one version of each shared dependency to the monorepo', async () => {
+    const target = await temporaryFolder();
+    const others = await temporaryFolder();
+
+    await writeTemplate('monorepo', target, VALUES);
+    await writeTemplate('node', others, VALUES);
+
+    const root = await readIn(target, 'package.json');
+    const workspace = await readIn(target, 'pnpm-workspace.yaml');
+    const node = JSON.parse(await readIn(others, 'package.json')) as {
+      devDependencies: Record<string, string>;
+    };
+
+    // The catalog repeats the versions of the other templates: keep them equal.
+    for (const name of ['typescript', 'vitest']) {
+      expect(workspace).toContain(
+        `\n  ${name}: ${String(node.devDependencies[name])}\n`,
+      );
+      expect(
+        JSON.parse(await readIn(target, 'packages/greeting/package.json')),
+      ).toMatchObject({
+        name: '@moon/greeting',
+        devDependencies: { [name]: 'catalog:' },
+      });
+    }
+
+    expect(JSON.parse(root)).toMatchObject({
+      name: 'moon',
+      devDependencies: { typescript: 'catalog:' },
+    });
+    expect(workspace).toContain('\nallowBuilds:\n');
   });
 
   it.each(TEMPLATES)(

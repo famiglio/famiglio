@@ -1,0 +1,22 @@
+// Turborepo configuration
+// Documentation: https://turborepo.dev/docs/reference/configuration
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  // The tsconfig.json of each package extends the one of the repository.
+  "globalDependencies": ["tsconfig.json"],
+  "tasks": {
+    // The packages use the source of each other, without a build. This task runs
+    // nothing: it makes a change in a package count for the ones that use it too.
+    "transit": {
+      "dependsOn": ["^transit"],
+    },
+    "lint:types": {
+      "dependsOn": ["transit"],
+      "outputs": [],
+    },
+    "test": {
+      "dependsOn": ["transit"],
+      "outputs": [],
+    },
+  },
+}
