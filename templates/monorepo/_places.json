@@ -1,6 +1,6 @@
 {
   "about": "A monorepo of Node.js packages in TypeScript, with a pnpm workspace and Turborepo. What we run or deploy is in `apps/`, and what other code uses is in `packages/`. Node.js runs the TypeScript files as they are, without a build, so use only syntax that disappears with the types. The test of a file is next to it, such as `packages/greeting/src/greet.test.ts`. A dependency that several packages use has its version in the `catalog` of `pnpm-workspace.yaml`.",
-  "build-note": "Turborepo runs `lint:types` and `test` in each package, and only where something changed. A new package needs both scripts, as `packages/greeting/` has them. There is no build: Node.js runs the TypeScript files as they are.",
+  "build-note": "Turborepo runs `lint:types` and `test` in each package, and only where something changed. A new package needs both scripts, as `packages/greeting/` has them. There is no build: Node.js runs the TypeScript files as they are.\n\nTurborepo has its own [telemetry](https://turborepo.dev/docs/telemetry), which is on by default. Set `DO_NOT_TRACK=1` in your environment to turn it off.",
   "checks": "`pnpm lint+fmt:check`, `pnpm lint:types` and `pnpm test`",
   "test-check": "- [ ] `pnpm test`",
   "test-command": "   pnpm test",
