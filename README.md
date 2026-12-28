@@ -47,9 +47,12 @@ It writes the basic files of a repository in a new or empty folder, adds the [st
 | `--no-standards`       | Does not add the standards of rede                                                                       |
 | `--skills <names>`     | The [agent skills](#add-the-skills) to add, such as `rites,cantrips`, or `none`. Without it, all of them |
 | `--no-install`         | Does not install the tools. Run `pnpm install` later                                                     |
+| `--github <access>`    | Also creates the repository on GitHub, `private` or `public`, and pushes the first commit                |
 | `--yes`                | Takes every default, and asks nothing                                                                    |
 
 `famiglio` asks for what is missing in a terminal. The new project keeps a record of the files that `famiglio` wrote in `.config/famiglio/famiglio.json`. Its `CONTRIBUTING.md` says which settings to apply on GitHub.
+
+With `--github`, or when you choose it in a terminal, `famiglio` creates the repository with [`gh`](https://cli.github.com), which must be logged in. It stops before it writes anything if the repository exists, and it changes no settings on GitHub.
 
 `famiglio` exits with 0 when everything worked, 1 for a problem, and 2 for a wrong use of the command, such as an unknown option. Results go to stdout, and errors to stderr. An error says what failed, why, and what to do next.
 
