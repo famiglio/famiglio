@@ -4,6 +4,7 @@
  */
 
 import type { Need } from '../../core/process/check-programs.ts';
+import { TEMPLATE_DETAILS } from './template-details.ts';
 import type { TemplateName } from './templates.ts';
 
 /**
@@ -22,7 +23,7 @@ export function neededPrograms(
 ): Need[] {
   const needs: Need[] = [{ program: 'git', why: 'to make the first commit' }];
 
-  if (shouldInstall && template === 'node') {
+  if (shouldInstall && TEMPLATE_DETAILS[template].checks.length > 0) {
     needs.push({ program: 'node', why: 'to run the checks of the project' });
   }
 

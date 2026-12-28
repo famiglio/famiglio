@@ -5,7 +5,7 @@
 /**
  * The templates that `create` knows.
  */
-export const TEMPLATES = ['base', 'node'] as const;
+export const TEMPLATES = ['base', 'node', 'monorepo'] as const;
 
 /**
  * The name of a template.

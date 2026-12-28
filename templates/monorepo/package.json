@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    ".cmd:turbo": "pnpm exec turbo run",
+    "lint:types": "pnpm run .cmd:tsc --project tsconfig.json && pnpm run .cmd:turbo lint:types",
+    "test": "pnpm run .cmd:turbo test"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17",
+    "typescript": "catalog:"
+  }
+}

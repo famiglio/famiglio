@@ -20,6 +20,7 @@ const KINDS: Record<string, string[]> = {
   secrets: ['all'],
   python: ['python'],
   testing: ['node', 'python'],
+  monorepos: ['monorepo'],
 };
 
 /**

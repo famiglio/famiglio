@@ -25,4 +25,8 @@ export interface TemplateDetails {
 export const TEMPLATE_DETAILS: Record<TemplateName, TemplateDetails> = {
   base: { kinds: ['all'], checks: [] },
   node: { kinds: ['node'], checks: ['lint+fmt:check', 'lint:types', 'test'] },
+  monorepo: {
+    kinds: ['node', 'monorepo'],
+    checks: ['lint+fmt:check', 'lint:types', 'test'],
+  },
 };
