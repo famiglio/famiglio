@@ -11,12 +11,14 @@ import type { TemplateName } from './templates.ts';
  * @param template - The template of the project.
  * @param shouldInstall - True to install the tools of the project.
  * @param canAddSkills - False when the person wants no skills.
+ * @param requiresGithub - True to create the repository on GitHub.
  * @returns The programs, and why.
  */
 export function neededPrograms(
   template: TemplateName,
   shouldInstall: boolean,
   canAddSkills: boolean,
+  requiresGithub: boolean,
 ): Need[] {
   const needs: Need[] = [{ program: 'git', why: 'to make the first commit' }];
 
@@ -30,6 +32,10 @@ export function neededPrograms(
 
   if (canAddSkills) {
     needs.push({ program: 'npx', why: 'to get the agent skills' });
+  }
+
+  if (requiresGithub) {
+    needs.push({ program: 'gh', why: 'to create the repository on GitHub' });
   }
 
   return needs;

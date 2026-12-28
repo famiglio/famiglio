@@ -5,6 +5,7 @@
 import type { Rede } from '../../core/rede/rede.ts';
 import type { SkillSource } from '../../core/skills/skill-sources.ts';
 import type { TemplateName } from './templates.ts';
+import type { Visibility } from './visibilities.ts';
 
 /**
  * What the person wants to create.
@@ -42,4 +43,8 @@ export interface CreateRequest {
    * True to install the tools of the project.
    */
   install: boolean;
+  /**
+   * Who can see the repository on GitHub, or undefined to create none there.
+   */
+  github: Visibility | undefined;
 }

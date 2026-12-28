@@ -56,6 +56,26 @@ async function fake(name: string, script: string): Promise<void> {
 }
 
 /**
+ * Adds a fake `gh`, which is logged in as luna.
+ * @param repo - What it does when it looks for the repository.
+ * @param creation - What it does when it creates the repository.
+ */
+async function fakeGh(repo: string, creation = 'exit 0'): Promise<void> {
+  await fake(
+    'gh',
+    `case "$1 $2" in\n"api user") echo luna ;;\n"repo create") ${creation} ;;\n*) ${repo} ;;\nesac`,
+  );
+}
+
+/**
+ * Reads how the fake `gh` was used.
+ * @returns The arguments, with one line for each time.
+ */
+async function ghLog(): Promise<string> {
+  return readFile(path.join(place.bin, 'gh.log'), 'utf8');
+}
+
+/**
  * Runs `famiglio create`.
  * @param args - The arguments after `create`.
  * @param answers - The lines of a person in a terminal, if there is one.
@@ -345,6 +365,163 @@ describe('create', () => {
     });
   });
 
+  describe('on GitHub', () => {
+    const free = 'echo "gh: Not Found (HTTP 404)" >&2; exit 1';
+
+    it.each(['private', 'public'])(
+      'creates a %s repository for the owner after the first commit',
+      async (visibility) => {
+        // The fake fails when there is no commit to push yet.
+        await fakeGh(free, 'git rev-parse --verify HEAD');
+
+        const result = await create([
+          'moon',
+          '--owner',
+          'coven',
+          '--github',
+          visibility,
+        ]);
+
+        expect(result.stderr).not.toContain('famiglio:');
+        expect(result.code).toBe(0);
+        expect(result.stdout).toContain(
+          `coven/moon is on GitHub, and is ${visibility}`,
+        );
+        expect(await ghLog()).toBe(
+          [
+            'api user --jq .login',
+            'api repos/coven/moon --jq .html_url',
+            `repo create coven/moon --${visibility} --source=. --remote=origin --push`,
+            '',
+          ].join('\n'),
+        );
+      },
+    );
+
+    it.each([[[]], [['--yes']]])(
+      'creates nothing there without the option, with %j',
+      async (args) => {
+        await fakeGh(free);
+
+        const result = await create(['moon', ...args]);
+
+        expect(result.code).toBe(0);
+        expect(await ghLog()).toBe('api user --jq .login\n');
+      },
+    );
+
+    it.each(['', 'secret'])('refuses "%s" as a value', async (value) => {
+      const result = await create(['moon', `--github=${value}`]);
+
+      expect(result.code).toBe(2);
+      expect(result.stderr).toContain(`"${value}" is not a value of --github`);
+      expect(await readdir(place.work)).toEqual([]);
+    });
+
+    it('needs gh', async () => {
+      await rm(path.join(place.bin, 'gh'));
+
+      const result = await create([
+        'moon',
+        '--owner',
+        'luna',
+        '--github',
+        'private',
+      ]);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('gh is missing');
+      expect(await readdir(place.work)).toEqual([]);
+    });
+
+    it('needs gh to be logged in, also with --owner', async () => {
+      await fake('gh', 'echo "not logged in" >&2; exit 4');
+
+      const result = await create([
+        'moon',
+        '--owner',
+        'luna',
+        '--github',
+        'private',
+      ]);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('not logged in');
+      expect(result.stderr).toContain('gh auth login');
+      expect(await readdir(place.work)).toEqual([]);
+    });
+
+    it.each([
+      [
+        'the repository exists',
+        'echo https://github.com/luna/moon',
+        'luna/moon exists on GitHub already',
+      ],
+      [
+        'GitHub does not say if it exists',
+        'echo "HTTP 502" >&2; exit 1',
+        'GitHub did not say if luna/moon exists',
+      ],
+    ])('writes nothing when %s', async (_case, repo, message) => {
+      await fakeGh(repo);
+
+      const result = await create(['moon', '--github', 'private']);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain(message);
+      expect(await readdir(place.work)).toEqual([]);
+      expect(await ghLog()).not.toContain('repo create');
+    });
+
+    it.each([
+      [
+        'the creation',
+        'echo "not allowed" >&2; exit 1',
+        'run there: gh repo create luna/moon --private',
+      ],
+      [
+        'the push',
+        'git remote add origin x; echo "not allowed" >&2; exit 1',
+        'run there: git push --set-upstream origin main',
+      ],
+    ])(
+      'keeps the project when %s fails, and says how to continue',
+      async (_case, creation, next) => {
+        await fakeGh(free, creation);
+
+        const result = await create(['moon', '--github', 'private']);
+
+        expect(result.code).toBe(1);
+        expect(result.stderr).toContain('not allowed');
+        expect(result.stderr).toContain(next);
+        expect(result.stderr).not.toContain('delete them');
+        expect(result.stdout).toContain('moon is ready in');
+      },
+    );
+
+    it.each([
+      ['public', true],
+      ['', false],
+    ])(
+      'asks in a terminal, and with the answer "%s" creates it: %s',
+      async (answer, isCreated) => {
+        await fakeGh(free);
+
+        const result = await create(
+          ['moon'],
+          ['', answer, 'A full moon.', 'none'],
+        );
+
+        expect(result.code).toBe(0);
+        expect(result.stderr).toContain('? Create luna/moon on GitHub');
+
+        const log = await ghLog();
+
+        expect(log.includes('repo create luna/moon --public')).toBe(isCreated);
+      },
+    );
+  });
+
   it('leaves nothing when Git does not know the person', async () => {
     await writeFile(path.join(place.work, '../.gitconfig'), '');
     await useFakeRede(path.dirname(place.work));
@@ -451,7 +628,7 @@ exit 0`,
     });
 
     it('uses the template that the person chooses in a terminal', async () => {
-      const result = await create(['moon'], ['node', '', 'none']);
+      const result = await create(['moon'], ['node', 'no', '', 'none']);
 
       expect(result.code).toBe(0);
       expect(existsSync(path.join(place.work, 'moon/src/greet.ts'))).toBe(true);

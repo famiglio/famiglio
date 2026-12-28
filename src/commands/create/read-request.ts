@@ -13,6 +13,9 @@ import { downloadRede } from '../../core/rede/download-rede.ts';
 import { SKILLS } from '../../core/skills/skill-sources.ts';
 import { validateOwner } from '../../core/validate/validate-owner.ts';
 import { validateProjectName } from '../../core/validate/validate-project-name.ts';
+import { askVisibility } from './ask-visibility.ts';
+import { checkLogin } from './check-login.ts';
+import { checkRepository } from './check-repository.ts';
 import { checkTarget } from './check-target.ts';
 import type { CreateRequest } from './create-request.ts';
 import { DEFAULT_SKILLS } from './default-skills.ts';
@@ -21,6 +24,7 @@ import { ownerFromGh } from './owner-from-gh.ts';
 import { readSkills } from './read-skills.ts';
 import { readTemplate } from './read-template.ts';
 import { readTextOption } from './read-text-option.ts';
+import { readVisibility } from './read-visibility.ts';
 import { type TemplateName, TEMPLATES } from './templates.ts';
 
 /**
@@ -39,6 +43,7 @@ export async function readRequest(
 ): Promise<CreateRequest> {
   const { positionals, values, usage } = input;
   const givenTemplate = readTemplate(values, usage);
+  const givenVisibility = readVisibility(values, usage);
   const shouldInstall = values['install'] === true;
 
   // 1. The folder, which also gives the name of the project.
@@ -73,18 +78,41 @@ export async function readRequest(
     }));
 
   await checkPrograms(
-    neededPrograms(template, shouldInstall, givenSkills?.length !== 0),
+    neededPrograms(
+      template,
+      shouldInstall,
+      givenSkills?.length !== 0,
+      givenVisibility !== undefined,
+    ),
     context.settings.path,
   );
 
+  if (givenVisibility !== undefined) {
+    await checkLogin(context);
+  }
+
   // 3. Ask for what the options do not say.
-  const owner =
+  const owner = validateOwner(
     givenOwner ??
-    (await ownerFromGh(context)) ??
-    (await prompter.text({
-      message: 'GitHub user or organization',
-      option: '--owner',
-    }));
+      (await ownerFromGh(context)) ??
+      (await prompter.text({
+        message: 'GitHub user or organization',
+        option: '--owner',
+      })),
+    usage,
+  );
+
+  // Without a person to ask, only the option creates something on GitHub.
+  const canAsk = context.settings.interactive && values['yes'] !== true;
+  const repository = `${owner}/${name}`;
+  const github =
+    givenVisibility ??
+    (canAsk ? await askVisibility(repository, context, prompter) : undefined);
+
+  if (github !== undefined) {
+    await checkRepository(repository, context);
+  }
+
   const description =
     readTextOption(values, 'description') ??
     (await prompter.text({
@@ -121,7 +149,8 @@ export async function readRequest(
     template,
     // A line break would leave the line of the template.
     description: description.replaceAll(/\s+/g, ' ').trim(),
-    owner: validateOwner(owner, usage),
+    owner,
     install: shouldInstall,
+    github,
   };
 }
