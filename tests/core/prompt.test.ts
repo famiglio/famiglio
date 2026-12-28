@@ -132,6 +132,23 @@ describe('in a terminal', () => {
     expect(output.text).toContain('  1. base (default)\n  2. node\n> ');
   });
 
+  it('says what each choice is, and still takes its name', async () => {
+    const { ask, output } = prompter({ lines: ['node'] });
+
+    await expect(
+      ask.choose({
+        message: 'Template',
+        option: '--template',
+        choices: ['base', 'node'] as const,
+        describe: (choice) => `the ${choice} one`,
+        default: 'base',
+      }),
+    ).resolves.toBe('node');
+    expect(output.text).toContain(
+      '  1. base (default): the base one\n  2. node: the node one\n> ',
+    );
+  });
+
   it('fails with a problem when the input ends before the answer', async () => {
     const { ask } = prompter({ lines: [] });
 

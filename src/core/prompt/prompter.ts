@@ -32,6 +32,10 @@ export interface Choice<T extends string> extends Question<T> {
    * The answers that the person can choose.
    */
   choices: readonly T[];
+  /**
+   * Says what a choice is, in a few words. Without it, the list has only names.
+   */
+  describe?: (choice: T) => string;
 }
 
 /**

@@ -58,7 +58,7 @@ It writes the basic files of a repository in a new or empty folder, adds the [st
 
 `famiglio` asks for what is missing in a terminal. The new project keeps a record of the files that `famiglio` wrote in `.config/famiglio/famiglio.json`. Its `CONTRIBUTING.md` says which settings to apply on GitHub.
 
-With `--github`, or when you choose it in a terminal, `famiglio` creates the repository with [`gh`](https://cli.github.com), which must be logged in. It changes no settings on GitHub. Before it writes anything, it stops if the repository exists, or if you cannot create repositories for that owner.
+With `--github`, or when you choose it in a terminal, `famiglio` creates the repository with [`gh`](https://cli.github.com), which must be logged in. It changes no settings on GitHub. If you choose `public` in a terminal, it asks you to confirm. Before it writes anything, it stops if the repository exists, or if you cannot create repositories for that owner.
 
 The creation can still fail after the first commit, for example when an organization allows only private or only public repositories: `famiglio` cannot check that before. The project then stays on your computer, and the error says how to continue.
 

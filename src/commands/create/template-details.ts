@@ -9,6 +9,10 @@ import type { TemplateName } from './templates.ts';
  */
 export interface TemplateDetails {
   /**
+   * What the template is for, in a few words, for the list of the question.
+   */
+  summary: string;
+  /**
    * The kinds of project in rede, which choose the standards. Each kind also
    * brings the standards for all projects.
    */
@@ -23,9 +27,18 @@ export interface TemplateDetails {
  * The details of each template.
  */
 export const TEMPLATE_DETAILS: Record<TemplateName, TemplateDetails> = {
-  base: { kinds: ['all'], checks: [] },
-  node: { kinds: ['node'], checks: ['lint+fmt:check', 'lint:types', 'test'] },
+  base: {
+    summary: 'a repository in any language, without code',
+    kinds: ['all'],
+    checks: [],
+  },
+  node: {
+    summary: 'a Node.js project in TypeScript, with Vitest',
+    kinds: ['node'],
+    checks: ['lint+fmt:check', 'lint:types', 'test'],
+  },
   monorepo: {
+    summary: 'several apps and packages, with a pnpm workspace and Turborepo',
     kinds: ['node', 'monorepo'],
     checks: ['lint+fmt:check', 'lint:types', 'test'],
   },

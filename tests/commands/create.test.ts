@@ -362,7 +362,9 @@ describe('create', () => {
       );
 
       expect(result.code).toBe(0);
-      expect(result.stderr).toContain('1. base (default)\n  2. node\n');
+      expect(result.stderr).toMatch(
+        / 1\. base \(default\): \S.*\n {2}2\. node: \S.*\n {2}3\. monorepo: \S/,
+      );
       expect(result.stderr).toContain('? GitHub user or organization: ');
       expect(result.stderr).toContain('or none (rites cantrips spellbook): ');
       expect(existsSync(path.join(place.bin, 'npx.log'))).toBe(false);
@@ -589,26 +591,47 @@ describe('create', () => {
     );
 
     it.each([
-      ['public', true],
-      ['', false],
+      ['private', [], 'private'],
+      ['public', ['yes'], 'public'],
+      ['public', ['no'], undefined],
+      ['public', [''], undefined],
+      ['', [], undefined],
     ])(
-      'asks in a terminal, and with the answer "%s" creates it: %s',
-      async (answer, isCreated) => {
+      'asks in a terminal, and with the answers "%s" and %j creates: %s',
+      async (answer, confirmation, visibility) => {
         await fakeGh(free);
 
         const result = await create(
           ['moon'],
-          ['', '', answer, 'A full moon.', 'none'],
+          ['', '', answer, 'A full moon.', 'none', ...confirmation],
         );
-
-        expect(result.code).toBe(0);
-        expect(result.stderr).toContain('? Create luna/moon on GitHub');
-
         const log = await ghLog();
 
-        expect(log.includes('repo create luna/moon --public')).toBe(isCreated);
+        expect(result.code).toBe(0);
+        expect(result.stdout).toContain('moon is ready in');
+        expect(result.stderr).toContain('? Create luna/moon on GitHub');
+        // Only a public repository needs a second answer.
+        expect(result.stderr.includes('? Everyone can see luna/moon')).toBe(
+          answer === 'public',
+        );
+        expect(/repo create luna\/moon --(\w+)/.exec(log)?.[1]).toBe(
+          visibility,
+        );
       },
     );
+
+    it('does not ask to confirm --github public in a terminal', async () => {
+      await fakeGh(free);
+
+      const result = await create(
+        ['moon', '--github', 'public'],
+        ['', '', 'A full moon.', 'none'],
+      );
+
+      expect(result.code).toBe(0);
+      expect(result.stderr).not.toContain('Everyone can see');
+      expect(result.stdout).toContain('luna/moon is on GitHub, and is public');
+    });
   });
 
   it('leaves nothing when Git does not know the person', async () => {
