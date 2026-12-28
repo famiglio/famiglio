@@ -21,6 +21,7 @@ const KINDS: Record<string, string[]> = {
   python: ['python'],
   testing: ['node', 'python'],
   monorepos: ['monorepo'],
+  accessibility: ['web'],
 };
 
 /**
