@@ -1,6 +1,6 @@
 /**
- * @file Creates the project: the files, the standards, the skills, the tools
- *   and the first commit.
+ * @file Creates the project: the files, the standards, the skills, the tools,
+ *   the checks and the first commit.
  */
 
 import { mkdir, rm } from 'node:fs/promises';
@@ -17,6 +17,7 @@ import { chooseStandards } from '../../core/standards/choose-standards.ts';
 import { writeTemplate } from '../../core/template/write-template.ts';
 import type { CreateRequest } from './create-request.ts';
 import { gitSetting } from './git-setting.ts';
+import { TEMPLATE_DETAILS } from './template-details.ts';
 import { withLeftovers } from './with-leftovers.ts';
 
 /**
@@ -38,6 +39,7 @@ export async function createProject(
 ): Promise<void> {
   const { target, name } = request;
   const { output } = context;
+  const { kinds, checks } = TEMPLATE_DETAILS[request.template];
 
   // Remember if the folder is ours, to know what to delete after a failure.
   const isNew = (await folderState(target)) === 'missing';
@@ -83,11 +85,10 @@ export async function createProject(
     if (request.rede !== undefined) {
       const { rede } = request;
 
-      // The base template has no language, so it needs only what is for all.
       await addStandards(
         target,
         rede,
-        chooseStandards(rede, [], ['all'], ''),
+        chooseStandards(rede, [], kinds, ''),
         false,
       );
     }
@@ -105,7 +106,16 @@ export async function createProject(
       await start('pnpm', ['install', '--no-frozen-lockfile']);
     }
 
-    // 6. Commit everything, so that the project starts clean.
+    // 6. Run the checks, so that the first commit is one that passes them.
+    if (request.install && checks.length > 0) {
+      output.step('Running the checks of the project');
+
+      for (const check of checks) {
+        await start('pnpm', ['run', check]);
+      }
+    }
+
+    // 7. Commit everything, so that the project starts clean.
     output.step('Making the first commit');
     await start('git', ['add', '--all']);
     await start('git', ['commit', '--message', COMMIT_MESSAGE]);
@@ -115,9 +125,17 @@ export async function createProject(
 
   output.done(`${name} is ready in ${target}`);
 
-  if (!request.install) {
+  if (request.install) {
+    return;
+  }
+
+  output.warn(
+    'the tools are not installed. Run pnpm install in the project, and commit pnpm-lock.yaml: the checks on GitHub need it.',
+  );
+
+  if (checks.length > 0) {
     output.warn(
-      'the tools are not installed. Run pnpm install in the project, and commit pnpm-lock.yaml: the checks on GitHub need it.',
+      `the checks did not run. After the install, run ${checks.map((check) => `pnpm ${check}`).join(', ')}.`,
     );
   }
 }

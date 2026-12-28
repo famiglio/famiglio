@@ -4,18 +4,25 @@
  */
 
 import type { Need } from '../../core/process/check-programs.ts';
+import type { TemplateName } from './templates.ts';
 
 /**
  * Lists the programs that `create` needs.
+ * @param template - The template of the project.
  * @param shouldInstall - True to install the tools of the project.
  * @param canAddSkills - False when the person wants no skills.
  * @returns The programs, and why.
  */
 export function neededPrograms(
+  template: TemplateName,
   shouldInstall: boolean,
   canAddSkills: boolean,
 ): Need[] {
   const needs: Need[] = [{ program: 'git', why: 'to make the first commit' }];
+
+  if (shouldInstall && template === 'node') {
+    needs.push({ program: 'node', why: 'to run the checks of the project' });
+  }
 
   if (shouldInstall) {
     needs.push({ program: 'pnpm', why: 'to install the tools' });
