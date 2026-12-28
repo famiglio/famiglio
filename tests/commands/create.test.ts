@@ -59,11 +59,16 @@ async function fake(name: string, script: string): Promise<void> {
  * Adds a fake `gh`, which is logged in as luna.
  * @param repo - What it does when it looks for the repository.
  * @param creation - What it does when it creates the repository.
+ * @param owner - What GitHub says about the owner, in JSON.
  */
-async function fakeGh(repo: string, creation = 'exit 0'): Promise<void> {
+async function fakeGh(
+  repo: string,
+  creation = 'exit 0',
+  owner = '{"__typename":"Organization","viewerCanCreateRepositories":true}',
+): Promise<void> {
   await fake(
     'gh',
-    `case "$1 $2" in\n"api user") echo luna ;;\n"repo create") ${creation} ;;\n*) ${repo} ;;\nesac`,
+    `case "$1 $2" in\n"api user") echo luna ;;\n"api graphql") echo '{"data":{"repositoryOwner":${owner}}}' ;;\n"repo create") ${creation} ;;\n*) ${repo} ;;\nesac`,
   );
 }
 
@@ -365,6 +370,35 @@ describe('create', () => {
     });
   });
 
+  it.each([
+    ['', 'luna'],
+    ['coven', 'coven'],
+  ])(
+    'offers the user of gh as the owner, and with the answer "%s" takes %s',
+    async (answer, owner) => {
+      const result = await create(
+        ['moon'],
+        ['', answer, 'no', 'A full moon.', 'none'],
+      );
+
+      expect(result.code).toBe(0);
+      expect(result.stderr).toContain('? GitHub user or organization (luna): ');
+      expect(
+        await readFile(path.join(place.work, 'moon/SECURITY.md'), 'utf8'),
+      ).toContain(`https://github.com/${owner}/moon/`);
+    },
+  );
+
+  it('does not ask for the owner in a terminal with --yes', async () => {
+    const result = await create(['moon', '--yes'], []);
+
+    expect(result.code).toBe(0);
+    expect(result.stderr).not.toContain('?');
+    expect(
+      await readFile(path.join(place.work, 'moon/SECURITY.md'), 'utf8'),
+    ).toContain('https://github.com/luna/moon/');
+  });
+
   describe('on GitHub', () => {
     const free = 'echo "gh: Not Found (HTTP 404)" >&2; exit 1';
 
@@ -387,9 +421,13 @@ describe('create', () => {
         expect(result.stdout).toContain(
           `coven/moon is on GitHub, and is ${visibility}`,
         );
-        expect(await ghLog()).toBe(
+
+        const log = await ghLog();
+
+        expect(log.replace(/ -f query=.*/, '')).toBe(
           [
             'api user --jq .login',
+            'api graphql -f login=coven',
             'api repos/coven/moon --jq .html_url',
             `repo create coven/moon --${visibility} --source=. --remote=origin --push`,
             '',
@@ -452,6 +490,57 @@ describe('create', () => {
     });
 
     it.each([
+      ['null', 'GitHub has no user or organization with this name'],
+      [
+        '{"__typename":"Organization","viewerCanCreateRepositories":false}',
+        'The organization does not let you create repositories',
+      ],
+      ['{"__typename":"User","isViewer":false}', 'It is another user'],
+      ['"?"', 'GitHub did not say if you can create repositories for coven'],
+    ])(
+      'writes nothing when GitHub says %s about the owner',
+      async (owner, message) => {
+        await fakeGh(free, 'exit 0', owner);
+
+        const result = await create([
+          'moon',
+          '--owner',
+          'coven',
+          '--github',
+          'private',
+        ]);
+
+        expect(result.code).toBe(1);
+        expect(result.stderr).toContain('for coven');
+        expect(result.stderr).toContain(message);
+        expect(await readdir(place.work)).toEqual([]);
+        expect(await ghLog()).not.toContain('repo create');
+      },
+    );
+
+    it('creates a repository for the person', async () => {
+      await fakeGh(free, 'exit 0', '{"__typename":"User","isViewer":true}');
+
+      const result = await create(['moon', '--github', 'private']);
+
+      expect(result.code).toBe(0);
+      expect(result.stdout).toContain('luna/moon is on GitHub');
+    });
+
+    it('writes nothing when the question about the owner fails', async () => {
+      await fake(
+        'gh',
+        'case "$2" in user) echo luna ;; *) echo "HTTP 502" >&2; exit 1 ;; esac',
+      );
+
+      const result = await create(['moon', '--github', 'private']);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('HTTP 502');
+      expect(await readdir(place.work)).toEqual([]);
+    });
+
+    it.each([
       [
         'the repository exists',
         'echo https://github.com/luna/moon',
@@ -509,7 +598,7 @@ describe('create', () => {
 
         const result = await create(
           ['moon'],
-          ['', answer, 'A full moon.', 'none'],
+          ['', '', answer, 'A full moon.', 'none'],
         );
 
         expect(result.code).toBe(0);
@@ -628,7 +717,7 @@ exit 0`,
     });
 
     it('uses the template that the person chooses in a terminal', async () => {
-      const result = await create(['moon'], ['node', 'no', '', 'none']);
+      const result = await create(['moon'], ['node', '', 'no', '', 'none']);
 
       expect(result.code).toBe(0);
       expect(existsSync(path.join(place.work, 'moon/src/greet.ts'))).toBe(true);
