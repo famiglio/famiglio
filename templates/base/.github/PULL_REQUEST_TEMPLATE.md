@@ -16,4 +16,5 @@ Closes #
 
 - [ ] `pnpm lint+fmt:check`
 - [ ] `pnpm lint:types`
+  {{place:test-check}}
 - [ ] I read the whole diff

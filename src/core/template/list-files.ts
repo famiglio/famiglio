@@ -5,8 +5,10 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { PLACES_FILE } from './places-file.ts';
+
 /**
- * Lists the files in the folder of a template.
+ * Lists the files in the folder of a template, without the one of its places.
  * @param root - The absolute path of the folder.
  * @returns The path of each source, by the path that it gets in a project.
  */
@@ -15,7 +17,7 @@ export async function listFiles(root: string): Promise<Map<string, string>> {
   const files = new Map<string, string>();
 
   for (const entry of entries) {
-    if (!entry.isFile()) {
+    if (!entry.isFile() || entry.name === PLACES_FILE) {
       continue;
     }
 

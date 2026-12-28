@@ -1,0 +1,11 @@
+{
+  "about": "A Node.js project in TypeScript. Node.js runs the files of `src/` as they are, without a build, so use only syntax that disappears with the types. The test of a file is next to it, such as `src/greet.test.ts`.",
+  "build-note": "There is no build: Node.js runs the TypeScript files as they are.",
+  "checks": "`pnpm lint+fmt:check`, `pnpm lint:types` and `pnpm test`",
+  "test-check": "- [ ] `pnpm test`",
+  "test-command": "   pnpm test",
+  "test-item": "- Run the tests: `pnpm test`",
+  "test-row": "| `test`                | Runs the tests in `src/` and `scripts/` with Vitest                                      | No            |",
+  "test-step": "\n      - name: Test\n        run: pnpm test",
+  "tools-note": ""
+}

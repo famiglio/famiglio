@@ -1,0 +1,6 @@
+{
+  "about": "Node.js and pnpm run the tools that check the whole repository.",
+  "build-note": "There are no tests and no build yet.",
+  "checks": "`pnpm lint+fmt:check` and `pnpm lint:types`",
+  "tools-note": " They run the checks of the repository, in any language."
+}

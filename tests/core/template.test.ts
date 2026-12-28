@@ -9,10 +9,14 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { check, resolveConfig } from 'prettier';
+import { check, getFileInfo, resolveConfig } from 'prettier';
 
+import { TEMPLATES } from '../../src/commands/create/templates.ts';
+import { checkPlaces } from '../../src/core/template/check-places.ts';
 import { fillPlaceholders } from '../../src/core/template/fill-placeholders.ts';
+import { fillPlaces } from '../../src/core/template/fill-places.ts';
 import { mergePackage } from '../../src/core/template/merge-package.ts';
+import { readPlaces } from '../../src/core/template/read-places.ts';
 import { RECORD_FILE } from '../../src/core/template/record-file.ts';
 import { writeTemplate } from '../../src/core/template/write-template.ts';
 import { temporaryFolder } from '../helpers.ts';
@@ -42,6 +46,69 @@ describe('fillPlaceholders', () => {
     const text = `\${{ github.workflow }} {{depName}}`;
 
     expect(fillPlaceholders('a.yml', text, VALUES)).toBe(text);
+  });
+});
+
+describe('fillPlaces', () => {
+  const places = new Map([
+    ['row', '| b | $& |'],
+    ['tools', ' And uv.'],
+    ['empty', ''],
+  ]);
+
+  it.each([
+    [
+      'inside a line',
+      'Install Git.{{place:tools}}\n',
+      'Install Git. And uv.\n',
+    ],
+    [
+      'in a table',
+      '| a |\n|   | {{place:row}} | |\n| c |\n',
+      '| a |\n| b | $& |\n| c |\n',
+    ],
+    ['in a comment of YAML', 'a: 1\n  # {{place:row}}\n', 'a: 1\n| b | $& |\n'],
+  ])('puts the text in a place %s', (_case, source, expected) => {
+    expect(fillPlaces(source, places)).toBe(expected);
+  });
+
+  it.each(['empty', 'unknown'])(
+    'leaves nothing in a place whose text is %s',
+    (name) => {
+      const place = `{{place:${name}}}`;
+
+      expect(fillPlaces(`a\n  ${place}\nb${place}\n`, places)).toBe('a\nb\n');
+    },
+  );
+});
+
+describe('checkPlaces', () => {
+  it('accepts a text that has a place in one of the files', () => {
+    expect(() => {
+      checkPlaces(['a', 'b {{place:row}}'], new Map([['row', 'x']]));
+    }).not.toThrow();
+  });
+
+  it('refuses a text whose place does not exist', () => {
+    expect(() => {
+      checkPlaces(['{{place:row}}'], new Map([['rows', 'x']]));
+    }).toThrow('a text for "rows", but no file has {{place:rows}}');
+  });
+});
+
+describe('readPlaces', () => {
+  it('has no texts without the file', async () => {
+    expect(await readPlaces(await temporaryFolder())).toEqual(new Map());
+  });
+
+  it.each([
+    ['[]', 'is not an object'],
+    ['{"row":1}', '"row" is not a text'],
+  ])('refuses %s', async (text, message) => {
+    const folder = await temporaryFolder();
+
+    await writeFile(path.join(folder, '_places.json'), text);
+    await expect(readPlaces(folder)).rejects.toThrow(message);
   });
 });
 
@@ -150,7 +217,7 @@ describe('writeTemplate', () => {
     );
     expect(new Set(files).size).toBe(files.length);
 
-    // The file of node wins, and package.json has both.
+    // The texts of node win, and package.json has both.
     expect(await read('AGENTS.md')).toContain('Run the tests: `pnpm test`');
     expect(JSON.parse(await read('package.json'))).toMatchObject({
       name: 'moon',
@@ -169,18 +236,35 @@ describe('writeTemplate', () => {
     });
   });
 
-  it('writes a package.json that has the format of Prettier', async () => {
-    const target = await temporaryFolder();
+  it.each(TEMPLATES)(
+    'writes the files of %s without places, in the format of Prettier',
+    async (template) => {
+      const target = await temporaryFolder();
+      const files = await writeTemplate(template, target, VALUES);
+      // This repository has the same rules, which depend on the path.
+      const root = path.join(import.meta.dirname, '../..');
 
-    await writeTemplate('node', target, VALUES);
+      expect(files).not.toContain('_places.json');
 
-    const config = await resolveConfig(import.meta.filename);
-    const text = await readFile(path.join(target, 'package.json'), 'utf8');
+      for (const file of files) {
+        const text = await readFile(path.join(target, file), 'utf8');
+        const { inferredParser } = await getFileInfo(file);
 
-    expect(await check(text, { ...config, filepath: 'package.json' })).toBe(
-      true,
-    );
-  });
+        expect(text, file).not.toContain('{{place:');
+
+        // A file that Prettier does not know, such as LICENSE.
+        if (inferredParser === null) {
+          continue;
+        }
+
+        const config = await resolveConfig(path.join(root, file));
+
+        expect(await check(text, { ...config, filepath: file }), file).toBe(
+          true,
+        );
+      }
+    },
+  );
 
   it('never replaces a file that exists', async () => {
     const target = await temporaryFolder();

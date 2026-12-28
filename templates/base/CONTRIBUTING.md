@@ -7,7 +7,7 @@ Thank you for your help. Do not report a vulnerability in a public issue. Follow
 1. Install Git, Node.js in the version of `.nvmrc`, and [pnpm](https://pnpm.io/installation).
 2. Clone the repository, or your fork of it, and open its folder.
 3. Run `pnpm install`. It also installs the Git hooks, and adds the [shared Git configuration](https://github.com/famiglio/spellbook/tree/main/packages/git-config) to this clone only.
-4. Run `pnpm lint+fmt:check` and `pnpm lint:types`. They end without errors.
+4. Run {{place:checks}}. They end without errors.
 
 ## Scripts
 
@@ -15,19 +15,20 @@ Thank you for your help. Do not report a vulnerability in a public issue. Follow
 | --------------------- | ---------------------------------------------------------------------------------------- | ------------- |
 | `lint`                | Checks the files with ESLint                                                             | No            |
 | `lint:fix`            | Fixes what ESLint can fix                                                                | Yes           |
-| `lint:types`          | Checks the types in the configuration files and in `scripts/`                            | No            |
+| `lint:types`          | Checks the types of the JavaScript and TypeScript files                                  | No            |
 | `lint:commit`         | Checks the messages of the commits that are not on `origin/main`                         | No            |
 | `fmt`                 | Checks the format with Prettier                                                          | No            |
 | `fmt:fix`             | Formats the files                                                                        | Yes           |
 | `lint+fmt:check`      | Runs `lint` and `fmt`                                                                    | No            |
 | `lint+fmt:fix`        | Runs `lint:fix` and `fmt:fix`                                                            | Yes           |
+|                       | {{place:test-row}}                                                                       |               |
 | `validate:configs`    | Checks the configuration of Lefthook and Renovate. It downloads Renovate, which is large | No            |
 | `sync:fix:config:git` | Adds the shared Git configuration to this clone. `pnpm install` runs it                  | Yes           |
 | `sync:version`        | Checks if Node.js and pnpm are at the latest version                                     | No            |
 | `sync:fix:version`    | Updates the versions of Node.js and pnpm                                                 | Yes           |
 | `commit`              | Asks questions, and writes the commit message                                            | No            |
 
-There are no tests and no build yet.
+{{place:build-note}}
 
 ## Git hooks
 
@@ -41,7 +42,7 @@ Each pull request runs these checks, most of them with the same scripts as your 
 
 | Check        | What it runs                                                |
 | ------------ | ----------------------------------------------------------- |
-| Code quality | `lint`, `lint:types` and `fmt`                              |
+| Code quality | `lint`, `lint:types` and `fmt`, and `test` if there is one  |
 | Configs      | `validate:config:lefthook` and `validate:config:renovate`   |
 | PR title     | Commitlint on the title, and `lint:commit`                  |
 | Workflows    | actionlint and zizmor on the workflows. No script runs them |
@@ -51,7 +52,7 @@ The rules in `.github/rulesets/protect-default-branch.json` require the four che
 ## Make a change
 
 - Work on a branch, and open a pull request to `main`. Its title becomes the commit message, so write it as a [Conventional Commit](https://www.conventionalcommits.org/).
-- Before you open a pull request, run `pnpm lint+fmt:check` and `pnpm lint:types`.
+- Before you open a pull request, run {{place:checks}}.
 
 ## Set up GitHub
 
