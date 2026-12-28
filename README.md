@@ -46,7 +46,7 @@ It writes the basic files of a repository in a new or empty folder, adds the [st
 
 | Option                 | What it sets                                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| `--owner <owner>`      | The GitHub user or organization. Without it, your user in `gh`                                           |
+| `--owner <owner>`      | The GitHub user or organization. Without it, `famiglio` asks, or takes your user in `gh`                 |
 | `--description <text>` | What the project is, in one line                                                                         |
 | `--template <name>`    | The template: `base` or `node`. Without it, `base`                                                       |
 | `--no-standards`       | Does not add the standards of rede                                                                       |
@@ -57,7 +57,9 @@ It writes the basic files of a repository in a new or empty folder, adds the [st
 
 `famiglio` asks for what is missing in a terminal. The new project keeps a record of the files that `famiglio` wrote in `.config/famiglio/famiglio.json`. Its `CONTRIBUTING.md` says which settings to apply on GitHub.
 
-With `--github`, or when you choose it in a terminal, `famiglio` creates the repository with [`gh`](https://cli.github.com), which must be logged in. It stops before it writes anything if the repository exists, and it changes no settings on GitHub.
+With `--github`, or when you choose it in a terminal, `famiglio` creates the repository with [`gh`](https://cli.github.com), which must be logged in. It changes no settings on GitHub. Before it writes anything, it stops if the repository exists, or if you cannot create repositories for that owner.
+
+The creation can still fail after the first commit, for example when an organization allows only private or only public repositories: `famiglio` cannot check that before. The project then stays on your computer, and the error says how to continue.
 
 `famiglio` exits with 0 when everything worked, 1 for a problem, and 2 for a wrong use of the command, such as an unknown option. Results go to stdout, and errors to stderr. An error says what failed, why, and what to do next.
 

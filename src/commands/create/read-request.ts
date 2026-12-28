@@ -15,6 +15,7 @@ import { validateOwner } from '../../core/validate/validate-owner.ts';
 import { validateProjectName } from '../../core/validate/validate-project-name.ts';
 import { askVisibility } from './ask-visibility.ts';
 import { checkLogin } from './check-login.ts';
+import { checkOwner } from './check-owner.ts';
 import { checkRepository } from './check-repository.ts';
 import { checkTarget } from './check-target.ts';
 import type { CreateRequest } from './create-request.ts';
@@ -92,12 +93,15 @@ export async function readRequest(
   }
 
   // 3. Ask for what the options do not say.
+  // The user of gh is only the default: the project can be for an organization.
+  const ghUser =
+    givenOwner === undefined ? await ownerFromGh(context) : undefined;
   const owner = validateOwner(
     givenOwner ??
-      (await ownerFromGh(context)) ??
       (await prompter.text({
         message: 'GitHub user or organization',
         option: '--owner',
+        ...(ghUser !== undefined && { default: ghUser }),
       })),
     usage,
   );
@@ -110,6 +114,7 @@ export async function readRequest(
     (canAsk ? await askVisibility(repository, context, prompter) : undefined);
 
   if (github !== undefined) {
+    await checkOwner(owner, context);
     await checkRepository(repository, context);
   }
 
