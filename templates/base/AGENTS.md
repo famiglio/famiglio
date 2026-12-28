@@ -2,7 +2,7 @@
 
 {{description}}
 
-Node.js and pnpm run the tools that check the whole repository. The configurations of the tools come from the `@famiglio/*` packages of [Famiglio Spellbook](https://github.com/famiglio/spellbook).
+{{place:about}} The configurations of the tools come from the `@famiglio/*` packages of [Famiglio Spellbook](https://github.com/famiglio/spellbook).
 
 ## Commands
 
@@ -10,9 +10,10 @@ Node.js and pnpm run the tools that check the whole repository. The configuratio
 - Check the code and the format: `pnpm lint+fmt:check`
 - Fix the code and the format: `pnpm lint+fmt:fix`
 - Check the types: `pnpm lint:types`
+  {{place:test-item}}
 - Check the configuration files: `pnpm validate:configs`
 
-There are no tests yet. Do not run `pnpm commit`: it waits for a person. Write the message with `git commit -m`.
+Do not run `pnpm commit`: it waits for a person. Write the message with `git commit -m`.
 
 ## Rules
 
