@@ -4,6 +4,7 @@
 
 import type { Rede } from '../../core/rede/rede.ts';
 import type { SkillSource } from '../../core/skills/skill-sources.ts';
+import type { TemplateName } from './templates.ts';
 import type { Visibility } from './visibilities.ts';
 
 /**
@@ -21,7 +22,7 @@ export interface CreateRequest {
   /**
    * The template to use.
    */
-  template: string;
+  template: TemplateName;
   /**
    * What the project is, in one line.
    */

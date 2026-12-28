@@ -25,6 +25,7 @@ import { readSkills } from './read-skills.ts';
 import { readTemplate } from './read-template.ts';
 import { readTextOption } from './read-text-option.ts';
 import { readVisibility } from './read-visibility.ts';
+import { type TemplateName, TEMPLATES } from './templates.ts';
 
 /**
  * Reads the request, and checks each answer.
@@ -41,7 +42,7 @@ export async function readRequest(
   prompter: Prompter,
 ): Promise<CreateRequest> {
   const { positionals, values, usage } = input;
-  const template = readTemplate(values, usage);
+  const givenTemplate = readTemplate(values, usage);
   const givenVisibility = readVisibility(values, usage);
   const shouldInstall = values['install'] === true;
 
@@ -63,10 +64,22 @@ export async function readRequest(
   // A wrong name must fail before any question or work.
   const givenSkills = readSkills(readTextOption(values, 'skills'), usage);
 
-  // 2. Check the folder and the programs, before the other questions.
+  // 2. Check the folder and the programs, before the other questions. The
+  // template says which programs.
   await checkTarget(target);
+
+  const template =
+    givenTemplate ??
+    (await prompter.choose<TemplateName>({
+      message: 'Template of the project',
+      option: '--template',
+      choices: TEMPLATES,
+      default: 'base',
+    }));
+
   await checkPrograms(
     neededPrograms(
+      template,
       shouldInstall,
       givenSkills?.length !== 0,
       givenVisibility !== undefined,
