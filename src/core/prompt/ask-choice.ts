@@ -15,12 +15,14 @@ export async function askChoice<T extends string>(
   question: Choice<T>,
   reader: LineReader,
 ): Promise<T> {
-  // Show the choices with a number, and mark the default.
+  // Show the choices with a number, mark the default, and say what each one is.
   const list = question.choices
     .map((choice, index) => {
       const mark = choice === question.default ? ' (default)' : '';
+      const description =
+        question.describe === undefined ? '' : `: ${question.describe(choice)}`;
 
-      return `  ${index + 1}. ${choice}${mark}`;
+      return `  ${index + 1}. ${choice}${mark}${description}`;
     })
     .join('\n');
 

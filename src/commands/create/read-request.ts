@@ -20,12 +20,14 @@ import { checkRepository } from './check-repository.ts';
 import { checkTarget } from './check-target.ts';
 import type { CreateRequest } from './create-request.ts';
 import { DEFAULT_SKILLS } from './default-skills.ts';
+import { didConfirmPublic } from './did-confirm-public.ts';
 import { neededPrograms } from './needed-programs.ts';
 import { ownerFromGh } from './owner-from-gh.ts';
 import { readSkills } from './read-skills.ts';
 import { readTemplate } from './read-template.ts';
 import { readTextOption } from './read-text-option.ts';
 import { readVisibility } from './read-visibility.ts';
+import { TEMPLATE_DETAILS } from './template-details.ts';
 import { type TemplateName, TEMPLATES } from './templates.ts';
 
 /**
@@ -75,6 +77,7 @@ export async function readRequest(
       message: 'Template of the project',
       option: '--template',
       choices: TEMPLATES,
+      describe: (choice) => TEMPLATE_DETAILS[choice].summary,
       default: 'base',
     }));
 
@@ -109,11 +112,11 @@ export async function readRequest(
   // Without a person to ask, only the option creates something on GitHub.
   const canAsk = context.settings.interactive && values['yes'] !== true;
   const repository = `${owner}/${name}`;
-  const github =
+  const visibility =
     givenVisibility ??
     (canAsk ? await askVisibility(repository, context, prompter) : undefined);
 
-  if (github !== undefined) {
+  if (visibility !== undefined) {
     await checkOwner(owner, context);
     await checkRepository(repository, context);
   }
@@ -137,6 +140,14 @@ export async function readRequest(
       usage,
     ) ??
     [];
+
+  // Other people see a public repository at once, so a wrong key must not be
+  // enough. The option needs no question: the person wrote it.
+  const shouldPublish =
+    visibility !== 'public' ||
+    givenVisibility !== undefined ||
+    (await didConfirmPublic(repository, prompter));
+  const github = shouldPublish ? visibility : undefined;
 
   // 4. Before any file, so that a problem with the network leaves nothing.
   if (values['standards'] === true) {
