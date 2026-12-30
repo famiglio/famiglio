@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "build": "pnpm run .cmd:turbo build",
+    "dev": "pnpm run .cmd:turbo dev"
+  }
+}

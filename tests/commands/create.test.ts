@@ -730,6 +730,23 @@ exit 0`,
       );
     });
 
+    it('creates a monorepo with a Next.js app and the standards for both, and builds it', async () => {
+      const result = await create(['moon', '--template', 'nextjs-monorepo']);
+      const target = path.join(place.work, 'moon');
+
+      expect(result.code).toBe(0);
+      expect(await readdir(path.join(target, 'docs/standards'))).toEqual([
+        'accessibility.md',
+        'git-commits.md',
+        'monorepos.md',
+        'secrets.md',
+        'testing.md',
+      ]);
+      expect(await readFile(path.join(place.bin, 'pnpm.log'), 'utf8')).toBe(
+        'install --no-frozen-lockfile\nrun lint+fmt:check\nrun lint:types\nrun test\nrun build\n',
+      );
+    });
+
     it('makes no commit when a check fails, and says why', async () => {
       // The tools give the reason on stdout, and pnpm adds its own on stderr.
       await fake(

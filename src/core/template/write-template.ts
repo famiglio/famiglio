@@ -14,6 +14,7 @@ import { listFiles } from './list-files.ts';
 import { mergePackage } from './merge-package.ts';
 import { readPlaces } from './read-places.ts';
 import { RECORD_FILE } from './record-file.ts';
+import { templateLayers } from './template-layers.ts';
 import type { TemplateValues } from './template-values.ts';
 import { writeNew } from './write-new.ts';
 
@@ -25,13 +26,8 @@ const TEMPLATES = fileURLToPath(
 );
 
 /**
- * The template that all the others start from.
- */
-const BASE = 'base';
-
-/**
- * Writes the files of a template on top of the ones of `base`, and the record
- * with a hash of each one. It never replaces a file that exists.
+ * Writes the files of a template on top of the ones that it starts from, and
+ * the record with a hash of each one. It never replaces a file that exists.
  * @param template - The name of the template, such as `node`.
  * @param target - The folder of the project.
  * @param values - The values of the project.
@@ -42,13 +38,12 @@ export async function writeTemplate(
   target: string,
   values: TemplateValues,
 ): Promise<string[]> {
-  // 1. List the files of the base template, then the ones of this template,
-  // each with its sources. The texts of this template replace the ones of base.
+  // 1. List the files of each layer, from `base` to this template, each with
+  // its sources. The texts of a layer replace the ones of the layers before it.
   const sources = new Map<string, string[]>();
   const places = new Map<string, string>();
-  const layers = new Set([BASE, template]);
 
-  for (const layer of layers) {
+  for (const layer of templateLayers(template)) {
     const folder = resolveInside(TEMPLATES, layer);
     const found = await listFiles(folder);
     const layerPlaces = await readPlaces(folder);
@@ -71,7 +66,7 @@ export async function writeTemplate(
   for (const [file, paths] of files) {
     let source = '';
 
-    // The template adds to package.json, and replaces any other file of base.
+    // A layer adds to package.json, and replaces any other file.
     for (const from of paths) {
       const next = await readFile(from, 'utf8');
 

@@ -1,0 +1,24 @@
+// Turborepo configuration of this app, on top of the one of the repository
+// Documentation: https://turborepo.dev/docs/reference/package-configurations
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // The packages have no build: a change in one still counts, with "transit".
+    "build": {
+      "dependsOn": ["transit"],
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"],
+      // Turborepo hides the variables that no task names.
+      "passThroughEnv": ["NEXT_TELEMETRY_DISABLED"],
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["NEXT_TELEMETRY_DISABLED"],
+    },
+    "lint:types": {
+      "outputs": [".next/types/**", "next-env.d.ts", "*.tsbuildinfo"],
+      "passThroughEnv": ["NEXT_TELEMETRY_DISABLED"],
+    },
+  },
+}

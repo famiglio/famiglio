@@ -294,6 +294,54 @@ describe('writeTemplate', () => {
     expect(workspace).toContain('\nallowBuilds:\n');
   });
 
+  it('writes nextjs-monorepo on top of monorepo', async () => {
+    const target = await temporaryFolder();
+    const others = await temporaryFolder();
+    const files = await writeTemplate('nextjs-monorepo', target, VALUES);
+
+    await writeTemplate('nextjs', others, VALUES);
+
+    // The files of the three layers, each one once.
+    expect(files).toEqual(
+      expect.arrayContaining([
+        'lefthook.yml',
+        'turbo.jsonc',
+        'packages/greeting/src/greet.ts',
+        'apps/web/src/app/page.tsx',
+      ]),
+    );
+    expect(new Set(files).size).toBe(files.length);
+
+    // The scripts of the three layers, and the text of the last one.
+    expect(JSON.parse(await readIn(target, 'package.json'))).toMatchObject({
+      scripts: {
+        lint: 'pnpm run .cmd:eslint .',
+        test: 'pnpm run .cmd:turbo test',
+        build: 'pnpm run .cmd:turbo build',
+      },
+    });
+    expect(await readIn(target, 'apps/README.md')).not.toContain('no app yet');
+
+    // The app repeats the versions of the nextjs template: keep them equal.
+    const nextjs = JSON.parse(await readIn(others, 'package.json')) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+
+    expect(
+      JSON.parse(await readIn(target, 'apps/web/package.json')),
+    ).toMatchObject({
+      name: '@moon/web',
+      dependencies: { ...nextjs.dependencies, '@moon/greeting': 'workspace:*' },
+      devDependencies: {
+        '@types/react': nextjs.devDependencies['@types/react'],
+        '@types/react-dom': nextjs.devDependencies['@types/react-dom'],
+        typescript: 'catalog:',
+        vitest: 'catalog:',
+      },
+    });
+  });
+
   it.each(TEMPLATES)(
     'writes the files of %s without places, in the format of Prettier',
     async (template) => {
