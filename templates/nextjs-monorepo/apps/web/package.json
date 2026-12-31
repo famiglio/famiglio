@@ -1,0 +1,33 @@
+{
+  "name": "@{{name}}/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A Next.js app. Replace it with the first app of the project.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    ".cmd:next": "pnpm exec next",
+    ".cmd:tsc": "pnpm exec tsc",
+    ".cmd:vitest": "pnpm exec vitest",
+    "build": "pnpm run .cmd:next build",
+    "dev": "pnpm run .cmd:next dev",
+    "lint:types": "pnpm run .cmd:next typegen && pnpm run .cmd:tsc --project tsconfig.json",
+    "start": "pnpm run .cmd:next start",
+    "test": "pnpm run .cmd:vitest run"
+  },
+  "dependencies": {
+    "@{{name}}/greeting": "workspace:*",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

@@ -55,7 +55,7 @@
     "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
     "prepare": "pnpm run .cmd:lefthook install && pnpm run sync:fix:config:git",
     "sync:fix:config:git": "pnpm run .cmd:git config --local --replace-all include.path ../node_modules/@famiglio/git-config/assets/.gitconfig \"@famiglio/git-config/\"",
-    "test": "pnpm run .cmd:vitest run --exclude \"templates/{monorepo,nextjs}/**\"",
+    "test": "pnpm run .cmd:vitest run --exclude \"templates/{monorepo,nextjs,nextjs-monorepo}/**\"",
     "validate:config:lefthook": "pnpm run .cmd:lefthook validate",
     "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --no-global .github/renovate.json5",
     "validate:configs": "pnpm run --parallel --no-bail \"/^validate:config:/\""

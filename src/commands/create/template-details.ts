@@ -47,4 +47,9 @@ export const TEMPLATE_DETAILS: Record<TemplateName, TemplateDetails> = {
     kinds: ['node', 'web'],
     checks: ['lint+fmt:check', 'lint:types', 'test', 'build'],
   },
+  'nextjs-monorepo': {
+    summary: 'a monorepo with a Next.js app and a package that it uses',
+    kinds: ['node', 'monorepo', 'web'],
+    checks: ['lint+fmt:check', 'lint:types', 'test', 'build'],
+  },
 };
