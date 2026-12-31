@@ -1,0 +1,39 @@
+[project]
+name = '{{name}}'
+version = '0.0.0'
+description = '{{description}}'
+license = 'MIT'
+requires-python = '>=3.15'
+dependencies = []
+
+[dependency-groups]
+dev = ['mypy>=2.5.0', 'pytest>=9.2.0', 'ruff>=0.17.8']
+
+[tool.uv]
+# An app that runs from its folder: uv does not build or install it.
+package = false
+# The first version that understands a delay in days.
+required-version = '>=0.9.17'
+# Wait some days before installing a new version: most harmful versions are
+# found and removed soon.
+exclude-newer = '3 days'
+
+[tool.ruff]
+line-length = 88
+# The agent skills belong to their own repositories.
+extend-exclude = ['.agents', '.claude']
+
+[tool.ruff.lint]
+# The groups of rules, by name. Never `ALL`: a new version of Ruff would add
+# rules by itself.
+select = ['E', 'W', 'F', 'I', 'B', 'UP', 'SIM', 'PGH', 'RUF']
+
+[tool.mypy]
+strict = true
+files = ['src', 'tests']
+mypy_path = 'src'
+
+[tool.pytest]
+strict = true
+testpaths = ['tests']
+pythonpath = ['src']

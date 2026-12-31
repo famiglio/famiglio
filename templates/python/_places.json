@@ -1,0 +1,16 @@
+{
+  "about": "A Python project, with uv, Ruff, mypy and pytest. The code is in `src/`, and its tests are in `tests/`, such as `tests/test_greet.py`. Add and remove the packages with `uv add` and `uv remove`, and never edit `uv.lock` by hand. Node.js and pnpm run the checks of the whole repository.",
+  "build-note": "`lint` and `fmt` also run Ruff on the Python files, and `lint:types` also runs mypy. The scripts for only the Python files end with `:py`, such as `lint:py`. There is no build: uv runs the code from `src/`, and installs Python and its packages the first time.",
+  "checks": "`pnpm lint+fmt:check`, `pnpm lint:types` and `pnpm test`",
+  "hook-jobs": "    - name: 'lint:fix:py'\n      run: 'uv run --locked ruff check --force-exclude --fix {staged_files}'\n      glob: '*.{py,pyi}'\n      stage_fixed: true\n      fail_text: 'Fix the Ruff errors above, stage the files and commit again.'\n    - name: 'fmt:fix:py'\n      run: 'uv run --locked ruff format --force-exclude {staged_files}'\n      glob: '*.{py,pyi}'\n      stage_fixed: true\n      fail_text: 'Fix the syntax errors above, stage the files and commit again.'",
+  "hook-tools": "ESLint, Prettier and Ruff",
+  "ignored-files": "\n# Python\n.venv/\n__pycache__/\n*.py[cod]\n.mypy_cache/\n.pytest_cache/\n.ruff_cache/",
+  "more-programs": " Install [uv](https://docs.astral.sh/uv/getting-started/installation/) too: it gets Python and its packages.",
+  "setup-step": "\n      - name: Setup uv\n        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2",
+  "test-check": "- [ ] `pnpm test`",
+  "test-command": "   pnpm test",
+  "test-item": "- Run the tests: `pnpm test`",
+  "test-row": "| `test`                | Runs the tests in `tests/` with pytest                                                   | No            |",
+  "test-step": "\n      - name: Test\n        run: pnpm test",
+  "tools-note": ""
+}

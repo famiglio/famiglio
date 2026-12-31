@@ -4,7 +4,7 @@ Thank you for your help. Do not report a vulnerability in a public issue. Follow
 
 ## Set up
 
-1. Install Git, Node.js in the version of `.nvmrc`, and [pnpm](https://pnpm.io/installation).
+1. Install Git, Node.js in the version of `.nvmrc`, and [pnpm](https://pnpm.io/installation).{{place:more-programs}}
 2. Clone the repository, or your fork of it, and open its folder.
 3. Run `pnpm install`. It also installs the Git hooks, and adds the [shared Git configuration](https://github.com/famiglio/spellbook/tree/main/packages/git-config) to this clone only.
 4. Run {{place:checks}}. They end without errors.
@@ -32,7 +32,7 @@ Thank you for your help. Do not report a vulnerability in a public issue. Follow
 
 ## Git hooks
 
-- Before a commit, ESLint and Prettier fix the staged files.
+- Before a commit, {{place:hook-tools}} fix the staged files.
 - Commitlint then checks the commit message.
 - After a pull, a merge or a change of branch, pnpm installs the dependencies again if the lock file changed.
 

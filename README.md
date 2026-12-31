@@ -7,7 +7,7 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it creates a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. The same tool shows what is missing or old in that repository, and updates it.
 
 > [!NOTE]
-> Only the `base`, `node`, `monorepo`, `nextjs` and `nextjs-monorepo` templates exist for now: the others come in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> Only the `base`, `node`, `monorepo`, `nextjs`, `nextjs-monorepo` and `python` templates exist for now: the others come in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
 
 ## Contents
 
@@ -37,7 +37,7 @@ node dist/cli.js create --help # the options of one command
 node dist/cli.js create ../my-project
 ```
 
-It writes the basic files of a repository in a new or empty folder, adds the [standards of rede](https://github.com/famiglio/rede/tree/main/standards) that every project needs and the agent skills of the tools that it uses, installs the tools that check the files, and makes the first commit. It needs Git, with your name and email, pnpm, and npx, which comes with Node.js.
+It writes the basic files of a repository in a new or empty folder, adds the [standards of rede](https://github.com/famiglio/rede/tree/main/standards) that every project needs and the agent skills of the tools that it uses, installs the tools that check the files, and makes the first commit. It needs Git, with your name and email, pnpm, and npx, which comes with Node.js. The `python` template also needs [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 | Template          | What it is for                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -46,12 +46,13 @@ It writes the basic files of a repository in a new or empty folder, adds the [st
 | `monorepo`        | Several apps and packages in Node.js and TypeScript, with a pnpm workspace and Turborepo. Its checks must pass too                          |
 | `nextjs`          | A Next.js app in TypeScript, with the App Router and Vitest. Its checks, with the build, must pass too                                      |
 | `nextjs-monorepo` | The `monorepo` template with a Next.js app in `apps/web/`, which uses the package of the example. Its checks, with the build, must pass too |
+| `python`          | A Python project, with uv, Ruff, mypy and pytest. Its checks must pass too                                                                  |
 
 | Option                 | What it sets                                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------------------------------- |
 | `--owner <owner>`      | The GitHub user or organization. Without it, `famiglio` asks, or takes your user in `gh`                 |
 | `--description <text>` | What the project is, in one line                                                                         |
-| `--template <name>`    | The template: `base`, `node`, `monorepo`, `nextjs` or `nextjs-monorepo`. Without it, `base`              |
+| `--template <name>`    | The template: `base`, `node`, `monorepo`, `nextjs`, `nextjs-monorepo` or `python`. Without it, `base`    |
 | `--no-standards`       | Does not add the standards of rede                                                                       |
 | `--skills <names>`     | The [agent skills](#add-the-skills) to add, such as `rites,cantrips`, or `none`. Without it, all of them |
 | `--no-install`         | Does not install the tools. Run `pnpm install` later                                                     |

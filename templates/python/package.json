@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    ".cmd:mypy": "uv run --locked mypy",
+    ".cmd:pytest": "uv run --locked pytest",
+    ".cmd:ruff": "uv run --locked ruff",
+    "fmt": "pnpm run .cmd:prettier . --check && pnpm run fmt:py",
+    "fmt:fix": "pnpm run .cmd:prettier . --write && pnpm run fmt:fix:py",
+    "fmt:fix:py": "pnpm run .cmd:ruff format",
+    "fmt:py": "pnpm run .cmd:ruff format --check",
+    "lint": "pnpm run .cmd:eslint . && pnpm run lint:py",
+    "lint:fix": "pnpm run .cmd:eslint --fix . && pnpm run lint:fix:py",
+    "lint:fix:py": "pnpm run .cmd:ruff check --fix",
+    "lint:py": "pnpm run .cmd:ruff check",
+    "lint:types": "pnpm run .cmd:tsc --project tsconfig.json && pnpm run lint:types:py",
+    "lint:types:py": "pnpm run .cmd:mypy",
+    "test": "pnpm run .cmd:pytest"
+  }
+}

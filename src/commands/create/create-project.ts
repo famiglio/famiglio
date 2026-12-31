@@ -39,7 +39,7 @@ export async function createProject(
 ): Promise<void> {
   const { target, name } = request;
   const { output } = context;
-  const { kinds, checks } = TEMPLATE_DETAILS[request.template];
+  const { kinds, checks, installer } = TEMPLATE_DETAILS[request.template];
 
   // Remember if the folder is ours, to know what to delete after a failure.
   const isNew = (await folderState(target)) === 'missing';
@@ -99,11 +99,15 @@ export async function createProject(
       await installSkills(source, target, context.env);
     }
 
-    // 5. Install the tools, which also writes the lock file.
+    // 5. Install the tools, which also writes the lock files.
     if (request.install) {
       output.step('Installing the tools: it can take a minute');
       // In CI, pnpm refuses to write the lock file that is still missing.
       await start('pnpm', ['install', '--no-frozen-lockfile']);
+
+      if (installer !== undefined) {
+        await start(installer.program, [...installer.args]);
+      }
     }
 
     // 6. Run the checks, so that the first commit is one that passes them.
@@ -129,8 +133,14 @@ export async function createProject(
     return;
   }
 
+  const installs = ['pnpm install'];
+
+  if (installer !== undefined) {
+    installs.push([installer.program, ...installer.args].join(' '));
+  }
+
   output.warn(
-    'the tools are not installed. Run pnpm install in the project, and commit pnpm-lock.yaml: the checks on GitHub need it.',
+    `the tools are not installed. Run ${installs.join(' and ')} in the project, and commit the lock files: the checks on GitHub need them.`,
   );
 
   if (checks.length > 0) {

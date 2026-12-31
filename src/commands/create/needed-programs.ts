@@ -23,12 +23,18 @@ export function neededPrograms(
 ): Need[] {
   const needs: Need[] = [{ program: 'git', why: 'to make the first commit' }];
 
-  if (shouldInstall && TEMPLATE_DETAILS[template].checks.length > 0) {
+  const { checks, installer } = TEMPLATE_DETAILS[template];
+
+  if (shouldInstall && checks.length > 0) {
     needs.push({ program: 'node', why: 'to run the checks of the project' });
   }
 
   if (shouldInstall) {
     needs.push({ program: 'pnpm', why: 'to install the tools' });
+  }
+
+  if (shouldInstall && installer !== undefined) {
+    needs.push({ program: installer.program, why: installer.why });
   }
 
   if (canAddSkills) {

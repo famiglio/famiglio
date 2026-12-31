@@ -11,6 +11,7 @@ export const TEMPLATES = [
   'monorepo',
   'nextjs',
   'nextjs-monorepo',
+  'python',
 ] as const;
 
 /**

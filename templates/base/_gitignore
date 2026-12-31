@@ -106,6 +106,7 @@ next-env.d.ts
 .eslintcache
 .stylelintcache
 .prettiercache
+# {{place:ignored-files}}
 
 # Testing & Coverage
 coverage/
