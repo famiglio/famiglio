@@ -2,10 +2,9 @@
  * @file What a command gets from the process that runs it.
  */
 
-import type { Readable } from 'node:stream';
+import type { Readable, Writable } from 'node:stream';
 
 import type { Output } from '../output/output.ts';
-import type { TextStream } from '../output/text-stream.ts';
 import type { Settings } from '../settings/settings.ts';
 
 /**
@@ -35,5 +34,5 @@ export interface CommandContext {
   /**
    * The output of the questions.
    */
-  stderr: TextStream;
+  stderr: Writable;
 }

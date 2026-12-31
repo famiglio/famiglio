@@ -21,7 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findProgram } from '../../src/core/process/find-program.ts';
 import { runOrFail } from '../../src/core/process/run-or-fail.ts';
 import { main } from '../../src/main.ts';
-import { collector, input, temporaryFolder } from '../helpers.ts';
+import { collector, DOWN, input, temporaryFolder } from '../helpers.ts';
 import { answerNpm, publishRede, useFakeRede } from '../rede.ts';
 
 /**
@@ -83,7 +83,7 @@ async function ghLog(): Promise<string> {
 /**
  * Runs `famiglio create`.
  * @param args - The arguments after `create`.
- * @param answers - The lines of a person in a terminal, if there is one.
+ * @param answers - The keys of a person for each question, if there is one.
  * @returns The exit code and what was printed.
  */
 async function create(args: string[], answers?: string[]): Promise<Result> {
@@ -363,13 +363,13 @@ describe('create', () => {
 
       expect(result.code).toBe(0);
       expect(result.stderr).toMatch(
-        / 1\. base \(default\): \S.*\n {2}2\. node: \S.*\n {2}3\. monorepo: \S/,
+        /● base: \S.*\n│ {2}○ node: \S.*\n│ {2}○ monorepo: \S/,
       );
-      expect(result.stderr).toContain('? GitHub user or organization: ');
+      expect(result.stderr).toContain('GitHub user or organization\n');
       expect(result.stderr).toContain(
-        '? Repository description, in one line (',
+        'Repository description, in one line\n│  The moon project.\n',
       );
-      expect(result.stderr).toContain('or none (rites cantrips spellbook): ');
+      expect(result.stderr).toContain('or none\n│  rites cantrips spellbook\n');
       expect(existsSync(path.join(place.bin, 'npx.log'))).toBe(false);
       expect(readme).toContain('# moon\n\nA full moon.\n');
     });
@@ -383,11 +383,11 @@ describe('create', () => {
     async (answer, owner) => {
       const result = await create(
         ['moon'],
-        ['', answer, 'no', 'A full moon.', 'none'],
+        ['', answer, '', 'A full moon.', 'none'],
       );
 
       expect(result.code).toBe(0);
-      expect(result.stderr).toContain('? GitHub user or organization (luna): ');
+      expect(result.stderr).toContain('GitHub user or organization\n│  luna\n');
       expect(
         await readFile(path.join(place.work, 'moon/SECURITY.md'), 'utf8'),
       ).toContain(`https://github.com/${owner}/moon/`);
@@ -398,7 +398,8 @@ describe('create', () => {
     const result = await create(['moon', '--yes'], []);
 
     expect(result.code).toBe(0);
-    expect(result.stderr).not.toContain('?');
+    // The sign of an open question.
+    expect(result.stderr).not.toContain('◆');
     expect(
       await readFile(path.join(place.work, 'moon/SECURITY.md'), 'utf8'),
     ).toContain('https://github.com/luna/moon/');
@@ -594,27 +595,27 @@ describe('create', () => {
     );
 
     it.each([
-      ['private', [], 'private'],
-      ['public', ['yes'], 'public'],
-      ['public', ['no'], undefined],
-      ['public', [''], undefined],
-      ['', [], undefined],
+      ['private', DOWN, [], 'private'],
+      ['public', DOWN + DOWN, ['y'], 'public'],
+      ['public', DOWN + DOWN, ['n'], undefined],
+      ['public', DOWN + DOWN, [''], undefined],
+      ['no', '', [], undefined],
     ])(
-      'asks in a terminal, and with the answers "%s" and %j creates: %s',
-      async (answer, confirmation, visibility) => {
+      'asks in a terminal, and with %s, the keys %j and then %j creates: %s',
+      async (answer, keys, confirmation, visibility) => {
         await fakeGh(free);
 
         const result = await create(
           ['moon'],
-          ['', '', answer, 'A full moon.', 'none', ...confirmation],
+          ['', '', keys, 'A full moon.', 'none', ...confirmation],
         );
         const log = await ghLog();
 
         expect(result.code).toBe(0);
         expect(result.stdout).toContain('moon is ready in');
-        expect(result.stderr).toContain('? Create luna/moon on GitHub');
+        expect(result.stderr).toContain('Create luna/moon on GitHub');
         // Only a public repository needs a second answer.
-        expect(result.stderr.includes('? Everyone can see luna/moon')).toBe(
+        expect(result.stderr.includes('Everyone can see luna/moon')).toBe(
           answer === 'public',
         );
         expect(/repo create luna\/moon --(\w+)/.exec(log)?.[1]).toBe(
@@ -792,7 +793,7 @@ exit 0`,
     });
 
     it('uses the template that the person chooses in a terminal', async () => {
-      const result = await create(['moon'], ['node', '', 'no', '', 'none']);
+      const result = await create(['moon'], [DOWN, '', '', '', 'none']);
 
       expect(result.code).toBe(0);
       expect(existsSync(path.join(place.work, 'moon/src/greet.ts'))).toBe(true);

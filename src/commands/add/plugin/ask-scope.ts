@@ -24,15 +24,11 @@ export async function askScope(
     usage,
   });
 
-  try {
-    return await prompter.choose({
-      message:
-        'Where to install the plugin: in this project, for everyone who works on it (recommended), or for you, in all your projects',
-      option: '--scope',
-      choices: SCOPES,
-      default: 'project',
-    });
-  } finally {
-    prompter.close();
-  }
+  return prompter.choose({
+    message:
+      'Where to install the plugin: in this project, for everyone who works on it (recommended), or for you, in all your projects',
+    option: '--scope',
+    choices: SCOPES,
+    default: 'project',
+  });
 }

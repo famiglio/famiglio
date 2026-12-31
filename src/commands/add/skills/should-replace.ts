@@ -25,13 +25,9 @@ export async function shouldReplace(
     usage,
   });
 
-  try {
-    return await prompter.confirm({
-      message: `Somebody edited these skills: ${names.join(', ')}. Replace them, and lose the changes?`,
-      option: '--force',
-      default: false,
-    });
-  } finally {
-    prompter.close();
-  }
+  return prompter.confirm({
+    message: `Somebody edited these skills: ${names.join(', ')}. Replace them, and lose the changes?`,
+    option: '--force',
+    default: false,
+  });
 }

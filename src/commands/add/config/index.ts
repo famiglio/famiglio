@@ -56,8 +56,6 @@ export async function addConfigPart(
 
   const project = await projectFolder(context);
 
-  // One prompter asks all the questions: a second one could lose the answers
-  // that the first one already read.
   const prompter = createPrompter({
     input: context.stdin,
     output: context.stderr,
@@ -66,36 +64,32 @@ export async function addConfigPart(
     usage,
   });
 
-  try {
-    const chosen =
-      given.length > 0 ? given : await askConfigs(prompter, usage, context);
+  const chosen =
+    given.length > 0 ? given : await askConfigs(prompter, usage, context);
 
-    // 3. Install the packages that are missing, which have the files.
-    await installPackages(project, chosen, context);
+  // 3. Install the packages that are missing, which have the files.
+  await installPackages(project, chosen, context);
 
-    // 4. Write the files, and ask before one with another text goes.
-    const result = await writeConfigs(
-      project,
-      chosen,
-      async (original) =>
-        values['force'] === true ||
-        shouldReplace(original, project, prompter, context),
-    );
+  // 4. Write the files, and ask before one with another text goes.
+  const result = await writeConfigs(
+    project,
+    chosen,
+    async (original) =>
+      values['force'] === true ||
+      shouldReplace(original, project, prompter, context),
+  );
 
-    // 5. Say what happened.
-    reportConfigs(result, await findRivals(project, chosen), output);
+  // 5. Say what happened.
+  reportConfigs(result, await findRivals(project, chosen), output);
 
-    // In a script this is a failure, because the person did not choose it.
-    if (result.kept.length > 0 && !settings.interactive) {
-      throw new Problem({
-        what: `These files stay as they are: ${result.kept.join(', ')}.`,
-        why: 'Their text is not the one of spellbook, so somebody can have edited them.',
-        next: 'Run the command again in a terminal to choose for each file, or with --force to replace them all.',
-      });
-    }
-
-    return EXIT.ok;
-  } finally {
-    prompter.close();
+  // In a script this is a failure, because the person did not choose it.
+  if (result.kept.length > 0 && !settings.interactive) {
+    throw new Problem({
+      what: `These files stay as they are: ${result.kept.join(', ')}.`,
+      why: 'Their text is not the one of spellbook, so somebody can have edited them.',
+      next: 'Run the command again in a terminal to choose for each file, or with --force to replace them all.',
+    });
   }
+
+  return EXIT.ok;
 }

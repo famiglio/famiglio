@@ -2,37 +2,27 @@
  * @file A yes or no question.
  */
 
-import type { LineReader } from './line-reader.ts';
-import type { Question } from './prompter.ts';
+import { confirm } from '@clack/prompts';
+
+import { answerOrStop } from './answer-or-stop.ts';
+import type { PromptStreams, Question } from './prompter.ts';
 
 /**
- * Asks until the answer is valid. An empty answer takes the default.
+ * Asks for a yes or a no. Without a default, no is selected.
  * @param question - What to ask, with its default.
- * @param reader - It writes the question, and reads the answer.
+ * @param streams - Where to read and write.
  * @returns The answer.
  */
 export async function didConfirm(
   question: Question<boolean>,
-  reader: LineReader,
+  streams: PromptStreams,
 ): Promise<boolean> {
-  const hint =
-    question.default === undefined ? 'y/n' : question.default ? 'Y/n' : 'y/N';
+  const answer = await confirm({
+    input: streams.input,
+    output: streams.output,
+    message: question.message,
+    initialValue: question.default ?? false,
+  });
 
-  // Ask again until the answer is yes or no.
-  for (;;) {
-    const reply = await reader.ask(`? ${question.message} (${hint}): `);
-    const answer = reply.toLowerCase();
-
-    if (answer === '' && question.default !== undefined) {
-      return question.default;
-    }
-
-    if (answer === 'y' || answer === 'yes') {
-      return true;
-    }
-
-    if (answer === 'n' || answer === 'no') {
-      return false;
-    }
-  }
+  return answerOrStop(answer);
 }
