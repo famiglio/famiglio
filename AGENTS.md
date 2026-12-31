@@ -2,7 +2,7 @@
 
 `famiglio` is the command-line tool of the Famiglio ecosystem. It creates a repository that is ready to work in, shows what is missing or old in it, and updates it. It downloads, combines and runs what the other Famiglio repositories publish: [rede](https://github.com/famiglio/rede), [spellbook](https://github.com/famiglio/spellbook), [rites](https://github.com/famiglio/rites) and [cantrips](https://github.com/famiglio/cantrips).
 
-The work follows the plan in [#21](https://github.com/famiglio/famiglio/issues/21). `create`, with the `base`, `node`, `monorepo`, `nextjs`, `nextjs-monorepo` and `python` templates, `add`, `doctor` and `update` work. `src/core/` holds what every command uses: the arguments, the errors and exit codes, the output, the questions, the programs that it starts, the settings and the safe paths. Use them, so that each command follows the same rules.
+The work follows the plan in [#66](https://github.com/famiglio/famiglio/issues/66). `create`, with the `base`, `node`, `monorepo`, `nextjs`, `nextjs-monorepo` and `python` templates, `add`, `doctor` and `update` work. `src/core/` holds what every command uses: the arguments, the errors and exit codes, the output, the questions, the programs that it starts, the settings and the safe paths. Use them, so that each command follows the same rules.
 
 Write the code in small files, as the [code structure](docs/standards/code-structure.md) standard says. Each command and subcommand has its own folder, such as `src/commands/add/plugin/`, and its `index.ts` is the entry point, with the real code.
 

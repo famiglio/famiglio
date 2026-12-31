@@ -69,7 +69,7 @@ The release needs these settings on GitHub, which an administrator makes once:
 
 ## Make a change
 
-- Work on an issue of the [plan](https://github.com/famiglio/famiglio/issues/21), and say in a comment that you work on it.
+- Work on an issue of the [plan](https://github.com/famiglio/famiglio/issues/66), and say in a comment that you work on it.
 - When users of `famiglio` will notice the change, add a changeset with `pnpm note:change`. Tests, CI and internal documentation need none.
 - Do not edit the agent skills in `.agents/skills/`: they come from other repositories.
 - After a change in `templates/`, create a project with the built command, and run the checks of that project:
