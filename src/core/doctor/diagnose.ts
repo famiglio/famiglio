@@ -3,6 +3,7 @@
  *   changes.
  */
 
+import { checkConfigs } from './check-configs.ts';
 import { checkPlugin } from './check-plugin.ts';
 import { checkProjectSkills } from './check-project-skills.ts';
 import { checkStandards } from './check-standards.ts';
@@ -25,6 +26,7 @@ export async function diagnose(
   const parts = await Promise.all([
     guard('standards', async () => checkStandards(project, env)),
     guard('skills', async () => checkProjectSkills(project, env)),
+    guard('config', async () => checkConfigs(project)),
     guard('plugin', async () => checkPlugin(project, env)),
     guard('versions', async () => checkVersions(project, env)),
   ]);

@@ -6,6 +6,7 @@
 import type { Command } from '../../core/args/command.ts';
 import { UsageError } from '../../core/errors/usage-error.ts';
 import { TELEMETRY_NOTE } from '../../core/skills/telemetry-note.ts';
+import { addConfigPart } from './config/index.ts';
 import { addPluginPart } from './plugin/index.ts';
 import { addSkillsPart } from './skills/index.ts';
 import { addStandardsPart } from './standards/index.ts';
@@ -13,7 +14,7 @@ import { addStandardsPart } from './standards/index.ts';
 /**
  * The parts that `add` knows.
  */
-const PARTS = ['standards', 'plugin', 'skills'] as const;
+const PARTS = ['standards', 'plugin', 'skills', 'config'] as const;
 
 /**
  * The `add` command.
@@ -29,7 +30,7 @@ export const add: Command = {
   },
   optionHelp: {
     for: 'standards: add the ones for a kind of project, such as node or all',
-    force: 'standards, skills: replace the files that somebody edited',
+    force: 'standards, skills, config: replace the files that somebody edited',
     scope:
       'plugin: install it in the project, or for the user (default: project)',
   },
@@ -50,6 +51,10 @@ export const add: Command = {
 
       case 'skills': {
         return addSkillsPart(names, input, context);
+      }
+
+      case 'config': {
+        return addConfigPart(names, input, context);
       }
 
       default: {

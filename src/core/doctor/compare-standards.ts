@@ -4,11 +4,11 @@
 
 import { readText } from '../files/read-text.ts';
 import { resolveInside } from '../files/resolve-inside.ts';
+import { readRecord } from '../record/read-record.ts';
 import { hashText } from '../rede/hash-text.ts';
 import type { Rede } from '../rede/rede.ts';
 import { originalCopies } from '../standards/original-copies.ts';
-import { readRecord } from '../standards/read-record.ts';
-import { STANDARDS_FOLDER } from '../standards/standards-paths.ts';
+import { REDE_RECORD, STANDARDS_FOLDER } from '../standards/standards-paths.ts';
 import { describeStandard } from './describe-standard.ts';
 import type { Finding } from './finding.ts';
 
@@ -29,7 +29,7 @@ export async function compareStandards(
   env: NodeJS.ProcessEnv,
 ): Promise<Finding[]> {
   // 1. Read the copies, and what famiglio wrote.
-  const record = await readRecord(project);
+  const record = await readRecord(project, REDE_RECORD);
   const newest = new Map(rede.standards.map((entry) => [entry.name, entry]));
   const texts = new Map<string, string | undefined>();
 

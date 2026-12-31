@@ -2,8 +2,9 @@
  * @file Finds which standards a project has.
  */
 
+import { readRecord } from '../record/read-record.ts';
 import { listStandards } from './list-standards.ts';
-import { readRecord } from './read-record.ts';
+import { REDE_RECORD } from './standards-paths.ts';
 
 /**
  * Collects the standards of the project: the ones in the record, which can have
@@ -12,7 +13,7 @@ import { readRecord } from './read-record.ts';
  * @returns The names, in order.
  */
 export async function standardNames(project: string): Promise<string[]> {
-  const record = await readRecord(project);
+  const record = await readRecord(project, REDE_RECORD);
   const files = await listStandards(project);
 
   return [...new Set([...record.keys(), ...files])].toSorted((a, b) =>

@@ -3,9 +3,9 @@
  *   record of what famiglio wrote.
  */
 
+import type { Recorded } from '../record/recorded.ts';
 import { hashText } from '../rede/hash-text.ts';
 import type { Standard } from '../rede/rede.ts';
-import type { Recorded } from '../standards/recorded.ts';
 import { STANDARDS_FOLDER } from '../standards/standards-paths.ts';
 import type { Finding } from './finding.ts';
 

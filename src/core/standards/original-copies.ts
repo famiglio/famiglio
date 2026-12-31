@@ -6,10 +6,10 @@
 import { Problem } from '../errors/problem.ts';
 import { readText } from '../files/read-text.ts';
 import { resolveInside } from '../files/resolve-inside.ts';
+import type { Recorded } from '../record/recorded.ts';
 import { hashText } from '../rede/hash-text.ts';
 import { withRedeFiles } from '../rede/with-rede-files.ts';
 import { listedVersions } from './listed-versions.ts';
-import type { Recorded } from './recorded.ts';
 
 /**
  * Gets the hash that each standard had in the version of rede that `AGENTS.md`

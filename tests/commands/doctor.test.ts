@@ -179,6 +179,8 @@ describe.skipIf(process.platform === 'win32')('doctor', () => {
         '  ok: 2 up to date',
         'Agent skills',
         '  ok: It is the latest of famiglio/rites.',
+        'Configurations of spellbook',
+        '  ok: There are no files of famiglio add config to check.',
         'Claude Code plugin',
         '  ok: Claude Code has the plugin of rede in this project.',
         'Node.js and pnpm',
@@ -210,6 +212,13 @@ describe.skipIf(process.platform === 'win32')('doctor', () => {
           name: 'rites-sync',
           status: 'ok',
           message: 'It is the latest of famiglio/rites.',
+          fix: null,
+        },
+        {
+          part: 'config',
+          name: null,
+          status: 'ok',
+          message: 'There are no files of famiglio add config to check.',
           fix: null,
         },
         {

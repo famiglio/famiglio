@@ -8,15 +8,15 @@ import { readText } from '../files/read-text.ts';
 import { resolveInside } from '../files/resolve-inside.ts';
 import { writeIfChanged } from '../files/write-if-changed.ts';
 import { writeText } from '../files/write-text.ts';
+import { readRecord } from '../record/read-record.ts';
+import { writeRecord } from '../record/write-record.ts';
 import { hashText } from '../rede/hash-text.ts';
 import type { Rede, Standard } from '../rede/rede.ts';
 import { updateTemplateRecord } from '../template/update-template-record.ts';
 import type { AddResult } from './add-result.ts';
 import { listInAgents } from './list-in-agents.ts';
 import { missingLinks } from './missing-links.ts';
-import { readRecord } from './read-record.ts';
-import { STANDARDS_FOLDER } from './standards-paths.ts';
-import { writeRecord } from './write-record.ts';
+import { REDE_RECORD, STANDARDS_FOLDER } from './standards-paths.ts';
 
 /**
  * Writes the chosen standards in a project. A second run with the same version
@@ -34,7 +34,7 @@ export async function addStandards(
   shouldForce: boolean,
 ): Promise<AddResult> {
   // 1. Read what famiglio wrote before, to tell an old copy from an edited one.
-  const record = await readRecord(project);
+  const record = await readRecord(project, REDE_RECORD);
   const result: AddResult = {
     added: [],
     updated: [],
@@ -81,7 +81,7 @@ export async function addStandards(
 
     await writeIfChanged(agents, text, listed);
     await updateTemplateRecord(project, 'AGENTS.md', text ?? '', listed);
-    await writeRecord(project, record);
+    await writeRecord(project, REDE_RECORD, record);
   }
 
   // 4. The copies can link to standards that the project does not have.

@@ -17,7 +17,7 @@ export interface Finding {
   /**
    * The part of the project.
    */
-  part: 'standards' | 'skills' | 'plugin' | 'versions';
+  part: 'standards' | 'skills' | 'config' | 'plugin' | 'versions';
   /**
    * The name of the thing, such as `git-commits` or `node`, or null for the
    * whole part.
