@@ -1,6 +1,6 @@
 /**
  * @file Tests of `famiglio create`, with the real Git in temporary folders,
- *   and fake `gh`, `npx` and `pnpm` programs: nothing uses the network.
+ *   and fake `gh`, `npx`, `pnpm` and `uv` programs: nothing uses the network.
  */
 
 import { createHash } from 'node:crypto';
@@ -793,6 +793,61 @@ exit 0`,
 
       expect(result.code).toBe(0);
       expect(existsSync(path.join(place.work, 'moon/src/greet.ts'))).toBe(true);
+    });
+  });
+
+  describe('with the template for Python', () => {
+    beforeEach(async () => {
+      await fake('node', '');
+      // Both programs write to one log, to see their order.
+      await fake(
+        'pnpm',
+        `echo "lockfileVersion: 9" > pnpm-lock.yaml\necho "pnpm $*" >> "${place.bin}/all.log"`,
+      );
+      await fake(
+        'uv',
+        `echo "version = 1" > uv.lock\necho "uv $*" >> "${place.bin}/all.log"`,
+      );
+    });
+
+    it('installs the packages with uv before the checks, and commits its lock file', async () => {
+      const result = await create(['moon', '--template', 'python']);
+      const target = path.join(place.work, 'moon');
+
+      expect(result.stderr).not.toContain('famiglio:');
+      expect(result.code).toBe(0);
+      expect(await readFile(path.join(place.bin, 'all.log'), 'utf8')).toBe(
+        'pnpm install --no-frozen-lockfile\nuv sync\npnpm run lint+fmt:check\npnpm run lint:types\npnpm run test\n',
+      );
+      expect(await readdir(path.join(target, 'docs/standards'))).toEqual([
+        'git-commits.md',
+        'python.md',
+        'secrets.md',
+        'testing.md',
+      ]);
+      expect(
+        await runOrFail('git', ['ls-files'], { cwd: target, env: place.env }),
+      ).toContain('uv.lock');
+    });
+
+    it('needs uv before any work, and says where to get it', async () => {
+      await rm(path.join(place.bin, 'uv'));
+
+      const result = await create(['moon', '--template', 'python']);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr).toContain('uv is missing');
+      expect(result.stderr).toContain('https://docs.astral.sh/uv/');
+      expect(await readdir(place.work)).toEqual([]);
+    });
+
+    it('does not need uv with --no-install, and says to run it later', async () => {
+      await rm(path.join(place.bin, 'uv'));
+
+      const result = await create(['moon', '-t', 'python', '--no-install']);
+
+      expect(result.code).toBe(0);
+      expect(result.stderr).toContain('Run pnpm install and uv sync');
     });
   });
 

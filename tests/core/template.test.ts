@@ -52,6 +52,22 @@ describe('fillPlaceholders', () => {
     expect(JSON.parse(text)).toEqual({ d: 'A "full" moon.' });
   });
 
+  it.each([
+    ['A moon.', `'A moon.'`],
+    ['A "full" moon.', `'A "full" moon.'`],
+    [String.raw`C:\moon`, String.raw`'C:\moon'`],
+    [`Luna's "moon"`, String.raw`"Luna's \"moon\""`],
+    ['A\tmoon', String.raw`"A\tmoon"`],
+    [`A${String.fromCodePoint(0x7f)}`, String.raw`"A\u007F"`],
+  ])('writes %j in TOML with quotes that can have it', (description, text) => {
+    expect(
+      fillPlaceholders('a.toml', `d = '{{description}}'`, {
+        ...VALUES,
+        description,
+      }),
+    ).toBe(`d = ${text}`);
+  });
+
   it('keeps the expressions of other tools', () => {
     const text = `\${{ github.workflow }} {{depName}}`;
 
@@ -259,6 +275,36 @@ describe('writeTemplate', () => {
     expect(JSON.parse(await read(RECORD_FILE))).toMatchObject({
       template: 'node',
     });
+  });
+
+  it('writes python on top of base, with its checks in the shared files', async () => {
+    const target = await temporaryFolder();
+    const files = await writeTemplate('python', target, VALUES);
+
+    expect(files).toEqual(
+      expect.arrayContaining([
+        '.python-version',
+        'pyproject.toml',
+        'src/greet.py',
+        'tests/test_greet.py',
+      ]),
+    );
+    expect(await readIn(target, 'pyproject.toml')).toContain(
+      `description = 'A "full" moon.'`,
+    );
+    expect(await readIn(target, '.gitignore')).toContain('\n.venv/\n');
+    expect(await readIn(target, 'lefthook.yml')).toContain('ruff format');
+
+    // CI needs uv before the first check.
+    const workflow = await readIn(
+      target,
+      '.github/workflows/check-code-quality.yml',
+    );
+
+    expect(workflow.indexOf('astral-sh/setup-uv@')).toBeGreaterThan(0);
+    expect(workflow.indexOf('astral-sh/setup-uv@')).toBeLessThan(
+      workflow.indexOf('run: pnpm lint'),
+    );
   });
 
   it('gives one version of each shared dependency to the monorepo', async () => {

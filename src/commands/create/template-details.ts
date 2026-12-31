@@ -2,6 +2,7 @@
  * @file What `create` does differently for each template.
  */
 
+import type { Need } from '../../core/process/check-programs.ts';
 import type { TemplateName } from './templates.ts';
 
 /**
@@ -21,6 +22,11 @@ export interface TemplateDetails {
    * The scripts that must pass before the first commit.
    */
   checks: readonly string[];
+  /**
+   * The program that installs the packages of another language, after pnpm. It
+   * also writes their lock file.
+   */
+  installer?: Need & { args: readonly string[] };
 }
 
 /**
@@ -51,5 +57,15 @@ export const TEMPLATE_DETAILS: Record<TemplateName, TemplateDetails> = {
     summary: 'a monorepo with a Next.js app and a package that it uses',
     kinds: ['node', 'monorepo', 'web'],
     checks: ['lint+fmt:check', 'lint:types', 'test', 'build'],
+  },
+  python: {
+    summary: 'a Python project, with uv, Ruff, mypy and pytest',
+    kinds: ['python'],
+    checks: ['lint+fmt:check', 'lint:types', 'test'],
+    installer: {
+      program: 'uv',
+      args: ['sync'],
+      why: 'to install Python and its packages',
+    },
   },
 };

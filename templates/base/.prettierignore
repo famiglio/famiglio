@@ -43,6 +43,7 @@
 **/yarn.lock
 **/bun.lockb
 **/bun.lock
+**/uv.lock
 
 # Rust
 **/target/**

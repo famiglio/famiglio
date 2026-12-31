@@ -32,6 +32,7 @@ jobs:
 
       - name: Setup pnpm
         uses: famiglio/cantrips/actions/setup-pnpm@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+      # {{place:setup-step}}
 
       # The steps run one after the other: a failed step skips the next ones.
       - name: Lint

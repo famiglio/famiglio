@@ -28,6 +28,8 @@ describe('validateProjectName', () => {
     'a/b',
     '..',
     'a'.repeat(101),
+    'moon-',
+    'moon.',
   ])('refuses "%s"', (name) => {
     expect(() => validateProjectName(name, USAGE)).toThrow(UsageError);
   });

@@ -19,6 +19,7 @@ pre-commit:
       file_types: ['not symlink']
       stage_fixed: true
       fail_text: 'Fix the syntax errors above, stage the files and commit again.'
+    # {{place:hook-jobs}}
 
 # Check the commit message against the Conventional Commits rules.
 commit-msg:

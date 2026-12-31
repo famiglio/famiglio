@@ -59,8 +59,8 @@
       semanticCommitScope: null,
     },
     {
-      description: 'Keep engines: it says which versions the project supports, and a person decides that.',
-      matchDepTypes: ['engines'],
+      description: 'Keep engines and requires-python: they say which versions the project supports, and a person decides that.',
+      matchDepTypes: ['engines', 'requires-python'],
       enabled: false,
     },
     {
