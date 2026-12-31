@@ -7,10 +7,8 @@
  */
 export const PROGRAMS = {
   claude: 'https://code.claude.com/docs/en/setup',
-  cargo: 'https://www.rust-lang.org/tools/install',
   gh: 'https://cli.github.com',
   git: 'https://git-scm.com/downloads',
-  go: 'https://go.dev/doc/install',
   node: 'https://nodejs.org/en/download',
   npx: 'https://nodejs.org/en/download',
   pnpm: 'https://pnpm.io/installation',
