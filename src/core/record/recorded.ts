@@ -1,14 +1,14 @@
 /**
- * @file What the record says about one standard. It tells an old copy from one
+ * @file What a record says about one copy. It tells an old copy from one
  *   that somebody edited.
  */
 
 /**
- * What the record says about one standard.
+ * What a record says about one copy.
  */
 export interface Recorded {
   /**
-   * The version of rede that the copy comes from.
+   * The version of the package that the copy comes from.
    */
   version: string;
   /**

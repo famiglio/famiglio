@@ -10,6 +10,7 @@ import type { Finding } from '../../core/doctor/finding.ts';
 const TITLES: Record<Finding['part'], string> = {
   standards: 'Standards of rede',
   skills: 'Agent skills',
+  config: 'Configurations of spellbook',
   plugin: 'Claude Code plugin',
   versions: 'Node.js and pnpm',
 };

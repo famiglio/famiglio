@@ -8,6 +8,8 @@ Write the code in small files, as the [code structure](docs/standards/code-struc
 
 `templates/` holds the files that `create` writes, and npm publishes them with the package. Every template goes on top of `base`: its `package.json` has only what it adds, and any other file replaces the one of `base`. `nextjs-monorepo` goes on top of `monorepo`, which goes on top of `base`: `src/core/template/template-layers.ts` says so. When only a few lines differ, do not copy the file: put a place in the one of `base`, such as `{{place:about}}`, and the text for it in the `_places.json` of each template. The texts of `base` are for every template that does not have its own. A place only takes text: without one, it leaves nothing. `{{name}}`, `{{description}}`, `{{owner}}`, `{{author}}` and `{{year}}` take the values of the project. `.gitignore` is called `_gitignore` there, because npm leaves `.gitignore` out of a package. The `AGENTS.md` of a template is for the new project, and not for this repository.
 
+`add config` copies the files from the `assets/` folder of the installed `@famiglio/*` packages, and `src/core/configs/configs.ts` lists them. `templates/` has its own files for `create`.
+
 The configurations of the tools come from the `@famiglio/*` packages of spellbook: change a shared rule there, and not here.
 
 ## Commands

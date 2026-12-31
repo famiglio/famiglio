@@ -447,7 +447,7 @@ if (args.includes('--fix')) {
 
       expect(result.code).toBe(1);
       expect(result.stderr).toContain(
-        'The project has no standards, skills, versions.',
+        'The project has no standards, skills, config, versions.',
       );
       expect(result.stderr).toContain('famiglio add skills');
     });

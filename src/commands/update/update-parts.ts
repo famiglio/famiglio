@@ -3,6 +3,7 @@
  */
 
 import type { PartResult } from './part-result.ts';
+import { updateConfigPart } from './update-config-part.ts';
 import type { UpdateRequest } from './update-request.ts';
 import { updateSkillsPart } from './update-skills-part.ts';
 import { updateStandardsPart } from './update-standards-part.ts';
@@ -15,7 +16,7 @@ export interface UpdatePart {
   /**
    * The name, as the person types it.
    */
-  name: 'standards' | 'skills' | 'versions';
+  name: 'standards' | 'skills' | 'config' | 'versions';
   /**
    * How a project without this part gets it.
    */
@@ -36,6 +37,7 @@ export const UPDATE_PARTS: readonly UpdatePart[] = [
     update: updateStandardsPart,
   },
   { name: 'skills', add: 'famiglio add skills', update: updateSkillsPart },
+  { name: 'config', add: 'famiglio add config', update: updateConfigPart },
   {
     name: 'versions',
     add: 'pnpm add -D @famiglio/rites',

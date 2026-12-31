@@ -110,6 +110,32 @@ It runs the [`skills`](https://www.npmjs.com/package/skills) program with `npx`.
 
 `skills` has its own telemetry. Set `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` to turn it off: `famiglio` passes your environment on.
 
+### Add the configurations
+
+The configurations of the tools come from the packages of [spellbook](https://github.com/famiglio/spellbook):
+
+```sh
+famiglio add config                 # shows the list, and asks
+famiglio add config eslint prettier # by name
+```
+
+It installs with pnpm the packages that `package.json` does not have, and copies their files to the project. It does not add scripts to `package.json`.
+
+| Name         | Files                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------- |
+| `commitlint` | `commitlint.config.mjs`                                                               |
+| `cspell`     | `.config/cspell.yaml`, and an empty `.config/cspell/project-words.txt` for your words |
+| `czg`        | `cz.config.mjs`                                                                       |
+| `editor`     | `.editorconfig`, `.vscode/extensions.json`, `.vscode/settings.json`                   |
+| `eslint`     | `eslint.config.mjs`                                                                   |
+| `git`        | `.gitattributes`, `.gitignore`                                                        |
+| `prettier`   | `prettier.config.mjs`, `.prettierignore`                                              |
+| `typescript` | `tsconfig.json`, and `tests/tsconfig.json` when the project has `tests/`              |
+
+When a file exists with another text, it shows the difference and asks whether to replace it. Without a terminal it keeps the file, and exits with 1. `--force` replaces it.
+
+It records a hash of each file that it wrote in `.config/famiglio/spellbook.json`. `famiglio doctor` and `famiglio update` look only at these files.
+
 ### Check the project
 
 ```sh
@@ -121,6 +147,7 @@ It shows what is missing, old or edited, with the command that fixes it, and cha
 
 - the standards in `docs/standards/`, compared with the latest rede,
 - the agent skills, with `npx skills check`,
+- the files of `famiglio add config`, compared with the installed packages of spellbook,
 - the plugin of rede for Claude Code, in the project or in your own settings,
 - the versions of Node.js and pnpm, with [rites](https://github.com/famiglio/rites), when the project has it.
 
@@ -128,7 +155,7 @@ The JSON has a `version`, which changes only when a script that reads it could b
 
 | Key       | Value                                                                                                |
 | --------- | ---------------------------------------------------------------------------------------------------- |
-| `part`    | `standards`, `skills`, `plugin` or `versions`                                                        |
+| `part`    | `standards`, `skills`, `config`, `plugin` or `versions`                                              |
 | `name`    | The standard, the skill or the tool, or `null` for the whole part                                    |
 | `status`  | `ok`, `missing`, `old`, `edited`, `removed` from its repository, `off`, or `unknown` without a check |
 | `message` | What it found                                                                                        |
@@ -146,9 +173,10 @@ It updates what `famiglio doctor` finds old, and only what the project already h
 
 - `standards`: the ones in `docs/standards/`. It never touches the `*.local.md` files.
 - `skills`: the agent skills of the Famiglio repositories. Update the skills of others with `npx skills update`.
+- `config`: the files of `famiglio add config`. It also puts back the ones that are missing. Their text comes from the installed packages, so update these first.
 - `versions`: Node.js and pnpm, with [rites](https://github.com/famiglio/rites), when the project has it.
 
-It keeps a standard or a skill that somebody edited, says so, and exits with 1. `--force` replaces it. It does not update the packages of the project, or the plugin of rede, which Claude Code updates.
+It keeps a standard, a skill or a configuration that somebody edited, says so, and exits with 1. `--force` replaces it. It does not update the packages of the project, or the plugin of rede, which Claude Code updates.
 
 ## Set up
 
