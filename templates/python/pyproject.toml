@@ -12,8 +12,8 @@ dev = ['mypy>=2.5.0', 'pytest>=9.2.0', 'ruff>=0.17.8']
 [tool.uv]
 # An app that runs from its folder: uv does not build or install it.
 package = false
-# The first version that understands a delay in days.
-required-version = '>=0.9.17'
+# The first version that can download the Python of .python-version.
+required-version = '>=0.13.15'
 # Wait some days before installing a new version: most harmful versions are
 # found and removed soon.
 exclude-newer = '3 days'

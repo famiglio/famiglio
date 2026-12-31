@@ -1,6 +1,6 @@
 {
   "about": "A Python project, with uv, Ruff, mypy and pytest. The code is in `src/`, and its tests are in `tests/`, such as `tests/test_greet.py`. Add and remove the packages with `uv add` and `uv remove`, and never edit `uv.lock` by hand. Node.js and pnpm run the checks of the whole repository.",
-  "build-note": "`lint` and `fmt` also run Ruff on the Python files, and `lint:types` also runs mypy. The scripts for only the Python files end with `:py`, such as `lint:py`. There is no build: uv runs the code from `src/`, and installs Python and its packages the first time.",
+  "build-note": "`lint` and `fmt` also run Ruff on the Python files, and `lint:types` also runs mypy. There is no build: uv runs the code from `src/`, and installs Python and its packages the first time.",
   "checks": "`pnpm lint+fmt:check`, `pnpm lint:types` and `pnpm test`",
   "hook-jobs": "    - name: 'lint:fix:py'\n      run: 'uv run --locked ruff check --force-exclude --fix {staged_files}'\n      glob: '*.{py,pyi}'\n      stage_fixed: true\n      fail_text: 'Fix the Ruff errors above, stage the files and commit again.'\n    - name: 'fmt:fix:py'\n      run: 'uv run --locked ruff format --force-exclude {staged_files}'\n      glob: '*.{py,pyi}'\n      stage_fixed: true\n      fail_text: 'Fix the syntax errors above, stage the files and commit again.'",
   "hook-tools": "ESLint, Prettier and Ruff",
@@ -10,7 +10,7 @@
   "test-check": "- [ ] `pnpm test`",
   "test-command": "   pnpm test",
   "test-item": "- Run the tests: `pnpm test`",
-  "test-row": "| `test`                | Runs the tests in `tests/` with pytest                                                   | No            |",
+  "test-row": "| `test`                | Runs the tests in `tests/` with pytest                                                   | No            |\n| `lint:py`             | Checks the Python files with Ruff                                                        | No            |\n| `lint:fix:py`         | Fixes what Ruff can fix                                                                  | Yes           |\n| `lint:types:py`       | Checks the types of the Python files with mypy                                           | No            |\n| `fmt:py`              | Checks the format of the Python files with Ruff                                          | No            |\n| `fmt:fix:py`          | Formats the Python files with Ruff                                                       | Yes           |",
   "test-step": "\n      - name: Test\n        run: pnpm test",
   "tools-note": ""
 }
