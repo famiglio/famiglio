@@ -69,6 +69,7 @@
     "validate:configs": "pnpm run --parallel --no-bail \"/^validate:config:/\""
   },
   "dependencies": {
+    "@clack/prompts": "^1.9.1",
     "cross-spawn": "^8.0.0"
   },
   "devDependencies": {

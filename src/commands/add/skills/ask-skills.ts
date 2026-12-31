@@ -31,14 +31,10 @@ export async function askSkills(
 
   context.stderr.write(lines.join(''));
 
-  try {
-    const answer = await prompter.text({
-      message: 'Skills to add, by number or name, with spaces between them',
-      option: '[names...]',
-    });
+  const answer = await prompter.text({
+    message: 'Skills to add, by number or name, with spaces between them',
+    option: '[names...]',
+  });
 
-    return parseSkills(answer, usage);
-  } finally {
-    prompter.close();
-  }
+  return parseSkills(answer, usage);
 }

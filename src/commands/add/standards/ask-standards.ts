@@ -35,25 +35,21 @@ export async function askStandards(
 
   context.stderr.write(lines.join(''));
 
-  try {
-    const answer = await prompter.text({
-      message: 'Standards to add, by number or name, with spaces between them',
-      option: '[names...] or --for',
-    });
+  const answer = await prompter.text({
+    message: 'Standards to add, by number or name, with spaces between them',
+    option: '[names...] or --for',
+  });
 
-    // Split the answer into words, and turn each number into a name. A number
-    // out of the list stays as it is, and the check of the names refuses it.
-    const names = answer
-      .split(/[\s,]+/)
-      .filter((word) => word !== '')
-      .map((word) =>
-        /^\d+$/.test(word)
-          ? (rede.standards[Number(word) - 1]?.name ?? word)
-          : word,
-      );
+  // Split the answer into words, and turn each number into a name. A number
+  // out of the list stays as it is, and the check of the names refuses it.
+  const names = answer
+    .split(/[\s,]+/)
+    .filter((word) => word !== '')
+    .map((word) =>
+      /^\d+$/.test(word)
+        ? (rede.standards[Number(word) - 1]?.name ?? word)
+        : word,
+    );
 
-    return chooseStandards(rede, names, [], usage);
-  } finally {
-    prompter.close();
-  }
+  return chooseStandards(rede, names, [], usage);
 }

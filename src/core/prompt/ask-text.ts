@@ -2,31 +2,35 @@
  * @file A question with a free answer.
  */
 
-import type { LineReader } from './line-reader.ts';
-import type { Question } from './prompter.ts';
+import { text } from '@clack/prompts';
+
+import { answerOrStop } from './answer-or-stop.ts';
+import type { PromptStreams, Question } from './prompter.ts';
 
 /**
- * Asks until the answer is valid. An empty answer takes the default.
+ * Asks for a text. An empty answer takes the default, or shows why it is wrong
+ * when there is none.
  * @param question - What to ask, with its default.
- * @param reader - It writes the question, and reads the answer.
- * @returns The answer.
+ * @param streams - Where to read and write.
+ * @returns The answer, without spaces around it.
  */
 export async function askText(
   question: Question<string>,
-  reader: LineReader,
+  streams: PromptStreams,
 ): Promise<string> {
-  const hint = question.default ? ` (${question.default})` : '';
+  const fallback = question.default;
+  const answer = await text({
+    input: streams.input,
+    output: streams.output,
+    message: question.message,
+    ...(fallback !== undefined && {
+      placeholder: fallback,
+      defaultValue: fallback,
+    }),
+    validate: (value) =>
+      fallback === undefined && !value?.trim() ? 'Write an answer.' : undefined,
+  });
 
-  // Ask again after an empty answer, unless there is a default.
-  for (;;) {
-    const answer = await reader.ask(`? ${question.message}${hint}: `);
-
-    if (answer !== '') {
-      return answer;
-    }
-
-    if (question.default !== undefined) {
-      return question.default;
-    }
-  }
+  // Only spaces are an empty answer too.
+  return answerOrStop(answer).trim() || (fallback ?? '');
 }

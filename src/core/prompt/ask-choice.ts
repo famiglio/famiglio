@@ -2,48 +2,35 @@
  * @file A question with a fixed list of answers.
  */
 
-import type { LineReader } from './line-reader.ts';
-import type { Choice } from './prompter.ts';
+import { select } from '@clack/prompts';
+
+import { answerOrStop } from './answer-or-stop.ts';
+import type { Choice, PromptStreams } from './prompter.ts';
 
 /**
- * Asks until the answer is valid. An empty answer takes the default.
+ * Shows the list, where the person moves with the arrow keys. The default is
+ * already selected.
  * @param question - What to ask, with its default.
- * @param reader - It writes the question, and reads the answer.
+ * @param streams - Where to read and write.
  * @returns The answer.
  */
 export async function askChoice<T extends string>(
   question: Choice<T>,
-  reader: LineReader,
+  streams: PromptStreams,
 ): Promise<T> {
-  // Show the choices with a number, mark the default, and say what each one is.
-  const list = question.choices
-    .map((choice, index) => {
-      const mark = choice === question.default ? ' (default)' : '';
-      const description =
-        question.describe === undefined ? '' : `: ${question.describe(choice)}`;
+  const { describe } = question;
+  const answer = await select<string>({
+    input: streams.input,
+    output: streams.output,
+    message: question.message,
+    // The description is in the label, because the package shows a hint only
+    // next to the selected answer.
+    options: question.choices.map((choice) => ({
+      value: choice,
+      label: describe === undefined ? choice : `${choice}: ${describe(choice)}`,
+    })),
+    ...(question.default !== undefined && { initialValue: question.default }),
+  });
 
-      return `  ${index + 1}. ${choice}${mark}${description}`;
-    })
-    .join('\n');
-
-  // Take a number or a name, and ask again after anything else.
-  for (;;) {
-    const answer = await reader.ask(`? ${question.message}\n${list}\n> `);
-
-    if (answer === '' && question.default !== undefined) {
-      return question.default;
-    }
-
-    const byNumber = question.choices[Number(answer) - 1];
-
-    if (byNumber !== undefined && /^\d+$/.test(answer)) {
-      return byNumber;
-    }
-
-    const byName = question.choices.find((choice) => choice === answer);
-
-    if (byName !== undefined) {
-      return byName;
-    }
-  }
+  return answerOrStop(answer) as T;
 }

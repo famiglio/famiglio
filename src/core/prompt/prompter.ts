@@ -2,9 +2,7 @@
  * @file The types of the questions to the person.
  */
 
-import type { Readable } from 'node:stream';
-
-import type { TextStream } from '../output/text-stream.ts';
+import type { Readable, Writable } from 'node:stream';
 
 /**
  * One question.
@@ -51,19 +49,15 @@ export interface Prompter {
    */
   confirm(question: Question<boolean>): Promise<boolean>;
   /**
-   * Asks for one of a list of answers, by number or by name.
+   * Asks for one of a list of answers, with the arrow keys.
    */
   choose<T extends string>(question: Choice<T>): Promise<T>;
-  /**
-   * Stops reading the input.
-   */
-  close(): void;
 }
 
 /**
- * How the prompter reads and writes.
+ * Where a question reads and writes.
  */
-export interface PromptOptions {
+export interface PromptStreams {
   /**
    * The input of the answers.
    */
@@ -71,7 +65,13 @@ export interface PromptOptions {
   /**
    * The output of the questions: stderr, so that stdout has only results.
    */
-  output: TextStream;
+  output: Writable;
+}
+
+/**
+ * How the prompter reads and writes, and if a person can answer.
+ */
+export interface PromptOptions extends PromptStreams {
   /**
    * True when a person can answer in a terminal.
    */

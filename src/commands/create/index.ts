@@ -60,22 +60,18 @@ export const create: Command = {
     });
 
     // Find out everything first, and write only after that.
-    try {
-      const request = await readRequest(input, context, prompter);
+    const request = await readRequest(input, context, prompter);
 
-      await createProject(request, context);
+    await createProject(request, context);
 
-      // Only after the first commit, so that GitHub never gets half a project.
-      if (request.github !== undefined) {
-        await createOnGithub(
-          `${request.owner}/${request.name}`,
-          request.github,
-          request.target,
-          context,
-        );
-      }
-    } finally {
-      prompter.close();
+    // Only after the first commit, so that GitHub never gets half a project.
+    if (request.github !== undefined) {
+      await createOnGithub(
+        `${request.owner}/${request.name}`,
+        request.github,
+        request.target,
+        context,
+      );
     }
 
     return EXIT.ok;

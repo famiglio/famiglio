@@ -9,24 +9,36 @@ import { Problem } from '../../src/core/errors/problem.ts';
 import { UsageError } from '../../src/core/errors/usage-error.ts';
 import { createPrompter } from '../../src/core/prompt/create-prompter.ts';
 import type { PromptOptions } from '../../src/core/prompt/prompter.ts';
-import { collector, input } from '../helpers.ts';
+import {
+  collector,
+  CTRL_C,
+  DOWN,
+  HIDE_CURSOR,
+  input,
+  type Keyboard,
+  SHOW_CURSOR,
+  UP,
+} from '../helpers.ts';
 
 /**
  * Makes a prompter for the tests.
  * @param options - What to change from a terminal with no answers.
- * @returns The prompter, and the stream with the questions.
+ * @returns The prompter, the stream with the questions, and the keyboard.
  */
-function prompter(options: Partial<PromptOptions> & { lines?: string[] } = {}) {
+function prompter(
+  options: Partial<PromptOptions> & { answers?: string[] } = {},
+) {
   const output = collector(true);
+  const keyboard: Keyboard = input(true, options.answers ?? []);
   const ask = createPrompter({
-    input: input(true, options.lines ?? []),
+    input: keyboard,
     output,
     interactive: options.interactive ?? true,
     yes: options.yes ?? false,
     usage: 'Usage: famiglio spell [options]\n',
   });
 
-  return { ask, output };
+  return { ask, output, keyboard };
 }
 
 describe('without a terminal', () => {
@@ -60,7 +72,7 @@ describe('without a terminal', () => {
 
 describe('with --yes', () => {
   it('takes the default in a terminal, and reads no answer', async () => {
-    const { ask, output } = prompter({ yes: true, lines: ['n'] });
+    const { ask, output } = prompter({ yes: true, answers: ['n'] });
 
     await expect(
       ask.confirm({
@@ -84,76 +96,128 @@ describe('with --yes', () => {
 });
 
 describe('in a terminal', () => {
+  const template = {
+    message: 'Template',
+    option: '--template',
+    choices: ['base', 'node', 'python'] as const,
+  };
+
   it('asks on the output, and gives back the answer without spaces', async () => {
-    const { ask, output } = prompter({ lines: ['  a spell book  '] });
+    const { ask, output } = prompter({ answers: ['  a spell book  '] });
 
     await expect(
       ask.text({ message: 'Description', option: '--description' }),
     ).resolves.toBe('a spell book');
-    expect(output.text).toBe('? Description: ');
+    expect(output.text).toContain('Description\n');
   });
 
-  it('takes the default for an empty answer', async () => {
-    const { ask } = prompter({ lines: [''] });
+  it.each(['', ' '.repeat(3)])(
+    'shows the default, and takes it for the answer "%s"',
+    async (answer) => {
+      const { ask, output } = prompter({ answers: [answer] });
+
+      await expect(
+        ask.text({ message: 'Owner', option: '--owner', default: 'famiglio' }),
+      ).resolves.toBe('famiglio');
+      expect(output.text).toContain('Owner\n│  famiglio\n');
+    },
+  );
+
+  it.each(['', ' '.repeat(3)])(
+    'waits for a text after the answer "%s", when there is no default',
+    async (answer) => {
+      const { ask, output } = prompter({ answers: [`${answer}\rluna`] });
+
+      await expect(
+        ask.text({ message: 'Owner', option: '--owner' }),
+      ).resolves.toBe(`${answer}luna`.trim());
+      expect(output.text).toContain('Write an answer.');
+    },
+  );
+
+  it.each([
+    ['y', false, true],
+    ['n', true, false],
+    ['', true, true],
+    ['', false, false],
+    ['', undefined, false],
+  ])(
+    'asks yes or no, and with the key "%s" and the default %s answers %s',
+    async (key, fallback, expected) => {
+      const { ask } = prompter({ answers: [key] });
+
+      await expect(
+        ask.confirm({
+          message: 'Install?',
+          option: '--no-install',
+          ...(fallback !== undefined && { default: fallback }),
+        }),
+      ).resolves.toBe(expected);
+    },
+  );
+
+  it.each([
+    ['Enter', '', 'node'],
+    ['down', DOWN, 'python'],
+    ['up', UP, 'base'],
+    ['down and up', DOWN + UP, 'node'],
+  ])(
+    'starts from the default, and with %s chooses the right one',
+    async (_name, keys, expected) => {
+      const { ask, output } = prompter({ answers: [keys] });
+
+      await expect(ask.choose({ ...template, default: 'node' })).resolves.toBe(
+        expected,
+      );
+      expect(output.text).toContain('○ base\n│  ● node\n│  ○ python\n');
+    },
+  );
+
+  it('starts from the first answer, when there is no default', async () => {
+    const { ask } = prompter({ answers: [''] });
+
+    await expect(ask.choose(template)).resolves.toBe('base');
+  });
+
+  it('says what every choice is, and gives back only its name', async () => {
+    const { ask, output } = prompter({ answers: [DOWN] });
 
     await expect(
-      ask.text({ message: 'Owner', option: '--owner', default: 'famiglio' }),
-    ).resolves.toBe('famiglio');
-  });
-
-  it('asks again after an empty answer, when there is no default', async () => {
-    const { ask, output } = prompter({ lines: ['', 'luna'] });
-
-    await expect(
-      ask.text({ message: 'Owner', option: '--owner' }),
-    ).resolves.toBe('luna');
-    expect(output.text).toBe('? Owner: ? Owner: ');
-  });
-
-  it('reads yes and no, and asks again after another answer', async () => {
-    const { ask } = prompter({ lines: ['maybe', 'YES', 'n'] });
-    const question = { message: 'Install?', option: '--no-install' };
-
-    await expect(ask.confirm(question)).resolves.toBe(true);
-    await expect(ask.confirm(question)).resolves.toBe(false);
-  });
-
-  it('chooses by number or by name, and asks again after a wrong answer', async () => {
-    const { ask, output } = prompter({ lines: ['2', '9', 'base'] });
-    const question = {
-      message: 'Template',
-      option: '--template',
-      choices: ['base', 'node'] as const,
-      default: 'base' as const,
-    };
-
-    await expect(ask.choose(question)).resolves.toBe('node');
-    await expect(ask.choose(question)).resolves.toBe('base');
-    expect(output.text).toContain('  1. base (default)\n  2. node\n> ');
-  });
-
-  it('says what each choice is, and still takes its name', async () => {
-    const { ask, output } = prompter({ lines: ['node'] });
-
-    await expect(
-      ask.choose({
-        message: 'Template',
-        option: '--template',
-        choices: ['base', 'node'] as const,
-        describe: (choice) => `the ${choice} one`,
-        default: 'base',
-      }),
+      ask.choose({ ...template, describe: (choice) => `the ${choice} one` }),
     ).resolves.toBe('node');
     expect(output.text).toContain(
-      '  1. base (default): the base one\n  2. node: the node one\n> ',
+      '● base: the base one\n│  ○ node: the node one\n',
     );
   });
 
-  it('fails with a problem when the input ends before the answer', async () => {
-    const { ask } = prompter({ lines: [] });
+  it('asks several questions, one after the other', async () => {
+    const { ask } = prompter({ answers: [DOWN, 'luna', 'y'] });
 
+    await expect(ask.choose(template)).resolves.toBe('node');
     await expect(
       ask.text({ message: 'Owner', option: '--owner' }),
-    ).rejects.toThrow(Problem);
+    ).resolves.toBe('luna');
+    await expect(
+      ask.confirm({ message: 'Install?', option: '--no-install' }),
+    ).resolves.toBe(true);
+  });
+
+  describe.each([
+    ['Ctrl+C', [CTRL_C]],
+    ['the end of the input', []],
+  ])('with %s', (_name, answers) => {
+    it.each(['text', 'confirm', 'choose'] as const)(
+      'stops the question of %s with a problem, and gives back the terminal',
+      async (kind) => {
+        const { ask, output, keyboard } = prompter({ answers });
+
+        await expect(ask[kind](template)).rejects.toThrow(Problem);
+        expect(keyboard.isRaw).toBe(false);
+        // The last thing about the cursor is to show it again.
+        expect(output.text.lastIndexOf(SHOW_CURSOR)).toBeGreaterThan(
+          output.text.lastIndexOf(HIDE_CURSOR),
+        );
+      },
+    );
   });
 });

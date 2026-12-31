@@ -78,7 +78,7 @@ It writes the basic files of a repository in a new or empty folder, adds the [st
 | `--github <access>`    | Also creates the repository on GitHub, `private` or `public`, and pushes the first commit                |
 | `--yes`                | Takes every default, and asks nothing                                                                    |
 
-`famiglio` asks for what is missing in a terminal. The new project keeps a record of the files that `famiglio` wrote in `.config/famiglio/famiglio.json`. Its `CONTRIBUTING.md` says which settings to apply on GitHub.
+`famiglio` asks for what is missing in a terminal. In a list, move with the arrow keys, and choose with Enter. Ctrl+C stops the command. The new project keeps a record of the files that `famiglio` wrote in `.config/famiglio/famiglio.json`. Its `CONTRIBUTING.md` says which settings to apply on GitHub.
 
 With `--github`, or when you choose it in a terminal, `famiglio` creates the repository with [`gh`](https://cli.github.com), which must be logged in. It changes no settings on GitHub. If you choose `public` in a terminal, it asks you to confirm. Before it writes anything, it stops if the repository exists, or if you cannot create repositories for that owner.
 

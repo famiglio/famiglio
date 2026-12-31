@@ -19,7 +19,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { findProgram } from '../../src/core/process/find-program.ts';
 import { runOrFail } from '../../src/core/process/run-or-fail.ts';
 import { main } from '../../src/main.ts';
-import { collector, input, temporaryFolder } from '../helpers.ts';
+import { collector, DOWN, input, temporaryFolder } from '../helpers.ts';
 
 const SETTINGS = '.claude/settings.json';
 const MARKETPLACE = { source: { source: 'github', repo: 'famiglio/rede' } };
@@ -214,9 +214,9 @@ describe.skipIf(process.platform === 'win32')('add plugin', () => {
 
   it('asks in a terminal, and proposes the project', async () => {
     const first = await addPlugin([], ['']);
-    const second = await addPlugin([], ['2']);
+    const second = await addPlugin([], [DOWN]);
 
-    expect(first.stderr).toContain('1. project (default)');
+    expect(first.stderr).toContain('● project\n│  ○ user');
     expect(existsSync(settingsFile())).toBe(true);
     expect(second.code).toBe(0);
     expect(await calls()).toContain('--scope user');

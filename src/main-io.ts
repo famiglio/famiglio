@@ -3,7 +3,7 @@
  *   folder.
  */
 
-import type { Readable } from 'node:stream';
+import type { Readable, Writable } from 'node:stream';
 
 import type { TextStream } from './core/output/text-stream.ts';
 import type { TerminalStream } from './core/settings/terminal-stream.ts';
@@ -23,7 +23,7 @@ export interface MainIo {
   /**
    * The output of the progress, the questions and the errors.
    */
-  stderr: TextStream & TerminalStream;
+  stderr: Writable & TerminalStream;
   /**
    * The environment variables.
    */
