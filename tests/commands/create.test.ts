@@ -366,6 +366,9 @@ describe('create', () => {
         / 1\. base \(default\): \S.*\n {2}2\. node: \S.*\n {2}3\. monorepo: \S/,
       );
       expect(result.stderr).toContain('? GitHub user or organization: ');
+      expect(result.stderr).toContain(
+        '? Repository description, in one line (',
+      );
       expect(result.stderr).toContain('or none (rites cantrips spellbook): ');
       expect(existsSync(path.join(place.bin, 'npx.log'))).toBe(false);
       expect(readme).toContain('# moon\n\nA full moon.\n');

@@ -124,7 +124,7 @@ export async function readRequest(
   const description =
     readTextOption(values, 'description') ??
     (await prompter.text({
-      message: 'What the project is, in one line',
+      message: 'Repository description, in one line',
       option: '--description',
       default: `The ${name} project.`,
     }));
