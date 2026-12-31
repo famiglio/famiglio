@@ -7,11 +7,12 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it creates a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. The same tool shows what is missing or old in that repository, and updates it.
 
 > [!NOTE]
-> The work is not finished: the [plan](https://github.com/famiglio/famiglio/issues/21) says what is left. It is not on npm yet, so build it from this repository.
+> `famiglio` is on GitHub Packages, and not on npmjs.com yet, so npm needs a token of GitHub to install it.
 
 ## Contents
 
 - [Use](#use)
+  - [Install](#install)
   - [Create a project](#create-a-project)
   - [Add the standards](#add-the-standards)
   - [Add the plugin](#add-the-plugin)
@@ -22,19 +23,37 @@ With one command, it creates a repository that is ready to work in: files, stand
 
 ## Use
 
-From a copy of this repository, after [Set up](#set-up):
+### Install
+
+You need Node.js 26 or later. GitHub Packages asks for a token, even for a public package:
+
+1. Create a [personal access token (classic)](https://github.com/settings/tokens/new?scopes=read:packages) with only the `read:packages` scope.
+2. Log in with your GitHub username, and the token as the password:
+
+   ```sh
+   npm login --auth-type=legacy --registry=https://npm.pkg.github.com
+   ```
+
+3. Install the command:
+
+   ```sh
+   npm install --global --@famiglio:registry=https://npm.pkg.github.com @famiglio/cli
+   ```
+
+Do not save `@famiglio:registry` in an `.npmrc` file: the other `@famiglio/*` packages are on npmjs.com, and npm would not find them.
 
 ```sh
-pnpm build
-node dist/cli.js --help        # the commands and the options
-node dist/cli.js --version     # the version
-node dist/cli.js create --help # the options of one command
+famiglio --help        # the commands and the options
+famiglio --version     # the version
+famiglio create --help # the options of one command
 ```
+
+To run it from a copy of this repository, use `node dist/cli.js` in place of `famiglio`, after [Set up](#set-up).
 
 ### Create a project
 
 ```sh
-node dist/cli.js create ../my-project
+famiglio create ../my-project
 ```
 
 It writes the basic files of a repository in a new or empty folder, adds the [standards of rede](https://github.com/famiglio/rede/tree/main/standards) that every project needs and the agent skills of the tools that it uses, installs the tools that check the files, and makes the first commit. It needs Git, with your name and email, pnpm, and npx, which comes with Node.js. The `python` template also needs [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -73,7 +92,7 @@ Set `NO_COLOR` to turn the colors off, or `FORCE_COLOR` to turn them on without 
 
 ### Add the standards
 
-In a project in Git, with `famiglio` in place of `node <path of this repository>/dist/cli.js`:
+In a project in Git:
 
 ```sh
 famiglio add standards                     # shows the list, and asks

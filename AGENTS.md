@@ -22,6 +22,8 @@ The configurations of the tools come from the `@famiglio/*` packages of spellboo
 - Build: `pnpm build`
 - Check the configuration files: `pnpm validate:configs`
 
+When users will notice a change, add a changeset: a file such as `.changeset/<slug>.md`, as [its README](.changeset/README.md) shows. `pnpm note:change` asks questions, so it waits for a person. Never edit the version or `CHANGELOG.md` by hand. The package is `@famiglio/cli`, and the command is `famiglio`.
+
 Do not run `pnpm commit`: it waits for a person. Write the message with `git commit -m`.
 
 ## Agent skills

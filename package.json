@@ -1,5 +1,5 @@
 {
-  "name": "famiglio",
+  "name": "@famiglio/cli",
   "version": "0.0.0",
   "description": "The command-line tool of the Famiglio ecosystem: create a repository that is ready to work in, and keep it up to date.",
   "keywords": [
@@ -15,7 +15,10 @@
     "standards",
     "typescript"
   ],
-  "repository": "github:famiglio/famiglio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/famiglio/famiglio.git"
+  },
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -26,6 +29,7 @@
     "templates"
   ],
   "scripts": {
+    ".cmd:changeset": "pnpm exec changeset",
     ".cmd:commitlint": "pnpm exec commitlint --verbose",
     ".cmd:czg": "pnpm exec czg",
     ".cmd:eslint": "pnpm exec eslint --no-warn-ignored",
@@ -33,9 +37,11 @@
     ".cmd:lefthook": "pnpm exec lefthook",
     ".cmd:prettier": "pnpm exec prettier --ignore-unknown",
     ".cmd:renovate-config-validator": "pnpm --allow-build=core-js-pure,dtrace-provider,protobufjs,re2 dlx --package renovate renovate-config-validator --strict",
+    ".cmd:rites": "pnpm exec rites",
     ".cmd:tsc": "pnpm exec tsc",
     ".cmd:vitest": "pnpm exec vitest",
     "build": "pnpm run .cmd:tsc --project tsconfig.build.json",
+    "bump:version": "pnpm run .cmd:changeset version && pnpm run fmt:fix",
     "commit": "pnpm run .cmd:czg",
     "fmt": "pnpm run .cmd:prettier . --check",
     "fmt:fix": "pnpm run .cmd:prettier . --write",
@@ -53,7 +59,9 @@
     "lint:types": "pnpm run .cmd:tsc --project tsconfig.json && pnpm run .cmd:tsc --project tests",
     "lint+fmt:check": "pnpm run lint && pnpm run fmt",
     "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "note:change": "pnpm run .cmd:changeset",
     "prepare": "pnpm run .cmd:lefthook install && pnpm run sync:fix:config:git",
+    "start:release": "pnpm run .cmd:rites release --start",
     "sync:fix:config:git": "pnpm run .cmd:git config --local --replace-all include.path ../node_modules/@famiglio/git-config/assets/.gitconfig \"@famiglio/git-config/\"",
     "test": "pnpm run .cmd:vitest run --exclude \"templates/{monorepo,nextjs,nextjs-monorepo}/**\"",
     "validate:config:lefthook": "pnpm run .cmd:lefthook validate",
@@ -64,6 +72,8 @@
     "cross-spawn": "^8.0.0"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/types": "^21.3.0",
     "@famiglio/commitlint-config": "^7.0.0",
@@ -86,5 +96,9 @@
   "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=26"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://npm.pkg.github.com"
   }
 }
