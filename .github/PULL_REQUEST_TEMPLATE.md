@@ -18,4 +18,5 @@ Closes #
 - [ ] `pnpm lint:types`
 - [ ] `pnpm test`
 - [ ] `pnpm build`
+- [ ] I added a changeset (`pnpm note:change`), if users of `famiglio` will notice the change
 - [ ] I read the whole diff

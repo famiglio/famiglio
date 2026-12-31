@@ -1,0 +1,161 @@
+name: Release Packages
+
+# 1. Every Wednesday, or when a person starts it, famiglio-herald opens the
+#    version pull request, if .changeset/ has changesets.
+# 2. After each push to main, it updates that pull request, if it is open. An
+#    old one would leave changesets behind, and step 3 would not run.
+# 3. After a push to main without changesets, that is, after a person merges
+#    that pull request, it tags the version and creates the GitHub release.
+#
+# The jobs that write get a token of famiglio-herald from Herald, with the OIDC
+# token of the job, so this repository has no private key. Herald gives it
+# only to a run on main, in the release environment.
+#
+# It publishes nothing: the tag starts publish-github-packages.yml, which publishes
+# to GitHub Packages. CONTRIBUTING.md#release has the whole flow.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * 3'
+      timezone: Europe/Rome
+  # For a release that cannot wait until Wednesday.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# This group never cancels a run. The jobs that write have their own, so that two
+# runs never write the same branch or tag.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+env:
+  # The Git hooks are not needed in CI.
+  LEFTHOOK: 0
+  # The address of Herald, and the audience of the OIDC token.
+  HERALD_URL: https://herald-virid.vercel.app
+
+jobs:
+  find:
+    name: Find the version pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read # To look for the open version pull request.
+    outputs:
+      open: ${{ steps.find.outputs.open }}
+    steps:
+      # A fork can have a branch with the same name, so it does not count.
+      - name: Look for an open version pull request
+        id: find
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --state open --base main --head changeset-release/main --json isCrossRepository --jq 'any(.[]; .isCrossRepository | not)')
+          echo "Is it open? ${open}"
+          echo "open=${open}" >> "$GITHUB_OUTPUT"
+
+  version:
+    name: Version package
+    needs: find
+    # A push only updates the pull request. It does not open one.
+    if: github.event_name != 'push' || needs.find.outputs.open == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # To prove the identity of the run to Herald.
+    # Two runs must not write the same branch. The newest one has every
+    # changeset, so it can take the place of one that waits.
+    concurrency:
+      group: ${{ github.workflow }}-version
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: famiglio/cantrips/actions/setup-pnpm@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        with:
+          # No cache: this job uses no file that another workflow has saved.
+          cache: false
+
+      - name: Get a token from Herald
+        id: herald
+        uses: famiglio/cantrips/actions/create-herald-token@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        with:
+          url: ${{ env.HERALD_URL }}
+
+      # Does nothing without changesets.
+      - name: Open or update the version pull request
+        uses: famiglio/cantrips/actions/open-version-pr@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        with:
+          token: ${{ steps.herald.outputs.token }}
+          title: 'chore(release): ♻️ version package'
+
+      # A composite action has no cleanup of its own. Keep this step last.
+      - name: Revoke the token
+        if: always() && steps.herald.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.herald.outputs.token }}
+        run: gh api --method DELETE /installation/token
+
+  release:
+    name: Tag and release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # To prove the identity of the run to Herald.
+    # One release at a time, so two pushes cannot race to tag the same version.
+    concurrency:
+      group: ${{ github.workflow }}-release
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GitHub Packages links the package to the repository of this field. A tag
+      # never moves, so look before it exists.
+      - name: Check the repository of the package
+        if: hashFiles('.changeset/*.md', '!.changeset/README.md') == ''
+        run: |
+          url="git+https://github.com/${GITHUB_REPOSITORY}.git"
+          actual=$(jq --raw-output '.repository.url' package.json)
+          if [ "$actual" != "$url" ]; then
+            echo "::error file=package.json::Set repository.url to ${url}."
+            exit 1
+          fi
+
+      # A tag created with GITHUB_TOKEN starts no workflow, so publish-github-packages.yml
+      # would never run.
+      - name: Get a token from Herald
+        id: herald
+        uses: famiglio/cantrips/actions/create-herald-token@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        with:
+          url: ${{ env.HERALD_URL }}
+
+      # Does nothing while changesets wait, or when the version has a release.
+      - name: Tag the version and create the release
+        uses: famiglio/cantrips/actions/create-release@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        with:
+          token: ${{ steps.herald.outputs.token }}
+
+      # A composite action has no cleanup of its own. Keep this step last.
+      - name: Revoke the token
+        if: always() && steps.herald.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.herald.outputs.token }}
+        run: gh api --method DELETE /installation/token
