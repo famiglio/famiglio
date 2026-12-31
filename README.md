@@ -7,7 +7,7 @@ The command-line tool of the [Famiglio](https://github.com/famiglio) ecosystem, 
 With one command, it creates a repository that is ready to work in: files, standards, shared configurations, agent skills and passing checks. The same tool shows what is missing or old in that repository, and updates it.
 
 > [!NOTE]
-> Only the `base`, `node`, `monorepo`, `nextjs`, `nextjs-monorepo` and `python` templates exist for now: the others come in the steps of the [plan](https://github.com/famiglio/famiglio/issues/21). It is not on npm yet, so build it from this repository.
+> The work is not finished: the [plan](https://github.com/famiglio/famiglio/issues/21) says what is left. It is not on npm yet, so build it from this repository.
 
 ## Contents
 
