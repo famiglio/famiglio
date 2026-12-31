@@ -74,12 +74,14 @@ export async function addSkillsPart(
 
   // 5. Install the skills, and leave out the ones to keep.
   for (const source of chosen) {
-    output.step(`Adding the skills of ${source}`);
-    await installSkills(
-      source,
-      project,
-      context.env,
-      canReplace ? [] : edited.get(source),
+    await output.during(`Adding the skills of ${source}`, async (onLine) =>
+      installSkills(
+        source,
+        project,
+        context.env,
+        canReplace ? [] : edited.get(source),
+        onLine,
+      ),
     );
   }
 

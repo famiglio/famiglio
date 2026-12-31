@@ -4,6 +4,7 @@
  */
 
 import { canShowColor } from './can-show-color.ts';
+import { canShowProgress } from './can-show-progress.ts';
 import type { Settings } from './settings.ts';
 import type { TerminalStream } from './terminal-stream.ts';
 
@@ -27,6 +28,7 @@ export function readSettings(
   return Object.freeze({
     colorStdout: canShowColor(env, streams.stdout),
     colorStderr: canShowColor(env, streams.stderr),
+    progress: canShowProgress(env, streams.stderr),
     interactive: streams.stdin.isTTY === true && streams.stderr.isTTY === true,
     path: env['PATH'] ?? '',
   });

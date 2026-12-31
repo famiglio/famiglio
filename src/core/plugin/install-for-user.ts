@@ -9,10 +9,12 @@ import { REPOSITORY } from './plugin-names.ts';
  * Installs the plugin for the person, with the command of the rede README.
  * @param cwd - The folder that the person is in.
  * @param env - The environment, for Claude Code.
+ * @param onLine - Gets each line that the program prints.
  */
 export async function installForUser(
   cwd: string,
   env: NodeJS.ProcessEnv,
+  onLine?: (line: string) => void,
 ): Promise<void> {
   await runOrFail(
     'claude',
@@ -25,6 +27,6 @@ export async function installForUser(
       '--scope',
       'user',
     ],
-    { cwd, env },
+    { cwd, env, onLine },
   );
 }

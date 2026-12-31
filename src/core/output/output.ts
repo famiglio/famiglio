@@ -3,6 +3,12 @@
  */
 
 /**
+ * The work of a step. It can give the lines that a program prints, to show the
+ * last one while the step runs.
+ */
+export type Work<T> = (onLine: (line: string) => void) => Promise<T>;
+
+/**
  * The text output of one run.
  */
 export interface Output {
@@ -18,6 +24,12 @@ export interface Output {
    * Prints a step of the work on stderr.
    */
   step(text: string): void;
+  /**
+   * Does the work of a slow step. In a terminal, a spinner shows that it goes
+   * on. In the end, there is the same line as with `step`.
+   * @returns What the work gives back.
+   */
+  during<T>(text: string, work: Work<T>): Promise<T>;
   /**
    * Prints that the work is done, on stdout.
    */

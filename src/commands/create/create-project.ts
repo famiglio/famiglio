@@ -45,8 +45,12 @@ export async function createProject(
   const isNew = (await folderState(target)) === 'missing';
 
   // Every program runs in the new project.
-  const start = async (program: Program, args: string[]): Promise<string> =>
-    runOrFail(program, args, { cwd: target, env: context.env });
+  const start = async (
+    program: Program,
+    args: string[],
+    onLine?: (line: string) => void,
+  ): Promise<string> =>
+    runOrFail(program, args, { cwd: target, env: context.env, onLine });
 
   await mkdir(target, { recursive: true });
 
@@ -95,34 +99,43 @@ export async function createProject(
 
     // 4. Add the agent skills.
     for (const source of request.skills) {
-      output.step(`Adding the skills of ${source}`);
-      await installSkills(source, target, context.env);
+      await output.during(`Adding the skills of ${source}`, async (onLine) =>
+        installSkills(source, target, context.env, [], onLine),
+      );
     }
 
     // 5. Install the tools, which also writes the lock files.
     if (request.install) {
-      output.step('Installing the tools: it can take a minute');
-      // In CI, pnpm refuses to write the lock file that is still missing.
-      await start('pnpm', ['install', '--no-frozen-lockfile']);
+      await output.during(
+        'Installing the tools: it can take a minute',
+        async (onLine) => {
+          // In CI, pnpm refuses to write the lock file that is still missing.
+          await start('pnpm', ['install', '--no-frozen-lockfile'], onLine);
 
-      if (installer !== undefined) {
-        await start(installer.program, [...installer.args]);
-      }
+          if (installer !== undefined) {
+            await start(installer.program, [...installer.args], onLine);
+          }
+        },
+      );
     }
 
     // 6. Run the checks, so that the first commit is one that passes them.
     if (request.install && checks.length > 0) {
-      output.step('Running the checks of the project');
-
-      for (const check of checks) {
-        await start('pnpm', ['run', check]);
-      }
+      await output.during(
+        'Running the checks of the project',
+        async (onLine) => {
+          for (const check of checks) {
+            await start('pnpm', ['run', check], onLine);
+          }
+        },
+      );
     }
 
     // 7. Commit everything, so that the project starts clean.
-    output.step('Making the first commit');
-    await start('git', ['add', '--all']);
-    await start('git', ['commit', '--message', COMMIT_MESSAGE]);
+    await output.during('Making the first commit', async (onLine) => {
+      await start('git', ['add', '--all'], onLine);
+      await start('git', ['commit', '--message', COMMIT_MESSAGE], onLine);
+    });
   } catch (error) {
     throw await withLeftovers(error, target);
   }

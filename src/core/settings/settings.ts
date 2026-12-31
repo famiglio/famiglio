@@ -15,6 +15,10 @@ export interface Settings {
    */
   colorStderr: boolean;
   /**
+   * True when stderr can show text that moves, such as a spinner.
+   */
+  progress: boolean;
+  /**
    * True when a person can answer questions in a terminal.
    */
   interactive: boolean;
