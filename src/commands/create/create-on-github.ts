@@ -35,9 +35,10 @@ export async function createOnGithub(
   ];
 
   // gh also pushes, because it can log in where git alone cannot.
-  context.output.step(`Creating ${repository} on GitHub`);
-
-  const result = await run('gh', args, options);
+  const result = await context.output.during(
+    `Creating ${repository} on GitHub`,
+    async (onLine) => run('gh', args, { ...options, onLine }),
+  );
 
   if (result.code === 0) {
     context.output.done(

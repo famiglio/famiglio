@@ -150,12 +150,13 @@ export async function readRequest(
   const github = shouldPublish ? visibility : undefined;
 
   // 4. Before any file, so that a problem with the network leaves nothing.
-  if (values['standards'] === true) {
-    context.output.step('Getting the latest standards of rede');
-  }
-
   const rede =
-    values['standards'] === true ? await downloadRede(context.env) : undefined;
+    values['standards'] === true
+      ? await context.output.during(
+          'Getting the latest standards of rede',
+          async () => downloadRede(context.env),
+        )
+      : undefined;
 
   return {
     rede,

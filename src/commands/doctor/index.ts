@@ -46,9 +46,9 @@ export const doctor: Command = {
     const project = await projectFolder(context);
     const { output } = context;
 
-    output.step('Checking the project');
-
-    const findings = await diagnose(project, context.env);
+    const findings = await output.during('Checking the project', async () =>
+      diagnose(project, context.env),
+    );
     const isOk = findings.every((finding) => finding.status === 'ok');
 
     // 3. Print the findings, for a script or for a person.

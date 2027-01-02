@@ -60,8 +60,10 @@ export async function addPluginPart(
 
   // 4a. For the person: Claude Code installs it, and the project does not change.
   if (scope === 'user') {
-    output.step('Installing the plugin of rede for you');
-    await installForUser(context.cwd, context.env);
+    await output.during(
+      'Installing the plugin of rede for you',
+      async (onLine) => installForUser(context.cwd, context.env, onLine),
+    );
     output.done('Claude Code has the plugin of rede in all your projects');
 
     return EXIT.ok;

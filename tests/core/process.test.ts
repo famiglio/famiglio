@@ -3,6 +3,7 @@
  *   temporary folder instead of the real ones.
  */
 
+import { writeFileSync } from 'node:fs';
 import { chmod, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -13,6 +14,7 @@ import { checkPrograms } from '../../src/core/process/check-programs.ts';
 import { findProgram } from '../../src/core/process/find-program.ts';
 import { run } from '../../src/core/process/run.ts';
 import { runOrFail } from '../../src/core/process/run-or-fail.ts';
+import { watchLines } from '../../src/core/process/watch-lines.ts';
 import { temporaryFolder } from '../helpers.ts';
 
 /**
@@ -107,6 +109,37 @@ describe.skipIf(process.platform === 'win32')('programs', () => {
     });
   });
 
+  it('gives each line while the program runs, and still keeps all the output', async () => {
+    const folder = await temporaryFolder();
+    const marker = path.join(folder, 'seen');
+    const lines: string[] = [];
+
+    // It ends only after the test got the first line.
+    await fakeGit(
+      folder,
+      String.raw`echo one; while [ ! -e "${marker}" ]; do :; done; printf 'two\n\n10%%\r20%%\nend'; echo oops >&2`,
+    );
+
+    const result = await run('git', [], {
+      env: { PATH: folder },
+      onLine(line) {
+        lines.push(line);
+        writeFileSync(marker, '');
+      },
+    });
+
+    expect(lines[0]).toBe('one');
+    expect(lines).toHaveLength(5);
+    expect(lines).toEqual(
+      expect.arrayContaining(['one', 'two', '10%', '20%', 'oops']),
+    );
+    expect(result).toEqual({
+      code: 0,
+      stdout: 'one\ntwo\n\n10%\r20%\nend',
+      stderr: 'oops\n',
+    });
+  });
+
   it('runs the program in the folder that it gets', async () => {
     const folder = await temporaryFolder();
 
@@ -139,5 +172,21 @@ describe.skipIf(process.platform === 'win32')('programs', () => {
       message: 'git could not start.',
       next: 'Check that git is installed: https://git-scm.com/downloads.',
     });
+  });
+});
+
+describe('watchLines', () => {
+  it('joins a line that comes in two pieces, and waits for its end', () => {
+    const lines: string[] = [];
+    const watch = watchLines((line) => {
+      lines.push(line);
+    });
+
+    watch('on');
+    watch('e\r');
+    watch('\n  \ntwo');
+    expect(lines).toEqual(['one']);
+    watch('\n');
+    expect(lines).toEqual(['one', 'two']);
   });
 });

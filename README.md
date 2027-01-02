@@ -86,7 +86,7 @@ The creation can still fail after the first commit, for example when an organiza
 
 `famiglio` exits with 0 when everything worked, 1 for a problem, and 2 for a wrong use of the command, such as an unknown option. Results go to stdout, and errors to stderr. An error says what failed, why, and what to do next.
 
-In a terminal, `famiglio` starts with a header. It goes to stderr, and never into a pipe or a file.
+In a terminal, `famiglio` starts with a header. It goes to stderr, and never into a pipe or a file. While a slow step runs, it shows the time that has passed and the last line of the program that it started, but not in CI.
 
 Set `NO_COLOR` to turn the colors off, or `FORCE_COLOR` to turn them on without a terminal. Without a terminal, `famiglio` never waits for an answer: it takes the default, or fails and names the option to give.
 
