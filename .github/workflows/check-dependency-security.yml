@@ -1,0 +1,49 @@
+name: Check Dependency Security
+
+on:
+  push:
+    branches: [main]
+  # Every pull request, with no path filter, so the check can be required.
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  # Cancel only superseded pull request runs: every push to main is checked.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dependency-security:
+    name: Dependency security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No cache: the firewall checks only the packages that pnpm downloads.
+      - name: Setup pnpm
+        uses: famiglio/cantrips/actions/setup-pnpm@04eff9a1ad26a85f31afe50e7fad9d66dfffb222 # v0.7.0
+        with:
+          cache: false
+          install: false
+
+      # The free edition needs no token, so this also runs on the pull requests of
+      # forks and Dependabot. Leave out firewall-version: the action pins it, with
+      # its checksum.
+      - name: Setup Socket Firewall
+        uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
+          shims: false
+          use-cache: false
+
+      # The firewall refuses the packages that Socket knows as malicious. This job
+      # only downloads them, and runs no script of a package or of the project.
+      - name: Download the dependencies through the firewall
+        run: sfw pnpm install --frozen-lockfile --ignore-scripts

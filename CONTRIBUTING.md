@@ -42,14 +42,15 @@ Do not report a vulnerability in a public issue. Follow the [security policy](SE
 
 Each pull request runs these checks, most of them with the same scripts as your computer:
 
-| Check        | What it runs                                                |
-| ------------ | ----------------------------------------------------------- |
-| Code quality | `lint`, `lint:types`, `fmt`, `test` and `build`             |
-| Configs      | `validate:config:lefthook` and `validate:config:renovate`   |
-| PR title     | Commitlint on the title, and `lint:commit`                  |
-| Workflows    | actionlint and zizmor on the workflows. No script runs them |
+| Check               | What it runs                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| Code quality        | `lint`, `lint:types`, `fmt`, `test` and `build`                                                  |
+| Configs             | `validate:config:lefthook` and `validate:config:renovate`                                        |
+| Dependency security | Socket Firewall Free, which refuses malicious npm packages while pnpm downloads the dependencies |
+| PR title            | Commitlint on the title, and `lint:commit`                                                       |
+| Workflows           | actionlint and zizmor on the workflows. No script runs them                                      |
 
-The rules in `.github/rulesets/protect-default-branch.json` require the four checks, and allow only a squash merge. To change a rule, change the file in a pull request first. An administrator then applies it on GitHub.
+The rules in `.github/rulesets/protect-default-branch.json` require all of them except **Dependency security**, which depends on the service of Socket, and allow only a squash merge. To change a rule, change the file in a pull request first. An administrator then applies it on GitHub.
 
 ## Release
 
