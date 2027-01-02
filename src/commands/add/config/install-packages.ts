@@ -30,12 +30,15 @@ export async function installPackages(
     [{ program: 'pnpm', why: 'to install the packages' }],
     context.settings.path,
   );
-  context.output.step(`Installing ${packages.join(', ')}`);
 
   // In a monorepo, the shared tools belong to the main package.
-  await runOrFail(
-    'pnpm',
-    ['add', '--save-dev', '--ignore-workspace-root-check', ...packages],
-    { cwd: project, env: context.env },
+  await context.output.during(
+    `Installing ${packages.join(', ')}`,
+    async (onLine) =>
+      runOrFail(
+        'pnpm',
+        ['add', '--save-dev', '--ignore-workspace-root-check', ...packages],
+        { cwd: project, env: context.env, onLine },
+      ),
   );
 }

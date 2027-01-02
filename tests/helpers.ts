@@ -22,6 +22,12 @@ export interface Collector extends Writable {
    */
   columns: number;
   /**
+   * What a terminal has to move the cursor. Here they do nothing.
+   */
+  cursorTo(): void;
+  moveCursor(): void;
+  clearLine(): void;
+  /**
    * All the text that the code wrote.
    */
   text: string;
@@ -41,7 +47,14 @@ export function collector(isTTY = false): Collector {
         done();
       },
     }),
-    { isTTY, columns: 1000, text: '' },
+    {
+      isTTY,
+      columns: 1000,
+      text: '',
+      cursorTo() {},
+      moveCursor() {},
+      clearLine() {},
+    },
   );
 
   return stream;
@@ -50,7 +63,7 @@ export function collector(isTTY = false): Collector {
 /**
  * The first character of the keys and the commands of a terminal.
  */
-const ESC = '\u{1B}';
+export const ESC = '\u{1B}';
 
 /**
  * The arrow keys, as a terminal sends them.

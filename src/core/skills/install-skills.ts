@@ -15,12 +15,14 @@ import { SKILLS_PROGRAM } from './skills-program.ts';
  * @param project - The folder of the project.
  * @param env - The environment, which can turn the telemetry off.
  * @param keep - The skills that must stay as they are.
+ * @param onLine - Gets each line that the program prints.
  */
 export async function installSkills(
   source: SkillSource,
   project: string,
   env: NodeJS.ProcessEnv,
   keep: readonly string[] = [],
+  onLine?: (line: string) => void,
 ): Promise<void> {
   await runOrFail(
     'npx',
@@ -38,6 +40,6 @@ export async function installSkills(
       'claude-code',
       '--yes',
     ],
-    { cwd: project, env },
+    { cwd: project, env, onLine },
   );
 }

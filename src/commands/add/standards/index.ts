@@ -53,9 +53,10 @@ export async function addStandardsPart(
   const { output } = context;
 
   // 3. Get the latest rede, because the choice depends on what it has.
-  output.step('Getting the latest standards of rede');
-
-  const rede = await downloadRede(context.env);
+  const rede = await output.during(
+    'Getting the latest standards of rede',
+    async () => downloadRede(context.env),
+  );
 
   // 4. Choose the standards, from the command line or with a question.
   const chosen = shouldAsk

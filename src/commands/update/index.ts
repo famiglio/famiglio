@@ -58,17 +58,17 @@ export const update: Command = {
 
     // 3. Update one part at a time, because two can write the same file.
     for (const part of parts) {
-      output.step(
-        `${request.isDryRun ? 'Checking' : 'Updating'} the ${part.name}`,
-      );
-
       // `guard` turns a failure into a finding, so that the other parts go on.
       let result: PartResult | undefined;
-      const failure = await guard(part.name, async () => {
-        result = await part.update(request);
+      const failure = await output.during(
+        `${request.isDryRun ? 'Checking' : 'Updating'} the ${part.name}`,
+        async () =>
+          guard(part.name, async () => {
+            result = await part.update(request);
 
-        return [];
-      });
+            return [];
+          }),
+      );
 
       if (failure.length > 0) {
         result = { changed: [], left: failure };

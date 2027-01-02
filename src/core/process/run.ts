@@ -7,6 +7,7 @@ import { spawn } from 'cross-spawn';
 
 import { Problem } from '../errors/problem.ts';
 import { type Program, PROGRAMS } from './programs.ts';
+import { watchLines } from './watch-lines.ts';
 
 /**
  * The result of a program that ran to its end.
@@ -38,6 +39,10 @@ export interface RunOptions {
    * The environment variables. Without them, it gets the ones of famiglio.
    */
   env?: NodeJS.ProcessEnv;
+  /**
+   * Gets each line while the program runs, to show that it goes on.
+   */
+  onLine?: ((line: string) => void) | undefined;
 }
 
 /**
@@ -67,11 +72,18 @@ export async function run(
     let stdout = '';
     let stderr = '';
 
+    // Each stream has its own lines, because both can be in the middle of one.
+    const onLine = options.onLine ?? (() => {});
+    const watchStdout = watchLines(onLine);
+    const watchStderr = watchLines(onLine);
+
     child.stdout?.setEncoding('utf8').on('data', (chunk: string) => {
       stdout += chunk;
+      watchStdout(chunk);
     });
     child.stderr?.setEncoding('utf8').on('data', (chunk: string) => {
       stderr += chunk;
+      watchStderr(chunk);
     });
 
     // The program did not start, for example because it is not installed.

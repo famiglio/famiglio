@@ -70,7 +70,8 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.1",
-    "cross-spawn": "^8.0.0"
+    "cross-spawn": "^8.0.0",
+    "yocto-spinner": "^1.2.2"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",

@@ -49,6 +49,16 @@ describe('readSettings', () => {
     );
   });
 
+  it.each([
+    ['a terminal', {}, terminal, true],
+    ['no terminal', {}, pipes, false],
+    ['TERM=dumb', { TERM: 'dumb' }, terminal, false],
+    ['CI', { CI: 'true' }, terminal, false],
+    ['NO_COLOR', { NO_COLOR: '1' }, terminal, true],
+  ])('decides if text can move with %s', (_name, env, streams, expected) => {
+    expect(readSettings(env, streams).progress).toBe(expected);
+  });
+
   it('reads PATH, and does not change after it', () => {
     const settings = readSettings({ PATH: '/bin' }, pipes);
 
